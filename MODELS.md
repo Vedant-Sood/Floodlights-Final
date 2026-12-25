@@ -75,9 +75,22 @@ sideways. Real signs, handwriting and other languages were not evaluated.
 
 ### Android spoken commands and rooms
 
-Spoken commands use the desktop `voice`, `decoder` and `vocab` files from the inventory
-below. Copy them to the same folder as `voice-encoder.onnx`, `voice-decoder.onnx` and
-`voice-vocab.json`.
+Spoken commands use two recognizers. Copy these to the same folder under the names shown.
+
+| Model, copied as | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [Whisper base.en encoder, quantized](https://huggingface.co/onnx-community/whisper-base.en/resolve/51eefc0af78b103839eda9e7e4f4186acc6517fe/onnx/encoder_model_quantized.onnx), `voice-encoder.onnx` | 23201320 | `6e8001198c490bbae018c0044f630c2915efb826bad957006ce36152d0ab2a10` |
+| [Whisper base.en decoder, quantized](https://huggingface.co/onnx-community/whisper-base.en/resolve/51eefc0af78b103839eda9e7e4f4186acc6517fe/onnx/decoder_model_quantized.onnx), `voice-decoder.onnx` | 53309666 | `88f4ffae377556e6326125226c0797f6d08d6075b4cb9891df709404d33ca067` |
+| Whisper vocabulary, the desktop `vocab` file, `voice-vocab.json` | 999186 | `f6bd25a65e4e63ca31360e9fb11c7e4f9a391a78385d640acd814092dd6eee4f` |
+| [Vosk small Indian English 0.4](https://alphacephei.com/vosk/models/vosk-model-small-en-in-0.4.zip), `voice-list.zip` | 37573330 | `20663dcac4d5cb783a579c54d98339344a688e4ec6e1b4a4b059fd1235454cc7` |
+
+The Vosk page lists its model as Apache-2.0. The Whisper export's page shows no license; the
+original model is OpenAI's. Check the terms before distributing either.
+
+The build adds the libraries `vosk-android` 0.3.75 and `jna` 5.18.1 and refuses files that do
+not match the inspected ones. They request no permissions, and a search of the native code
+found no networking functions or service addresses. That is not an observation of the running
+library. The app itself has no internet permission.
 
 | Model, copied as `rooms.onnx` | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -86,11 +99,13 @@ below. Copy them to the same folder as `voice-encoder.onnx`, `voice-decoder.onnx
 The repository marks it MIT, from [CSAILVision](https://github.com/CSAILVision/places365).
 A third party converted it; the original weights were not compared.
 
-Generated voices, two on a computer and one on a phone: 80 of 80 and 8 of 8 commands were
-heard closely enough to act on. That does not carry over to real use: in the first try
-through the phone's microphone, with a computer speaking aloud at low volume, none of three
-commands was understood, and a tester reported that Indian accents are not understood.
-Treat spoken commands as unreliable.
+The first version used Whisper tiny.en alone. Through the phone's microphone, with a computer
+speaking aloud at low volume, none of three commands was understood, and a tester reported
+that Indian accents are not understood. The present pair has not been tried through the
+microphone or with people. On six generated voices with and without steady noise, the
+yes-or-no rule in the Android README left 8 wrong actions in 720 commands, against 13 for Whisper base.en alone and 23 for
+tiny.en. The rule was designed on those same clips. On the phone's own voice, 11 of 11
+commands were understood. Treat spoken commands as unreliable.
 
 For rooms, 84 photos from Wikimedia Commons were tried. The app would have named a room
 for 45 of them, 41 correctly, and stayed silent for 39, including all ten street pictures.

@@ -268,3 +268,7 @@ job is not yet exercised on Windows and its hard-crash gap remains open.
   answers pause to listen; GPX gaps are refused; stopping guidance drops waiting cues; old
   speed is not shown; speech asks for consent; camera-only mode. Generated inputs and one
   phone; no trial with users.
+
+- Android spoken commands use Whisper base.en with Vosk limited to the app's own phrases.
+  Commands that start or stop something need both to agree or a spoken yes. Distances use
+  the tilt at the moment of the picture. Phone test logs name the app and model files.

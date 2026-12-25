@@ -25,11 +25,12 @@ import org.floodlight.replay.route.Point
 import org.floodlight.replay.tools.Buzz
 import org.floodlight.replay.ui.Ui
 
-/** Which way is up on the screen, from gravity. Null until the first reading. */
+/** Which way is up on the screen, from gravity. */
 class Posture(private val context: Context) : SensorEventListener {
     private val sensors = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-    @Volatile var up: DoubleArray? = null
-        private set
+    private val history = TiltHistory()
+    /** Tilt at [atMs] in the elapsed-realtime clock, or null when it is unknown. */
+    fun up(atMs: Long): DoubleArray? = history.at(atMs)
     private var turn = Surface.ROTATION_0
 
     @Suppress("DEPRECATION")
@@ -38,14 +39,14 @@ class Posture(private val context: Context) : SensorEventListener {
         (sensors.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER))
             ?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_UI) }
     }
-    fun stop() { sensors.unregisterListener(this); up = null }
+    fun stop() { sensors.unregisterListener(this); history.clear() }
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
     override fun onSensorChanged(event: SensorEvent) {
         val x = event.values[0].toDouble(); val y = event.values[1].toDouble(); val z = event.values[2].toDouble()
         val size = sqrt(x * x + y * y + z * z)
         if (size < 5) return
         val (sx, sy) = when (turn) { Surface.ROTATION_90 -> -y to x; Surface.ROTATION_180 -> -x to -y; Surface.ROTATION_270 -> y to -x; else -> x to y }
-        up = doubleArrayOf(sx / size, sy / size, z / size)
+        history.add(event.timestamp / 1_000_000, doubleArrayOf(sx / size, sy / size, z / size))
     }
 }
 

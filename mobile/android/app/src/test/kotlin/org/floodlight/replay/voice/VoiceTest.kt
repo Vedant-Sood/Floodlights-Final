@@ -56,6 +56,30 @@ class VoiceTest {
         assertEquals(Action.SPEECH_OFF, spoken.parse("Turn off spoken alerts").action)
         for (words in listOf("turn of spoken alerts", "star guidance", "is it safe to cross", "", "...", "thank you")) assertEquals(words, Action.UNKNOWN, spoken.parse(words).action)
     }
+    @Test fun riskyCommandsNeedBothRecognizers() {
+        fun sure(first: String, second: String?) = Spoken.sure(spoken.parse(first), spoken.parseList(second))
+        assertTrue(sure("Stop guidance.", "stop guidance"))
+        for (other in listOf("start guidance", "", "[unk]", null)) assertFalse("$other", sure("Stop guidance.", other))
+        assertFalse(sure("Start assist", "stop assist")); assertFalse(sure("Turn off spoken alerts", "turn on spoken alerts"))
+        assertTrue("stopping speech is always quick", sure("Stop.", "start"))
+        assertTrue(sure("Find my cup", "find my cup")); assertTrue(sure("Find my cup", "")); assertTrue(sure("Find my cup", null))
+        assertFalse("they heard different things", sure("Find my book", "find a bottle"))
+        assertTrue("place names are not on the list", sure("Take me to the library", "find the bathroom"))
+        assertFalse(sure("Yes.", "no")); assertTrue(sure("Yes.", "yes"))
+        assertEquals("stop guidance", Spoken.wording(spoken.parse("stop route"))); assertEquals("find the cup", Spoken.wording(spoken.parse("Find my cup")))
+        val phrases = spoken.phrases()
+        assertEquals(phrases.size, phrases.distinct().size)
+        for (phrase in listOf("yes", "no", "stop guidance", "find my phone", "where is the bathroom", "[unk]")) assertTrue(phrase, phrase in phrases)
+        assertFalse("a cut-off name is not a place", spoken.parseList("take me to the")!!.action == Action.FIND)
+    }
+    @Test fun unpackedNamesStayInside() {
+        fun zip(name: String) = java.io.ByteArrayOutputStream().also { out -> java.util.zip.ZipOutputStream(out).use { it.putNextEntry(java.util.zip.ZipEntry(name)); it.write(7) } }.toByteArray()
+        val into = java.nio.file.Files.createTempDirectory("voice").toFile()
+        try {
+            Ears.unpack(zip("top/am/final.mdl"), into); assertEquals(7, java.io.File(into, "am/final.mdl").readBytes().single().toInt())
+            assertThrows(IllegalArgumentException::class.java) { Ears.unpack(zip("top/../../outside"), into) }
+        } finally { into.deleteRecursively() }
+    }
     @Test fun vocabularyKeepsBytes() {
         val words = Whisper.vocabulary(listOf("\u00c3\u00a9" to 0, "\u010a" to 1))
         assertEquals("\u00e9", String(words[0]!!, Charsets.UTF_8)); assertEquals("\n", String(words[1]!!)); assertTrue(abs(Spoken.likeness("abc", "abd") - 2.0 / 3) < 1e-9)

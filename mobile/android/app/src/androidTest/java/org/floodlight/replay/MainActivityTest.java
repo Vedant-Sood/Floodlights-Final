@@ -113,9 +113,16 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             voice.setLanguage(java.util.Locale.US);
             org.floodlight.replay.voice.Spoken spoken = new org.floodlight.replay.voice.Spoken(
                     java.util.Arrays.asList("chair", "cup", "cell phone"), java.util.Arrays.asList("bathroom", "hallway", "kitchen"));
+            long opening = SystemClock.elapsedRealtime();
+            org.floodlight.replay.voice.Ears ears = new org.floodlight.replay.voice.Ears(app, spoken.phrases());
+            long first = SystemClock.elapsedRealtime() - opening; ears.close();
+            opening = SystemClock.elapsedRealtime();
+            ears = new org.floodlight.replay.voice.Ears(app, spoken.phrases());
+            report("voice_models", "opened in " + first + " ms, then in " + (SystemClock.elapsedRealtime() - opening) + " ms");
             String[][] wanted = {{"Read text", "READ"}, {"Find my cup", "FIND"}, {"Find the bathroom", "FIND"}, {"What room is this", "ROOM"},
-                    {"Describe what is around me", "DESCRIBE"}, {"Stop", "STOP"}, {"Take me to the library", "GO_TO"}, {"Help", "HELP"}};
-            StringBuilder report = new StringBuilder(); int right = 0;
+                    {"Describe what is around me", "DESCRIBE"}, {"Stop", "STOP"}, {"Take me to the library", "GO_TO"}, {"Help", "HELP"},
+                    {"Start guidance", "START_GUIDANCE"}, {"Stop guidance", "STOP_GUIDANCE"}, {"Yes", "YES"}};
+            StringBuilder report = new StringBuilder(); int right = 0, sure = 0;
             for (String[] pair : wanted) {
                 java.util.concurrent.CountDownLatch written = new java.util.concurrent.CountDownLatch(1);
                 voice.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
@@ -127,11 +134,15 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 assertTrue("the phone's voice did not answer", written.await(15, java.util.concurrent.TimeUnit.SECONDS));
                 float[] sound = wav(file);
                 long start = SystemClock.elapsedRealtime();
-                String heard = org.floodlight.replay.voice.VoicePanel.transcribe(app, sound);
-                report.append(heard).append(" (").append(SystemClock.elapsedRealtime() - start).append(" ms) / ");
-                if (spoken.parse(heard).getAction().name().equals(pair[1])) right++;
+                org.floodlight.replay.voice.Heard heard = ears.hear(sound);
+                assertNotNull("the list recognizer did not run", heard.getSecond());
+                org.floodlight.replay.voice.Command command = spoken.parse(heard.getFirst());
+                if (org.floodlight.replay.voice.Spoken.Companion.sure(command, spoken.parseList(heard.getSecond()))) sure++;
+                report.append(heard.getFirst()).append(" | ").append(heard.getSecond()).append(" (").append(SystemClock.elapsedRealtime() - start).append(" ms) / ");
+                if (command.getAction().name().equals(pair[1])) right++;
             }
-            report("spoken_commands", right + " of " + wanted.length + ": " + report);
+            ears.close();
+            report("spoken_commands", right + " of " + wanted.length + ", " + sure + " without a question: " + report);
             assertTrue(report.toString(), right >= wanted.length - 1);
         } finally { voice.shutdown(); file.delete(); }
     }
@@ -163,7 +174,32 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         say(activity, "Is it safe to cross?"); assertNotNull(startsWith(root, "I heard: Is it safe to cross?"));
         say(activity, "Stop."); assertNotNull(findText(root, "Stopped."));
     }
-    private void say(MainActivity activity, String words) throws Throwable { runTestOnUiThread(() -> activity.voicePanel.heard(words)); }
+    private void say(MainActivity activity, String words) throws Throwable { say(activity, words, words); }
+    private void say(MainActivity activity, String words, String listed) throws Throwable { runTestOnUiThread(() -> activity.voicePanel.heard(words, listed)); }
+
+    /** Typed words. Commands that start or stop something wait for a yes when the recognizers disagree. */
+    public void testUnsureCommandsAskFirst() throws Throwable {
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        String question = "Did you say: turn on spoken alerts? Give another command and say yes or no.";
+        android.widget.Switch speak = (android.widget.Switch) findText(root, "Speak alerts");
+        say(activity, "Turn on spoken alerts.", "turn off spoken alerts");
+        assertNotNull(findText(root, question)); assertFalse(speak.isChecked());
+        say(activity, "No.");
+        assertNotNull(findText(root, "Okay, I did nothing. Say the command again.")); assertFalse(speak.isChecked());
+        say(activity, "Yes.");
+        assertNotNull(startsWith(root, "There is no question to answer.")); assertFalse(speak.isChecked());
+        say(activity, "Turn on spoken alerts.", null);
+        assertNotNull(findText(root, question));
+        say(activity, "Open settings.");
+        say(activity, "Yes.");
+        assertFalse("an old question was answered", speak.isChecked());
+        say(activity, "Turn on spoken alerts.", "");
+        say(activity, "Yes.");
+        assertTrue(speak.isChecked()); assertNotNull(findText(root, "Spoken alerts are on."));
+        say(activity, "Turn off spoken alerts.");
+        assertFalse(speak.isChecked());
+    }
 
     /** Presses the button in a quiet moment. Silence must end by itself and close the microphone. */
     public void testListeningEndsAndReleasesTheMicrophone() throws Throwable {
@@ -560,6 +596,24 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         return names != null && java.util.Arrays.asList(names).contains("detector.onnx");
     }
 
+    /** Ties a saved test log to the exact app file and models. */
+    public void testReportsWhichAppWasTested() throws Exception {
+        android.content.Context app = getInstrumentation().getTargetContext();
+        report("app_file", hash(new FileInputStream(app.getPackageCodePath())) + " " + android.os.Build.MODEL + " Android " + android.os.Build.VERSION.RELEASE);
+        String[] names = app.getAssets().list("models");
+        for (String name : names == null ? new String[0] : names) report("model_file", name + " " + hash(app.getAssets().open("models/" + name)));
+    }
+    private static String hash(java.io.InputStream source) throws Exception {
+        java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+        try (java.io.InputStream input = source) {
+            byte[] block = new byte[1 << 16];
+            for (int n; (n = input.read(block)) > 0; ) digest.update(block, 0, n);
+        }
+        StringBuilder text = new StringBuilder();
+        for (byte b : digest.digest()) text.append(String.format("%02x", b));
+        return text.toString();
+    }
+
     public void testRealModelsMatchDesktopOnGeneratedInputs() throws Throwable {
         MainActivity activity = getActivity();
         View root = activity.getWindow().getDecorView();
@@ -722,6 +776,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         }
     }
 
+    private static float batteryCelsius(android.content.Context context) {
+        android.content.Intent now = context.registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+        return now == null ? Float.NaN : now.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0) / 10f;
+    }
+
     /** Skipped unless requested with: adb shell setprop debug.floodlight.minutes 6 */
     public void testLiveEnduranceWhenRequested() throws Throwable {
         String minutes = property("debug.floodlight.minutes");
@@ -737,7 +796,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             SystemClock.sleep(15000);
             String shown = waitForStart(root, "Objects: ");
             Bundle report = new Bundle();
-            report.putString("endurance", i * 15 + " s, " + android.os.Debug.getPss() / 1024 + " MiB, " +
+            report.putString("endurance", i * 15 + " s, " + android.os.Debug.getPss() / 1024 + " MiB, " + batteryCelsius(activity) + " C, " +
                     shown.substring(shown.indexOf("Timing: ")));
             getInstrumentation().sendStatus(0, report);
             assertNotNull(findText(root, "Watching and listening"));

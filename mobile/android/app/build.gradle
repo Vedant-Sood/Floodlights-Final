@@ -24,7 +24,7 @@ android {
     testBuildType project.findProperty('testBuildType') ?: 'debug'
     // Locally provisioned, digest-verified weights. Git ignores them; without them live AI reports unavailable.
     sourceSets { main { assets.srcDirs += file('../live-models') } }
-    androidResources { noCompress 'onnx' }
+    androidResources { noCompress 'onnx', 'zip' }
     testOptions { unitTests.all { systemProperty "fixtureDir", file("src/main/assets").absolutePath } }
     kotlinOptions { jvmTarget = '17' }
     compileOptions {
@@ -41,18 +41,24 @@ dependencies {
     implementation 'androidx.camera:camera-lifecycle:1.4.1'
     // 1.28.0 predates the built-in telemetry uploader (docs/RUNTIME_PRIVACY_STATIC_REVIEW.md).
     implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.28.0'
+    // Second recognizer for spoken commands. Brings JNA. No network code was found in either (MODELS.md).
+    implementation 'com.alphacephei:vosk-android:0.3.75'
     testImplementation 'junit:junit:4.13.2'
 }
 
-// Refuse any runtime archive other than the inspected one.
+// Refuse any native library archive other than the inspected ones.
 def verifyRuntime = tasks.register('verifyOnnxRuntime') {
-    def aar = configurations.detachedConfiguration(
-            dependencies.create('com.microsoft.onnxruntime:onnxruntime-android:1.28.0@aar'))
-    inputs.files(aar)
+    def inspected = [
+        'com.microsoft.onnxruntime:onnxruntime-android:1.28.0@aar': 'f351a0638696f54b35184290dbc001d66daae17281ad0b548d2c70347d53b8a9',
+        'com.alphacephei:vosk-android:0.3.75@aar': 'ab2f8b91ac8051561aa325546b35fed9a68b36b8121bac5c6fb927525c4adfad',
+        'net.java.dev.jna:jna:5.18.1@aar': '7f053e3ec99e14dd71259c82c1c8a02738d64a13c31226b2acc170f3060951e0',
+    ].collectEntries { name, digest -> [(configurations.detachedConfiguration(dependencies.create(name))): digest] }
+    inputs.files(inspected.keySet())
     doLast {
-        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(aar.singleFile.bytes).encodeHex().toString()
-        if (digest != 'f351a0638696f54b35184290dbc001d66daae17281ad0b548d2c70347d53b8a9')
-            throw new GradleException('ONNX Runtime archive does not match the inspected digest.')
+        inspected.each { aar, wanted ->
+            def digest = java.security.MessageDigest.getInstance('SHA-256').digest(aar.singleFile.bytes).encodeHex().toString()
+            if (digest != wanted) throw new GradleException("${aar.singleFile.name} does not match the inspected digest.")
+        }
     }
 }
 tasks.named('preBuild') { dependsOn verifyRuntime }

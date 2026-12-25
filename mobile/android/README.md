@@ -82,11 +82,14 @@ longer run, set `adb shell setprop debug.floodlight.minutes 6` before running
   o'clock, about 4 paces." This assumes a flat floor and a known phone height, and can be
   wrong by several paces. Nothing is said about paces until this is done.
 - **Spoken commands** are an early version on every page. They often mishear and do not
-  yet understand Indian accents. Hold the volume-up button, press a headset button
+  may not understand Indian accents. Hold the volume-up button, press a headset button
   or select **Speak a command**. The phone ticks, listens until you stop talking, and ticks
   again. Say "help" for the list. Examples: "read text", "find my cup", "find the bathroom",
   "what room is this", "take me to the library", "start ten paces", "7 meters", "stop".
   Recognition happens inside the app and takes about a second and a half.
+  Two recognizers listen to each command. Starting or stopping Assist, guidance or spoken
+  alerts needs both to agree. Otherwise the app asks "Did you say: stop guidance?" and waits
+  up to 30 seconds for a spoken yes or no. "Stop" always works at once.
 - **Tools** reads printed English, describes recognized things, helps find a thing or a kind
   of room, and names a color or the light level. It knows bathrooms, bedrooms, kitchens,
   living and dining rooms, hallways, stairs, elevators, offices, classrooms, lobbies,

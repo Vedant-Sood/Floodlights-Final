@@ -139,8 +139,14 @@ second had the tools, paces and routes added. Values are lowest, middle and high
 Memory in the second run was 227 to 291 MiB without an upward trend. Battery temperature was 36.5 °C at the end.
 Part of the slowdown was a search for small objects on every picture. It now runs only
 while Describe or Find is used. In one-minute runs taken in turn, the fixed build averaged
-7.4 results per second and a build without the new work 7.1, which is within the noise. The fixed build has not had
-its own ten-minute run. Lower light also slows the camera, so runs vary.
+7.4 results per second and a build without the new work 7.1, which is within the noise. Lower light also slows the camera, so runs vary.
+
+A ten-minute run of the build with both speech recognizers, 26 December 2026, plugged in and
+sampled every 15 seconds: object results 6.6, 8.2 and 9.6 per second (lowest, middle,
+highest), object work 73, 82 and 116 ms, depth work 267, 289 and 441 ms. Memory was 231 to
+286 MiB. Battery temperature rose from 31.5 to 33.3 °C. Thermal status and microphone restarts
+stayed 0. No spoken command was given during the run. The goal of 10 per second is still
+missed, and battery use was not measured.
 
 Tools on the same phone: reading a generated sign took 1.1 to 1.3 s; a spoken command 1.3
 to 1.5 s after the last word was heard; one room picture 0.14 s; planning across a made-up map of 40,000

@@ -1,4 +1,6 @@
-# Whisper tiny.en, OpenAI, Apache-2.0 export; the same files as the desktop app
-voice-encoder,e93ec822f16a8fd264e7de972ad17d615ea7334b75a52d54c50c2e18dd503a25,10124993
-voice-decoder,2adcd415dd1ddfdd7a5a55d303a0925612869f7b0f7b810eada6069837128d1d,30460688
+# Whisper base.en, OpenAI, quantized ONNX export
+voice-encoder,6e8001198c490bbae018c0044f630c2915efb826bad957006ce36152d0ab2a10,23201320
+voice-decoder,88f4ffae377556e6326125226c0797f6d08d6075b4cb9891df709404d33ca067,53309666
 voice-vocab,f6bd25a65e4e63ca31360e9fb11c7e4f9a391a78385d640acd814092dd6eee4f,999186
+# vosk-model-small-en-in-0.4, Alpha Cephei, Apache-2.0
+voice-list,20663dcac4d5cb783a579c54d98339344a688e4ec6e1b4a4b059fd1235454cc7,37573330

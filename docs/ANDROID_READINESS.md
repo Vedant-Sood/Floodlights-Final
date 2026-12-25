@@ -11,13 +11,14 @@ The app now runs real object, depth, sound, reading, room and speech models on a
 See the [Android README](../mobile/android/README.md) for what it does and
 [PERFORMANCE](PERFORMANCE.md) for phone timings. No milestone below is complete. In particular:
 
-- Phone checks were run on one phone by the developers. The test log does not record the app
-  file's hash, so results are tied to a commit only by the written notes.
+- Phone checks were run on one phone by the developers. Test logs now name the app file and
+  model files by SHA-256; older results are tied to a commit only by the written notes.
 - The emulator tests on GitHub have no model files, so tests that need models end early there.
-- The one microphone trial of spoken commands understood 0 of 3. They are not reliable.
+- The one microphone trial of spoken commands understood 0 of 3, with an earlier model. The
+  present pair of recognizers has not been tried that way. Spoken commands are not reliable.
 - The room rule was tuned on the same photos used to check it. No separate test exists.
 - Object speed was below the goal of 10 results per second.
-- Distances in paces use the latest tilt of the phone and assume a level floor. They have not
+- Distances in paces use the tilt at the moment of the picture and assume a level floor. They have not
   been compared with a tape measure.
 - B-006 is open. The phone's speech engine and Windows have no network evidence.
 

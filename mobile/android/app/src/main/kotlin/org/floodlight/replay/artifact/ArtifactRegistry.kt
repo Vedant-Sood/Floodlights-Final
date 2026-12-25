@@ -153,9 +153,9 @@ sealed interface ArtifactCheck {
  */
 class OfflineArtifactVerifier(
     private val registry: ArtifactRegistry,
-    private val maxSnapshotBytes: Int = 48 * 1024 * 1024,
+    private val maxSnapshotBytes: Int = 64 * 1024 * 1024,
 ) {
-    init { require(maxSnapshotBytes in 1..48 * 1024 * 1024) }
+    init { require(maxSnapshotBytes in 1..64 * 1024 * 1024) }
     fun verify(id: String, source: OfflineArtifactSource): ArtifactCheck =
         VerifiedArtifact.verify(registry, id, source, maxSnapshotBytes)
 }

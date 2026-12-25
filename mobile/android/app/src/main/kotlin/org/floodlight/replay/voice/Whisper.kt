@@ -9,7 +9,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
-/** Whisper tiny.en on up to six seconds of 16 kHz sound. Port of floodlight/models/adapters/commands.py. */
+/** Whisper base.en on up to six seconds of 16 kHz sound. Port of floodlight/models/adapters/commands.py. */
 object Whisper {
     const val RATE = 16000
     const val LONGEST = 6 * RATE

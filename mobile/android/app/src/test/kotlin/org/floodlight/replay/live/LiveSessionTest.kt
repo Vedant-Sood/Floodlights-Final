@@ -20,6 +20,7 @@ class LiveSessionTest {
     @Volatile private var stool = false
     @Volatile private var stall: CountDownLatch? = null
     private val depthRuns = AtomicLong()
+    private val waiting = AtomicLong()
 
     private inner class Fake(val body: (LongArray, FloatArray) -> ModelOutput) : LiveModel {
         override fun run(shape: LongArray, input: FloatArray): ModelOutput { check(!fail.get()); return body(shape, input) }
@@ -27,7 +28,7 @@ class LiveSessionTest {
     }
     /** One centered chair box, 200 by 260 pixels on the 416 canvas, for a 640 by 480 frame. */
     private val detector = Fake { _, _ ->
-        stall?.await()
+        stall?.let { waiting.incrementAndGet(); it.await() }
         val out = FloatArray(3549 * 85)
         val row = 3380 + 7 * 13 + 6
         out[row * 85] = 0.5f; out[row * 85 + 1] = -0.75f
@@ -175,6 +176,8 @@ class LiveSessionTest {
         val stuck = CountDownLatch(1); stall = stuck
         val s = session(); val done = AtomicBoolean()
         s.cameraStart(1, 70.0, 55.0); s.frame(1, now.get() - 1, 0, 640, 480, noise)
+        // Closing earlier would skip the model instead of catching it in the middle.
+        eventually("model running") { waiting.get() == 1L }
         s.close { done.set(true) }
         Thread.sleep(STUCK_MS)
         assertFalse(done.get())

@@ -84,7 +84,8 @@ stay in memory and are discarded. The tools take one picture when asked, also on
 Text that is read is shown and spoken, then forgotten; it is never logged.
 
 The microphone listens for a command only after a press, for at most nine seconds, unless Assist
-is already using it. The words are recognized on the phone by a model inside the app. The last
+is already using it. The words are recognized on the phone by two models inside the app.
+One of them is unpacked once into the app's private storage. The last
 command is shown on screen; neither sound nor words are stored, logged or sent.
 
 The app saves these settings on the phone and nothing else: speech and vibration choices, pace

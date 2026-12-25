@@ -189,12 +189,12 @@ class LiveSession(
                 val severity = if (hazard.severity == HazardSeverity.CRITICAL) AlertSeverity.CRITICAL else AlertSeverity.WARNING
                 val box = tracks.first { it.id == hazard.trackId }.history.last().box
                 val label = tracks.first { it.id == hazard.trackId }.label
-                hazards.add(LiveAlert(withDistance(hazard.phrase(), distance(label, box, width, height)), severity, hazard.dedupeKey, captureMs, hazard.expiresMs, hazard.approximateDistanceM))
+                hazards.add(LiveAlert(withDistance(hazard.phrase(), distance(captureMs, label, box, width, height)), severity, hazard.dedupeKey, captureMs, hazard.expiresMs, hazard.approximateDistanceM))
             }
         }
         val around = if (found == null) emptyList() else
             (found.mapIndexed { i, (label, _) -> label to current[i] } + inference.small.map { it.label to Box(it.left, it.top, it.right, it.bottom) })
-                .map { (label, box) -> Seen(label, box, angle((box.left + box.right) / 2), distance(label, box, width, height)) }
+                .map { (label, box) -> Seen(label, box, angle((box.left + box.right) / 2), distance(captureMs, label, box, width, height)) }
         synchronized(lock) {
             if (source != cameraGeneration) return
             vision = result.status
@@ -219,8 +219,8 @@ class LiveSession(
     }
 
     private fun angle(x: Double) = Math.toDegrees(atan((2 * x - 1) * tan(Math.toRadians(rulesFov / 2))))
-    private fun distance(label: String, box: Box, width: Int, height: Int): String? =
-        ranger?.words(box, label in VisionHazards.ON_FLOOR, rules.sizeRange(box, label, width, height), rulesFov, viewV)
+    private fun distance(captureMs: Long, label: String, box: Box, width: Int, height: Int): String? =
+        ranger?.words(captureMs, box, label in VisionHazards.ON_FLOOR, rules.sizeRange(box, label, width, height), rulesFov, viewV)
     private fun withDistance(phrase: String, distance: String?) = if (distance == null) phrase else "${phrase.removeSuffix(".")}, $distance."
     private fun name(label: String) = VisionHazards.NAMES[label] ?: label.replaceFirstChar(Char::uppercase)
 
@@ -293,7 +293,7 @@ class LiveSession(
             for (kind in seen.persistent) arbiter.submit(LiveAlert("${terrainPhrase(kind)}, ${clockHour(0.0)} o'clock.",
                 AlertSeverity.WARNING, "${kind.name.lowercase()}:12", captureMs, captureMs + 3000), now)
             if (thing != null) {
-                val away = ranger?.takeIf { thing.base.isFinite() }?.words(Box(thing.left, 0.0, thing.right, thing.base.coerceIn(0.01, 1.0)), true, null, rulesFov, viewV)
+                val away = ranger?.takeIf { thing.base.isFinite() }?.words(captureMs, Box(thing.left, 0.0, thing.right, thing.base.coerceIn(0.01, 1.0)), true, null, rulesFov, viewV)
                 arbiter.submit(LiveAlert(withDistance("Obstacle, ${clockHour(angle(thing.center))} o'clock.", away),
                     AlertSeverity.WARNING, "obstacle:floor", captureMs, captureMs + 3000), now)
             }

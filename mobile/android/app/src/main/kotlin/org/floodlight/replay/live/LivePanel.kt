@@ -270,7 +270,7 @@ class LivePanel(
     /** Called after the pace or phone height may have changed. */
     fun updateRanger() {
         val current = session ?: return
-        current.ranger = host.paceM()?.let { Ranger(it, host.phoneHeightM()) { posture.up } }
+        current.ranger = host.paceM()?.let { Ranger(it, host.phoneHeightM()) { at -> posture.up(at) } }
         if (current.ranger != null && phoneCamera) posture.start()
     }
 

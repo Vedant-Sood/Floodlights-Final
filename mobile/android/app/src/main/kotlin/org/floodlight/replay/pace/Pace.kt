@@ -57,16 +57,33 @@ class StepCounter {
     }
 }
 
+/** The last two seconds of tilt, so a picture is matched with the tilt it was taken at. */
+class TiltHistory {
+    private val times = LongArray(SIZE) { Long.MIN_VALUE }
+    private val values = arrayOfNulls<DoubleArray>(SIZE)
+    private var next = 0
+    @Synchronized fun add(atMs: Long, up: DoubleArray) { times[next] = atMs; values[next] = up; next = (next + 1) % SIZE }
+    @Synchronized fun clear() { times.fill(Long.MIN_VALUE); values.fill(null) }
+
+    /** The reading nearest to [atMs], or null when none is within [NEAR_MS]. */
+    @Synchronized fun at(atMs: Long): DoubleArray? {
+        var best = -1; var gap = NEAR_MS + 1
+        for (i in 0 until SIZE) if (values[i] != null) { val off = kotlin.math.abs(times[i] - atMs); if (off < gap) { gap = off; best = i } }
+        return if (best < 0) null else values[best]
+    }
+    companion object { const val SIZE = 128; const val NEAR_MS = 150L }
+}
+
 /**
  * Distance to where something meets a level floor, from the tilt of the phone and its height.
  * It is wrong for raised objects, slopes and stairs, so it only adds words to a warning.
  */
-class Ranger(val paceM: Double, private val heightM: Double, private val up: () -> DoubleArray?) {
+class Ranger(val paceM: Double, private val heightM: Double, private val up: (Long) -> DoubleArray?) {
     init { require(paceM in Pace.LENGTHS_M && heightM in 0.3..2.2) }
 
-    /** [u], [v] are picture fractions from the top left. Null when level with the horizon or too far. */
-    fun floorDistance(u: Double, v: Double, hfovDeg: Double, vfovDeg: Double): Double? {
-        val high = up() ?: return null
+    /** [atMs] is when the picture was taken. [u], [v] are picture fractions from the top left. Null when level with the horizon or too far. */
+    fun floorDistance(atMs: Long, u: Double, v: Double, hfovDeg: Double, vfovDeg: Double): Double? {
+        val high = up(atMs) ?: return null
         if (hfovDeg !in 20.0..150.0 || vfovDeg !in 20.0..150.0) return null
         val x = (2 * u - 1) * tan(Math.toRadians(hfovDeg / 2)); val y = (1 - 2 * v) * tan(Math.toRadians(vfovDeg / 2))
         // The camera looks away from the screen, along minus z.
@@ -76,8 +93,8 @@ class Ranger(val paceM: Double, private val heightM: Double, private val up: () 
     }
 
     /** [sizeM] is the farthest distance that fits the object's usual size. */
-    fun words(box: org.floodlight.replay.vision.Box, onFloor: Boolean, sizeM: ClosedFloatingPointRange<Double>?, hfovDeg: Double, vfovDeg: Double): String? {
-        val floor = if (onFloor) floorDistance((box.left + box.right) / 2, min(1.0, box.bottom), hfovDeg, vfovDeg) else null
+    fun words(atMs: Long, box: org.floodlight.replay.vision.Box, onFloor: Boolean, sizeM: ClosedFloatingPointRange<Double>?, hfovDeg: Double, vfovDeg: Double): String? {
+        val floor = if (onFloor) floorDistance(atMs, (box.left + box.right) / 2, min(1.0, box.bottom), hfovDeg, vfovDeg) else null
         // Its base is below the picture, so it is nearer than the lowest visible floor.
         if (floor != null && box.bottom > 0.985) return "within " + paces(ceil(floor / paceM).toInt())
         val best = when {

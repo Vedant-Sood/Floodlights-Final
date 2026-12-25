@@ -83,8 +83,8 @@ and signing review before wider distribution. See HUMAN_TODO.md.
   API tests on Linux. It requires Windows child/grandchild, timeout, normal exit,
   nested-job, wheel and frozen executable tests. The hard-crash interval between
   suspended process creation and job assignment remains open.
-- B-008 [open] Full Nox passes locally on Linux Python 3.12, and the owner has
-  allowed pushes and CI. Close this once CI passes on the pushed head.
+- B-008 [closed 2026-12-26] Full Nox passes locally on Linux Python 3.12, and CI passed on
+  the pushed head `828bb60`.
 - B-009 [open] Android replay source includes an overflow guard after the
   earlier review; comprehensive malformed-input and desktop parity evidence
   remains open. Live sensing runs on one phone (PERFORMANCE.md). Accuracy,

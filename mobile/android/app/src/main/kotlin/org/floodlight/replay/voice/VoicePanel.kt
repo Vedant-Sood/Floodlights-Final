@@ -8,19 +8,14 @@ import android.view.accessibility.AccessibilityManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import java.io.FileNotFoundException
 import java.util.concurrent.Executors
-import org.floodlight.replay.artifact.ArtifactRegistry
-import org.floodlight.replay.artifact.OfflineArtifactSource
 import org.floodlight.replay.live.LivePanel
 import org.floodlight.replay.live.ModelsUnavailable
-import org.floodlight.replay.live.OrtModels
 import org.floodlight.replay.pace.PacePanel
 import org.floodlight.replay.route.RoutePanel
 import org.floodlight.replay.tools.Buzz
 import org.floodlight.replay.tools.ToolsPanel
 import org.floodlight.replay.ui.Ui
-import org.json.JSONObject
 
 /** Listens for one command after a press, on every page. Sound and words stay on the phone and are not kept. */
 class VoicePanel(private val context: Context, private val ui: Ui, dock: LinearLayout, private val handler: Handler, private val buzz: Buzz,
@@ -41,7 +36,12 @@ class VoicePanel(private val context: Context, private val ui: Ui, dock: LinearL
     @Volatile private var fromMs = 0L
     private val utterance = Utterance()
     private var ended = false
-    private var token = 0
+    @Volatile private var token = 0
+    /** Voice thread only. Opened while the person speaks, closed after each command. */
+    private var ears: Ears? = null
+    /** A command waiting for a yes. */
+    private var asked: Command? = null
+    private var askedMs = 0L
     private val spoken by lazy { Spoken(live.findable(), tools.roomNames()) }
 
     init {
@@ -60,6 +60,11 @@ class VoicePanel(private val context: Context, private val ui: Ui, dock: LinearL
         state = State.LISTENING; fromMs = Long.MAX_VALUE
         synchronized(utterance) { utterance.clear(); ended = false }
         paint()
+        val phrases = spoken.phrases()
+        worker.execute {
+            // Problems are reported when the words are needed.
+            if (mine == token && ears == null) ears = try { Ears(context, phrases) } catch (_: Exception) { null } catch (_: LinkageError) { null } catch (_: OutOfMemoryError) { null }
+        }
         host.microphone { ready ->
             if (mine != token || state != State.LISTENING) return@microphone
             if (!ready) { end(); reply("I cannot listen. Check the microphone permission."); return@microphone }
@@ -79,29 +84,45 @@ class VoicePanel(private val context: Context, private val ui: Ui, dock: LinearL
     }
 
     private fun finish() {
-        val mine = token
+        val mine = token; val phrases = spoken.phrases()
         val pcm = synchronized(utterance) { ended = true; utterance.pcm().also { utterance.clear() } }
         live.listening = false
         state = State.THINKING; paint(); buzz.tick(true)
         worker.execute {
             var problem: String? = null
-            val words = try { transcribe(context, pcm)
-            } catch (missing: ModelsUnavailable) { problem = missing.message; ""
-            } catch (_: Exception) { problem = "Spoken commands are not available in this build."; ""
-            } catch (_: LinkageError) { problem = "Spoken commands do not work on this phone."; ""
-            } catch (_: OutOfMemoryError) { problem = "Not enough memory to listen."; "" }
+            var got = Heard("", null)
+            try { got = (ears ?: Ears(context, phrases).also { ears = it }).hear(pcm)
+            } catch (missing: ModelsUnavailable) { problem = missing.message
+            } catch (_: Exception) { problem = "Spoken commands are not available in this build."
+            } catch (_: LinkageError) { problem = "Spoken commands do not work on this phone."
+            } catch (_: OutOfMemoryError) { problem = "Not enough memory to listen." }
             pcm.fill(0f)
-            handler.post { if (mine == token) { val trouble = problem; if (trouble != null) reply(trouble) else heard(words); end() } }
+            handler.post { if (mine == token) { val trouble = problem; if (trouble != null) reply(trouble) else heard(got.first, got.second); end() } }
         }
     }
-    private fun end() { token++; state = State.IDLE; live.listening = false; synchronized(utterance) { utterance.clear() }; paint(); host.done() }
+    private fun end() { token++; state = State.IDLE; live.listening = false; synchronized(utterance) { utterance.clear() }; paint(); worker.execute { ears?.close(); ears = null }; host.done() }
     fun stop() { if (state != State.IDLE) end(); said.visibility = View.GONE }
     fun destroy() { stop(); worker.shutdown() }
 
-    /** Runs a command from its words. */
-    fun heard(words: String) {
+    /** Runs a command from the words each recognizer heard, or asks first when they disagree. */
+    fun heard(words: String, listed: String?) {
         if (words.isBlank()) { reply(NOTHING); return }
-        val command = spoken.parse(words)
+        val command = spoken.parse(words); val second = spoken.parseList(listed)
+        val waiting = asked?.takeIf { SystemClock.elapsedRealtime() - askedMs < 30_000 }
+        asked = null
+        if (!Spoken.sure(command, second) && (command.action != Action.YES || waiting != null)) {
+            asked = if (command.action == Action.YES) waiting else command
+            askedMs = SystemClock.elapsedRealtime()
+            reply("Did you say: ${Spoken.wording(asked!!)}? Give another command and say yes or no.")
+            return
+        }
+        when (command.action) {
+            Action.YES -> if (waiting == null) reply("There is no question to answer. Say help to hear what you can say.") else run(waiting, words)
+            Action.NO -> reply(if (waiting == null) "There is no question to answer. Say help to hear what you can say." else "Okay, I did nothing. Say the command again.")
+            else -> run(command, words)
+        }
+    }
+    private fun run(command: Command, words: String) {
         note("Heard: $words")
         if (command.action != Action.UNKNOWN) settings.edit().putBoolean(KNOWN, true).apply()
         when (command.action) {
@@ -131,6 +152,7 @@ class VoicePanel(private val context: Context, private val ui: Ui, dock: LinearL
             Action.TEN_PACES -> { host.show(PACE); pace.startTen() }
             Action.DISTANCE -> { host.show(PACE); pace.setDistance(command.text) }
             Action.OPEN -> { host.show(command.text); reply("${command.text} page.") }
+            Action.YES, Action.NO -> Unit
             Action.UNKNOWN -> reply("I heard: ${words.trim().trimEnd('.')}. Say help to hear what you can say.")
         }
     }
@@ -155,16 +177,5 @@ class VoicePanel(private val context: Context, private val ui: Ui, dock: LinearL
         const val SPEAK = "Speak a command"
         private const val NOTHING = "I did not hear a command."
         private const val ASSIST = "Assist"; private const val TOOLS = "Tools"; private const val ROUTE = "Route"; private const val PACE = "Your pace"
-
-        /** Slow; not for the main thread. The models are open only during this call. */
-        @JvmStatic fun transcribe(context: Context, pcm: FloatArray): String {
-            val registry = context.assets.open("voice-artifacts.csv").bufferedReader().use(ArtifactRegistry::parse)
-            val source = OfflineArtifactSource { identity ->
-                try { context.assets.open("models/${identity.id}." + if (identity.id == "voice-vocab") "json" else "onnx") } catch (_: FileNotFoundException) { null }
-            }
-            val list = JSONObject(OrtModels.bytes(registry, source, "voice-vocab").toString(Charsets.UTF_8))
-            val vocabulary = Whisper.vocabulary(list.keys().asSequence().map { it to list.getInt(it) }.asIterable())
-            OrtModels.Speech(registry, source).use { model -> return model.decode(Whisper.logMel(pcm)) { next -> Whisper.words(vocabulary, next) } }
-        }
     }
 }
