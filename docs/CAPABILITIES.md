@@ -155,4 +155,4 @@ verified. This report does not establish acoustic delivery or accuracy.
   documents proposed replacements, resource goals and test requirements.
   Android 0.3 live AI: runs on one Android 15 phone, matches desktop on one generated picture and tone. Accuracy and delivered warnings are unverified.
   Android route guidance matches desktop on made-up routes; it has not been walked.
-  Android pace distances, text reading, object finding, offline route planning and the external camera input pass generated tests only.
+  Android pace distances, text reading, spoken commands, object finding, offline route planning and the external camera input pass generated tests only. Room names were tried on 84 photos. Spoken commands are unreliable through the real microphone and with Indian accents.

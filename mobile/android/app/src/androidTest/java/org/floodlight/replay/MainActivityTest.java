@@ -33,7 +33,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
     public MainActivityTest() { super(MainActivity.class); }
 
-    private boolean speakBefore, skippedBefore;
+    private boolean speakBefore, skippedBefore, knownBefore;
     private float paceBefore, heightBefore;
     private android.content.SharedPreferences settings() {
         return getInstrumentation().getTargetContext().getSharedPreferences("settings", android.content.Context.MODE_PRIVATE);
@@ -46,13 +46,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         for (int i = 0; i < 100 && app.microphone.isBusy(); i++) SystemClock.sleep(50);
         speakBefore = settings().getBoolean("speak-alerts", false);
         paceBefore = settings().getFloat("pace-m", 0); heightBefore = settings().getFloat("phone-height-m", 0);
-        skippedBefore = settings().getBoolean("pace-skipped", false);
-        settings().edit().putBoolean("speak-alerts", false).remove("pace-m").remove("phone-height-m").putBoolean("pace-skipped", true).commit();
+        skippedBefore = settings().getBoolean("pace-skipped", false); knownBefore = settings().getBoolean("voice-known", false);
+        settings().edit().putBoolean("speak-alerts", false).remove("pace-m").remove("phone-height-m").putBoolean("pace-skipped", true).putBoolean("voice-known", true).commit();
         app.videoSource = null;
     }
     @Override protected void tearDown() throws Exception {
         super.tearDown();
-        android.content.SharedPreferences.Editor edit = settings().edit().putBoolean("speak-alerts", speakBefore).putBoolean("pace-skipped", skippedBefore);
+        android.content.SharedPreferences.Editor edit = settings().edit().putBoolean("speak-alerts", speakBefore).putBoolean("pace-skipped", skippedBefore).putBoolean("voice-known", knownBefore);
         if (paceBefore > 0) edit.putFloat("pace-m", paceBefore); else edit.remove("pace-m");
         if (heightBefore > 0) edit.putFloat("phone-height-m", heightBefore); else edit.remove("phone-height-m");
         edit.commit();
@@ -95,6 +95,104 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertFalse(map.search("street 7", null).isEmpty());
     }
 
+    /** The phone's own voice speaks into a private file, which is then recognized. No microphone is involved. */
+    public void testRecognizesSpokenCommands() throws Exception {
+        android.content.Context app = getInstrumentation().getTargetContext();
+        String[] names = app.getAssets().list("models");
+        if (names == null || !java.util.Arrays.asList(names).contains("voice-encoder.onnx")) return;
+        java.util.concurrent.CountDownLatch ready = new java.util.concurrent.CountDownLatch(1);
+        int[] result = {-1};
+        android.speech.tts.TextToSpeech voice = new android.speech.tts.TextToSpeech(app, status -> { result[0] = status; ready.countDown(); });
+        java.io.File file = new java.io.File(app.getCacheDir(), "voice-test.wav");
+        try {
+            if (!ready.await(10, java.util.concurrent.TimeUnit.SECONDS) || result[0] != 0) return;
+            voice.setLanguage(java.util.Locale.US);
+            org.floodlight.replay.voice.Spoken spoken = new org.floodlight.replay.voice.Spoken(
+                    java.util.Arrays.asList("chair", "cup", "cell phone"), java.util.Arrays.asList("bathroom", "hallway", "kitchen"));
+            String[][] wanted = {{"Read text", "READ"}, {"Find my cup", "FIND"}, {"Find the bathroom", "FIND"}, {"What room is this", "ROOM"},
+                    {"Describe what is around me", "DESCRIBE"}, {"Stop", "STOP"}, {"Take me to the library", "GO_TO"}, {"Help", "HELP"}};
+            StringBuilder report = new StringBuilder(); int right = 0;
+            for (String[] pair : wanted) {
+                java.util.concurrent.CountDownLatch written = new java.util.concurrent.CountDownLatch(1);
+                voice.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                    @Override public void onStart(String id) { }
+                    @Override public void onDone(String id) { written.countDown(); }
+                    @Override public void onError(String id) { }
+                });
+                voice.synthesizeToFile(pair[0], null, file, pair[0]);
+                assertTrue("the phone's voice did not answer", written.await(15, java.util.concurrent.TimeUnit.SECONDS));
+                float[] sound = wav(file);
+                long start = SystemClock.elapsedRealtime();
+                String heard = org.floodlight.replay.voice.VoicePanel.transcribe(app, sound);
+                report.append(heard).append(" (").append(SystemClock.elapsedRealtime() - start).append(" ms) / ");
+                if (spoken.parse(heard).getAction().name().equals(pair[1])) right++;
+            }
+            report("spoken_commands", right + " of " + wanted.length + ": " + report);
+            assertTrue(report.toString(), right >= wanted.length - 1);
+        } finally { voice.shutdown(); file.delete(); }
+    }
+
+    /** Mono 16-bit sound at any rate, as 16 kHz. */
+    private static float[] wav(java.io.File file) throws java.io.IOException {
+        java.nio.ByteBuffer data = java.nio.ByteBuffer.wrap(java.nio.file.Files.readAllBytes(file.toPath())).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        int rate = data.getInt(24), start = 12;
+        while (data.getInt(start) != 0x61746164) start += 8 + data.getInt(start + 4);
+        int count = (data.limit() - start - 8) / 2;
+        float[] out = new float[Math.min(96000, (int) ((long) count * 16000 / rate))];
+        for (int i = 0; i < out.length; i++) {
+            double at = (double) i * rate / 16000; int k = Math.min((int) at, count - 2); double part = at - k;
+            out[i] = (float) ((data.getShort(start + 8 + 2 * k) * (1 - part) + data.getShort(start + 10 + 2 * k) * part) / 32768);
+        }
+        return out;
+    }
+
+    public void testSpokenWordsRunCommands() throws Throwable {
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        assertTrue(findText(root, "Speak a command").isShown());
+        say(activity, "Open settings.");
+        assertTrue(findText(root, "Measure my pace").isShown()); assertNotNull(findText(root, "Settings page."));
+        say(activity, "Measure my pace"); assertTrue(findText(root, "Your pace is not measured yet.").isShown());
+        say(activity, "7 meters."); assertNotNull(findText(root, "Your pace is about 70 centimeters."));
+        say(activity, "Take me to the library"); assertNotNull(startsWith(root, "First choose a map file"));
+        say(activity, "Find my keys"); assertNotNull(startsWith(root, "I cannot look for keys yet."));
+        say(activity, "Is it safe to cross?"); assertNotNull(startsWith(root, "I heard: Is it safe to cross?"));
+        say(activity, "Stop."); assertNotNull(findText(root, "Stopped."));
+    }
+    private void say(MainActivity activity, String words) throws Throwable { runTestOnUiThread(() -> activity.voicePanel.heard(words)); }
+
+    /** Presses the button in a quiet moment. Silence must end by itself and close the microphone. */
+    public void testListeningEndsAndReleasesTheMicrophone() throws Throwable {
+        shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        click(root, "Speak a command");
+        waitForText(root, "Listening");
+        waitForText(root, "Speak a command");
+        waitForText(root, "Microphone: stopped. Restart the check when ready.");
+        assertFalse(((DiagnosticApplication) activity.getApplication()).microphone.isBusy());
+    }
+
+    public void testRoomModelMatchesDesktop() throws Exception {
+        android.content.Context app = getInstrumentation().getTargetContext();
+        String[] names = app.getAssets().list("models");
+        if (names == null || !java.util.Arrays.asList(names).contains("rooms.onnx")) return;
+        android.graphics.Bitmap picture = android.graphics.BitmapFactory.decodeStream(app.getAssets().open("live-check.png"));
+        float[] input = org.floodlight.replay.rooms.Rooms.Companion.input(0, picture.getWidth(), picture.getHeight(),
+                org.floodlight.replay.capture.Pixels.Companion.of(picture).bgr());
+        long start = SystemClock.elapsedRealtime(); float[] raw;
+        long opened;
+        try (org.floodlight.replay.live.LiveModel model = org.floodlight.replay.tools.ToolsPanel.openRooms(app)) {
+            opened = SystemClock.elapsedRealtime();
+            raw = model.run(new long[]{1, 3, 224, 224}, input).getData();
+        }
+        long done = SystemClock.elapsedRealtime();
+        double sum = 0; int best = 0;
+        for (int i = 0; i < raw.length; i++) { sum += Math.exp(raw[i]); if (raw[i] > raw[best]) best = i; }
+        report("rooms", "opened in " + (opened - start) + " ms, ran in " + (done - opened) + " ms");
+        assertEquals(176, best); assertEquals(0.2311, Math.exp(raw[best]) / sum, 0.05);
+    }
+
     public void testReadsGeneratedText() throws Throwable {
         if (!readingPackaged()) return;
         android.graphics.Bitmap sign = android.graphics.Bitmap.createBitmap(1440, 1920, android.graphics.Bitmap.Config.ARGB_8888);
@@ -135,9 +233,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         click(root, "Describe what is around me");
         long until = SystemClock.uptimeMillis() + WAIT_MS;
         TextView answer = null;
-        while (SystemClock.uptimeMillis() < until && (answer = startsWith(root, "Chair, ")) == null) SystemClock.sleep(100);
+        // A room may be named first.
+        while (SystemClock.uptimeMillis() < until && (answer = startsWith(root, "Chair, ")) == null
+                && (answer = startsWith(root, "This looks like ")) == null) SystemClock.sleep(100);
         assertNotNull("no answer from the other camera", answer);
         report("other_camera", answer.getText().toString());
+        assertTrue(answer.getText().toString(), answer.getText().toString().contains("Chair, "));
         waitForText(root, "Stopped");
         assertFalse("the source was not closed", open.get());
     }

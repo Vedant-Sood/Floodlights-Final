@@ -47,3 +47,5 @@
 - D-038. Plan Android walks from an OpenStreetMap file the user chooses, on the phone. Extend D-035 with notices for leaving, returning to and reversing along the route, and plan again when off it. Crossings come from the map and may be missing.
 - D-039. Read text on Android with PP-OCRv5 mobile, one picture at a time and only when asked. Keep small findable objects such as cups out of hazard alerts.
 - D-040. Accept video from another camera through one interface that delivers JPEG pictures and their age. Choose the connection later; add no Bluetooth, USB or network permission before then.
+- D-041. Recognize spoken commands on Android with the desktop's Whisper files, only after a press, a held volume button or a headset button. Match a fixed list of commands. Require exact words where opposites sound alike, and never answer whether something is safe.
+- D-042. Name rooms with Places365 only while Describe or Find runs, and say so only when one room clearly leads. Room names are information, not guidance.

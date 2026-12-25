@@ -57,6 +57,7 @@ class LivePanel(
     /** False for an external camera, whose tilt the phone cannot know. */
     var phoneCamera = true
     private var borrowed = false
+    private var wantSmall = false
     private var failure: String? = null
     private val toneFactory = tones
     private var cameraGeneration = -1L
@@ -188,14 +189,16 @@ class LivePanel(
 
     private fun begin(opened: LiveSession, weights: LiveModelSet) {
         session = opened; active = weights; state = State.ON
-        if (phoneCamera) posture.start()
+        opened.lookForSmall(wantSmall)
         updateRanger()
         if (cameraGeneration >= 0) opened.cameraStart(cameraGeneration, fov.first, fov.second)
         if (audioGeneration >= 0) opened.audioStart(audioGeneration)
         capture.setSink(object : LiveCapturePipeline.Sink {
             override fun wantsFrame() = opened.wantsFrame()
-            override fun camera(generation: Long, captureNs: Long, rotation: Int, width: Int, height: Int, bgr: ByteArray) =
+            override fun camera(generation: Long, captureNs: Long, rotation: Int, width: Int, height: Int, bgr: ByteArray) {
+                peek?.invoke(rotation, width, height, bgr)
                 opened.frame(generation, captureNs, rotation, width, height, bgr)
+            }
             override fun audio(generation: Long, samples: ShortArray, count: Int, startFrame: Long, anchorFrame: Long, anchorNs: Long) =
                 opened.audio(generation, samples, count, startFrame, anchorFrame, anchorNs)
         })
@@ -215,7 +218,9 @@ class LivePanel(
         capture.setSink(null)
         voice?.stop()
         session?.let { ended -> val weights = active; ended.close { weights?.close() } }
-        if (session != null) { host.stopSensors(); capture.setEnabled(false) }
+        // A spoken command may have started the microphone before the models loaded.
+        host.stopSensors()
+        if (session != null) capture.setEnabled(false)
         session = null; active = null
         host.keepScreenOn(false)
         paintToggle()
@@ -235,7 +240,9 @@ class LivePanel(
     fun audioStopped() { audioGeneration = -1; session?.audioStop() }
 
     /** Stops a spoken alert. Returns false when none was playing. */
-    fun silence(): Boolean { val speaking = voice?.playing != null; voice?.stop(); return speaking }
+    fun silence(): Boolean { val speaking = voice?.playing != null; waiting = null; voice?.stop(); return speaking }
+    /** While the app listens for a command, only hazard warnings are spoken. */
+    var listening = false
 
     private fun openVoice() {
         if (voice == null) voice = AlertVoice(context, handler, toneFactory, { session?.outputActive(it) },
@@ -252,11 +259,19 @@ class LivePanel(
 
     /** Called after the pace or phone height may have changed. */
     fun updateRanger() {
-        session?.ranger = host.paceM()?.let { Ranger(it, host.phoneHeightM()) { posture.up } }
+        val current = session ?: return
+        current.ranger = host.paceM()?.let { Ranger(it, host.phoneHeightM()) { posture.up } }
+        if (current.ranger != null && phoneCamera) posture.start()
     }
+
+    fun turnOn() { if (state == State.OFF) start() }
+    fun speakAlerts(on: Boolean) { speak.isChecked = on }
+    /** Copies pictures for a tool. Camera thread; the bytes may be used only during the call. */
+    @Volatile var peek: ((turn: Int, width: Int, height: Int, bgr: ByteArray) -> Unit)? = null
 
     /** Turns Assist on for a tool, and off again if only the tool wanted it. */
     fun borrow(on: Boolean) {
+        wantSmall = on; session?.lookForSmall(on)
         if (on) { if (state == State.OFF) { start(); borrowed = true } } else if (borrowed) stop()
     }
     /** Why a tool cannot get results, or null while it still may. */
@@ -268,6 +283,8 @@ class LivePanel(
 
     /** Speaks an answer the user asked for. Hazard warnings go first. A running screen reader reads the page itself. */
     @JvmOverloads fun tell(text: String, forMs: Long = 8000) {
+        last = text
+        if (listening) return
         val reader = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
         if (reader.isTouchExplorationEnabled) return
         if (voice == null) openVoice()
@@ -275,6 +292,8 @@ class LivePanel(
         val cue = LiveAlert(text.take(3500), AlertSeverity.INFO, AlertVoice.ANSWER + ++answers, now, now + forMs)
         session?.announce(cue) ?: run { waiting = cue }
     }
+    private var last = "Nothing to repeat."
+    fun again() { silence(); tell(last) }
     private var answers = 0L
     private var waiting: LiveAlert? = null
 
@@ -290,7 +309,7 @@ class LivePanel(
         if (alert != null) {
             val answer = alert.key.startsWith(AlertVoice.ANSWER)
             if (!answer) { showAlert(alert); if (alert.severity == AlertSeverity.CRITICAL) buzz.stop() else buzz.warn() }
-            if (answer || speak.isChecked) voice?.play(alert)
+            if (if (answer) !listening else speak.isChecked) voice?.play(alert)
         }
         val now = SystemClock.elapsedRealtime()
         if (now - lastRender < 500) return

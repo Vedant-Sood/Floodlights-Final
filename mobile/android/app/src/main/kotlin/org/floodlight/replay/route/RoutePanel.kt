@@ -129,14 +129,26 @@ class RoutePanel(private val context: Context, private val ui: Ui, page: LinearL
         val source = map ?: run { file.text = "Choose a map file first."; return }
         val hits = source.search(text, null)
         file.text = when (hits.size) { 0 -> "Nothing by that name on this map."; 1 -> "1 place found. Choose it below."; else -> "${hits.size} places found. Choose one below." }
-        for (place in hits) ui.button(found, place.name).setOnClickListener {
-            destination = place; route = null; plot.show(null, null); found.removeAllViews()
-            file.text = "Going to ${place.name}. Select Start guidance."
-        }
+        for (place in hits) ui.button(found, place.name).setOnClickListener { choose(place) }
     }
 
-    private fun begin() {
-        if (route == null && destination == null) { cue.text = "Choose where to go first."; return }
+    /** Chooses the best match for a spoken place. Walking still needs a separate start. */
+    fun goTo(name: String): String {
+        if (on) return "Stop guidance first."
+        val source = map ?: return "First choose a map file on the Route page. You may need help with that step."
+        val hits = source.search(name, null)
+        val place = hits.firstOrNull() ?: return "I found nothing called $name on this map."
+        choose(place)
+        return "Going to ${place.name}." + (if (hits.size > 1) " ${hits.size - 1} other places match." else "") + " Say start guidance when you are ready."
+    }
+    private fun choose(place: OsmMap.Place) {
+        destination = place; route = null; plot.show(null, null); found.removeAllViews()
+        file.text = "Going to ${place.name}. Select Start guidance."
+    }
+
+    fun begin() {
+        if (on) return
+        if (route == null && destination == null) { cue.text = "Choose where to go first."; host.say(cue.text.toString()); return }
         host.withLocation { allowed -> if (allowed) follow() else cue.text = "Guidance needs precise location. Permission was not given." }
     }
 

@@ -4,6 +4,7 @@ import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import java.nio.FloatBuffer
+import java.nio.LongBuffer
 import org.floodlight.replay.artifact.ArtifactCheck
 import org.floodlight.replay.artifact.ArtifactRegistry
 import org.floodlight.replay.artifact.OfflineArtifactSource
@@ -54,6 +55,45 @@ object OrtModels {
             ArtifactCheck.Missing -> throw ModelsUnavailable("The $id model is not in this build.")
             else -> throw ModelsUnavailable("The $id model failed its identity check.")
         }
+
+    /** The bytes of a verified file that is not a model, such as a word list. */
+    fun bytes(registry: ArtifactRegistry, source: OfflineArtifactSource, id: String): ByteArray =
+        when (val check = OfflineArtifactVerifier(registry).verify(id, source)) {
+            is ArtifactCheck.Verified -> check.artifact.openStream().use { it.readBytes() }
+            ArtifactCheck.Missing -> throw ModelsUnavailable("The $id file is not in this build.")
+            else -> throw ModelsUnavailable("The $id file failed its identity check.")
+        }
+
+    /** Whisper's two halves. One thread at a time. */
+    class Speech(registry: ArtifactRegistry, source: OfflineArtifactSource) : AutoCloseable {
+        private val environment = OrtEnvironment.getEnvironment().apply { setTelemetry(false) }
+        private val encoder = session(bytes(registry, source, "voice-encoder"))
+        private val decoder = try { session(bytes(registry, source, "voice-decoder")) } catch (failure: Throwable) { encoder.close(); throw failure }
+
+        private fun session(bytes: ByteArray) = OrtSession.SessionOptions().use { options ->
+            options.setIntraOpNumThreads(2); options.setInterOpNumThreads(1)
+            options.addConfigEntry("session.intra_op.allow_spinning", "0")
+            environment.createSession(bytes, options)
+        }
+        /** Calls [use] with a function giving the scores of the next token after the given ones. */
+        fun <T> decode(mel: FloatArray, use: ((LongArray) -> FloatArray) -> T): T =
+            OnnxTensor.createTensor(environment, FloatBuffer.wrap(mel), longArrayOf(1, 80, 3000)).use { input ->
+                encoder.run(mapOf("input_features" to input), setOf("last_hidden_state")).use { heard ->
+                    val hidden = heard[0] as OnnxTensor
+                    use { tokens ->
+                        OnnxTensor.createTensor(environment, LongBuffer.wrap(tokens), longArrayOf(1, tokens.size.toLong())).use { ids ->
+                            decoder.run(mapOf("input_ids" to ids, "encoder_hidden_states" to hidden), setOf("logits")).use { result ->
+                                val value = result[0] as OnnxTensor; val words = value.info.shape[2].toInt()
+                                val buffer = value.floatBuffer
+                                buffer.position((tokens.size - 1) * words)
+                                FloatArray(words).also(buffer::get)
+                            }
+                        }
+                    }
+                }
+            }
+        override fun close() { encoder.close(); decoder.close() }
+    }
 
     private class Session(bytes: ByteArray, threads: Int, spin: Boolean, xnnpack: Int) : LiveModel {
         private val environment = OrtEnvironment.getEnvironment().apply { setTelemetry(false) }

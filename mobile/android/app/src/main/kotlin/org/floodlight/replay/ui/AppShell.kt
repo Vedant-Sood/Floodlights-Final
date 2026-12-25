@@ -22,12 +22,15 @@ class AppShell(private val ui: Ui) {
     }
     private val frame = FrameLayout(ui.context)
     private val bar = LinearLayout(ui.context).apply { setBackgroundColor(Ui.SURFACE); setPadding(ui.dp(6), ui.dp(6), ui.dp(6), ui.dp(6)) }
+    /** Above the tabs on every page. */
+    val dock = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.SURFACE); setPadding(ui.dp(12), ui.dp(4), ui.dp(12), 0) }
     private val pages = mutableListOf<Page>()
     var current = ""
         private set
 
     init {
         root.addView(frame, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+        root.addView(dock, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         root.addView(bar, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         // Android 15 draws behind the system bars; pad for them, cutouts and the keyboard.
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->

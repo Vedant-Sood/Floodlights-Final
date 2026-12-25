@@ -1,0 +1,4 @@
+# Whisper tiny.en, OpenAI, Apache-2.0 export; the same files as the desktop app
+voice-encoder,e93ec822f16a8fd264e7de972ad17d615ea7334b75a52d54c50c2e18dd503a25,10124993
+voice-decoder,2adcd415dd1ddfdd7a5a55d303a0925612869f7b0f7b810eada6069837128d1d,30460688
+voice-vocab,f6bd25a65e4e63ca31360e9fb11c7e4f9a391a78385d640acd814092dd6eee4f,999186

@@ -113,7 +113,7 @@ class ArtifactRegistryTest {
 
     @Test fun rejectsInvalidVerifierBoundsAndRepeatedEmptyReadsAreBounded() {
         assertThrows(IllegalArgumentException::class.java) { OfflineArtifactVerifier(registry, 0) }
-        assertThrows(IllegalArgumentException::class.java) { OfflineArtifactVerifier(registry, 32 * 1024 * 1024 + 1) }
+        assertThrows(IllegalArgumentException::class.java) { OfflineArtifactVerifier(registry, 48 * 1024 * 1024 + 1) }
         var calls = 0
         val result = OfflineArtifactVerifier(registry).verify(identity.id, OfflineArtifactSource {
             object : InputStream() {

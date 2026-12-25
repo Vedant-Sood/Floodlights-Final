@@ -17,6 +17,9 @@ authorization before any activity outside generated or licensed offline fixtures
 Indoors or in a closed, flat space with someone beside the walker; never on a road.
 
 - Measure a pace, then compare spoken paces with a tape measure for a chair, table and stool at several distances.
+- Improve spoken commands first: they fail through the real microphone and with Indian accents. Compare other offline speech models on recordings from consenting speakers with Indian and other accents.
+- Then give every spoken command in a quiet and a noisy place, with several voices and accents, using the volume button and a headset.
+- Ask for the bathroom, hallway, kitchen and bedroom in a real home.
 - Read real signs and pages in different light, and try Find with a cup, phone and bag.
 - Go through every page with TalkBack, including the pace setup and the object list.
 - Follow a short planned route in a park, leave it on purpose and return.

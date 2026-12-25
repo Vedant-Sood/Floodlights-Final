@@ -186,7 +186,7 @@ values and sizes; it contains no model bytes or download locations. A bounded
 local verifier resolves a registered identity, reads an already-provisioned
 app-private file or supplied offline stream into a private snapshot, and checks
 exact length and digest before returning it. Unknown, missing, corrupt, too
-large and read-failure states are distinct. The 32 MiB per-snapshot cap is not
+large and read-failure states are distinct. The 48 MiB per-snapshot cap is not
 an aggregate memory budget; snapshot memory is garbage-collected and is not
 explicitly wiped. No real model was read in these checks.
 

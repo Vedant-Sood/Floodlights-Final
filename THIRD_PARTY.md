@@ -308,6 +308,9 @@ The tab icons are Material icons by Google, Apache License 2.0.
 `text-characters.txt` is the character list of PaddlePaddle's English PP-OCRv5 mobile
 model, Apache License 2.0. The model files are not in Git; see [the model inventory](MODELS.md).
 
+`rooms.csv` refers to category numbers from Places365 by CSAILVision, MIT License. The
+Whisper files are the ones the desktop app uses.
+
 No map data is included. Map files that users export are by OpenStreetMap contributors
 under the Open Database License, which the Route page credits.
 

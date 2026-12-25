@@ -73,6 +73,32 @@ Copy these files to `mobile/android/live-models/models/` as `text-find.onnx` and
 On a generated sign they read every line on desktop and on one phone, upright and
 sideways. Real signs, handwriting and other languages were not evaluated.
 
+### Android spoken commands and rooms
+
+Spoken commands use the desktop `voice`, `decoder` and `vocab` files from the inventory
+below. Copy them to the same folder as `voice-encoder.onnx`, `voice-decoder.onnx` and
+`voice-vocab.json`.
+
+| Model, copied as `rooms.onnx` | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [Places365 ResNet18, ONNX conversion](https://huggingface.co/mlboydaisuke/Places365-ResNet18-OpenVINO/resolve/807a738ad0bf6c700d89c1f14f345b6e2877a940/places_fp16.onnx) | 45500025 | `c076eeab9d1cc9679ffa08f93c2e3cb5c74734577b2c7221a60f53c57567042a` |
+
+The repository marks it MIT, from [CSAILVision](https://github.com/CSAILVision/places365).
+A third party converted it; the original weights were not compared.
+
+Generated voices, two on a computer and one on a phone: 80 of 80 and 8 of 8 commands were
+heard closely enough to act on. That does not carry over to real use: in the first try
+through the phone's microphone, with a computer speaking aloud at low volume, none of three
+commands was understood, and a tester reported that Indian accents are not understood.
+Treat spoken commands as unreliable.
+
+For rooms, 84 photos from Wikimedia Commons were tried. The app would have named a room
+for 45 of them, 41 correctly, and stayed silent for 39, including all ten street pictures.
+The rule was chosen on these photos, so expect worse results elsewhere. Bedrooms and shops
+were always right. Kitchens and living rooms were mostly left unnamed (6 of 10 and 7 of 10).
+One hallway was called stairs. These counts come from the model on a computer, one photo at
+a time, without the clues from recognized things that the app also uses.
+
 ## Download inventory
 
 Each link identifies the exact revision used by the downloader. The columns

@@ -124,5 +124,25 @@ gave 8.5 to 9.6 object results per second in 81 to 104 ms each. Depth took about
 280 to 320 ms. The goal of 10 per second is close but not met. The last depth result
 shown was up to about a second old. Ten starts and stops, the camera app taking the
 camera, and turning the screen off all released the camera, with no crash and no
-memory growth. A ten-minute run was tried but the phone was locked, so the new build
-has no long-run, heat or battery result yet.
+memory growth.
+
+Two ten-minute live runs on the preview build, plugged in, sampled every 15 seconds. The
+second had the tools, paces and routes added. Values are lowest, middle and highest:
+
+| Measure | Before | With the new features |
+| --- | --- | --- |
+| Object results per second | 6.1, 7.8, 9.1 | 5.4, 6.4, 8.2 |
+| Object model work, ms | 85, 90, 106 | 85, 100, 127 |
+| Depth model work, ms | 302, 312, 331 | 298, 320, 339 |
+| Microphone restarts, thermal status | 0, 0 | 0, 0 |
+
+Memory in the second run was 227 to 291 MiB without an upward trend. Battery temperature was 36.5 °C at the end.
+Part of the slowdown was a search for small objects on every picture. It now runs only
+while Describe or Find is used. In one-minute runs taken in turn, the fixed build averaged
+7.4 results per second and a build without the new work 7.1, which is within the noise. The fixed build has not had
+its own ten-minute run. Lower light also slows the camera, so runs vary.
+
+Tools on the same phone: reading a generated sign took 1.1 to 1.3 s; a spoken command 1.3
+to 1.5 s after the last word was heard; one room picture 0.14 s; planning across a made-up map of 40,000
+corners 0.2 s. A picture taken in the dark needs about 4 s for the flash, or longer with
+Assist on.

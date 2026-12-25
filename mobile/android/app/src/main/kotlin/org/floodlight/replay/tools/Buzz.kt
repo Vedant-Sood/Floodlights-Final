@@ -19,9 +19,10 @@ class Buzz(context: Context) {
 
     fun stop() = play(0, 350, 120, 350, 120, 350)
     fun warn() = play(0, 120, 100, 120)
-    fun tick() = play(0, 60)
-    private fun play(vararg pattern: Long) {
-        if (!on) return
+    /** [always] is for confirming a press, even with alert vibration off. */
+    fun tick(always: Boolean = false) = play(0, 60, always = always)
+    private fun play(vararg pattern: Long, always: Boolean = false) {
+        if (!on && !always) return
         try {
             if (Build.VERSION.SDK_INT >= 26) motor?.vibrate(VibrationEffect.createWaveform(pattern, -1))
             else @Suppress("DEPRECATION") motor?.vibrate(pattern, -1)

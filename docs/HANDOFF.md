@@ -20,6 +20,11 @@ Changed here:
   Settings. The first start offers pace setup.
 - Pace setup counts ten steps and takes the measured distance. Alerts then add phrases
   such as "about 4 paces". Real accuracy has not been measured.
+- Spoken commands work on every page through a wide button, a held volume-up button or a
+  headset button. Generated sound files were recognized, but
+  real use is unreliable: the first microphone try failed and Indian accents are not
+  understood. Improving this is planned later work. Every action still has a button.
+- Find and Describe can name the kind of room. Doors cannot be found.
 - Tools read printed text, describe what is recognized, help find an object, and name a
   color or the light level.
 - Route plans on an OpenStreetMap file or follows a GPX file, draws the route, and says
@@ -35,7 +40,8 @@ Changed here:
 Model files are not in Git. To build live AI, copy the three registry files to
 `mobile/android/live-models/models/{detector,depth,audio}.onnx`. Their digests are
 checked at load. A build without them reports Assist as not available. Reading needs
-`text-find.onnx` and `text-read.onnx` in the same folder; see MODELS.md.
+`text-find.onnx` and `text-read.onnx` in the same folder, spoken commands need three
+`voice-` files and rooms need `rooms.onnx`; see MODELS.md.
 
 The installed-app tests pass on one Android 15 phone, with and without model files;
 the speed and endurance tests skip themselves when models or the request are missing.
@@ -44,7 +50,7 @@ is checked with supplied sizes. Name the test class when running tests by hand; 
 legacy runner otherwise scans the whole APK first.
 
 Measured results are in PERFORMANCE.md. Open: hazard accuracy, false and missed
-alerts, pace distances, reading real signs, acoustic latency, TalkBack, camera and microphone blocking from Quick
+alerts, real voices, room names in real homes, pace distances, reading real signs, acoustic latency, TalkBack, camera and microphone blocking from Quick
 Settings, a person's view of the new sounds, and any use while walking.
 
 ---

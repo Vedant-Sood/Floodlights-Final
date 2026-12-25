@@ -14,7 +14,8 @@ class LiveInference(private val models: LiveModelSet, labels: List<YoloXFixtureA
     /** Small things in the latest picture, for Describe and Find only. Detector thread. */
     var small: List<YoloXFixtureAdapter.FixtureDetection> = emptyList()
         private set
-    val findableNames get() = (specs + findable).map { it.label }
+    /** Costs time on every picture, so it is on only while a tool needs it. */
+    @Volatile var wantSmall = false
 
     fun label(classId: Int): String = names.getValue(classId)
 
@@ -22,7 +23,7 @@ class LiveInference(private val models: LiveModelSet, labels: List<YoloXFixtureA
         val prepared = YoloXFixtureAdapter.prepare(width, height, bgr)
         val result = models.detector.run(longArrayOf(1, 3, 416, 416), prepared.copyNchw())
         check(result.shape.contentEquals(longArrayOf(1, 3549, 85)))
-        small = if (findable.isEmpty()) emptyList() else YoloXFixtureAdapter.decode(result.data, prepared, findable)
+        small = if (!wantSmall || findable.isEmpty()) emptyList() else YoloXFixtureAdapter.decode(result.data, prepared, findable)
         return YoloXFixtureAdapter.decode(result.data, prepared, specs).sortedByDescending { it.score }.take(64).mapNotNull {
             val left = it.left.toFloat(); val top = it.top.toFloat()
             val right = it.right.toFloat(); val bottom = it.bottom.toFloat()

@@ -233,6 +233,7 @@ class LiveSession(
         val floor = if (depthAt >= 0 && clockMs() - depthAt <= 2 * DEPTH_AGE_MS) terrainText.map { "$it." } else emptyList()
         if (things.isEmpty() && floor.isEmpty()) "Nothing recognized. That does not mean the way is clear." else (things + floor).joinToString(" ")
     }
+    fun lookForSmall(on: Boolean) { inference.wantSmall = on }
     /** How long results have been arriving. */
     fun readyForMs(): Long = synchronized(lock) { if (firstMs < 0) 0 else clockMs() - firstMs }
 

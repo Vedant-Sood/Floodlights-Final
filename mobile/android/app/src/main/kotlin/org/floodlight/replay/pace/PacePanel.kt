@@ -139,14 +139,14 @@ class PacePanel(context: Context, ui: Ui, page: LinearLayout, private val handle
         val sensor = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return false
         return sensors.registerListener(motion, sensor, SensorManager.SENSOR_DELAY_GAME)
     }
-    private fun startTen() {
+    fun startTen() {
         stop("")
         state = State.TEN; measured = null; host.active(true); paint()
         tell("Walk ten normal paces.")
         // Lifting the phone after the tap is not a step.
         handler.postDelayed({ if (state == State.TEN && !startCounting()) tell("This phone cannot count paces. Count ten yourself, then enter the distance.") }, 1200)
     }
-    private fun tenDone() { stop(""); buzz.warn(); tell("Ten paces. Stop. Now measure the distance and enter it.") }
+    private fun tenDone() { stop(""); buzz.warn(); tell("Ten paces. Stop. Now measure the distance and enter it, or say it, such as 7 meters.") }
 
     @SuppressLint("MissingPermission")
     private fun startLong() {
@@ -168,6 +168,7 @@ class PacePanel(context: Context, ui: Ui, page: LinearLayout, private val handle
     }
     private fun middle(p: List<Point>) = Point(p.map { it.lat }.average(), p.map { it.lon }.average())
 
+    fun setDistance(text: String) { distance.setText(text); save() }
     private fun save() {
         val meters = Pace.meters(distance.text.toString()); val high = Pace.meters(height.text.toString())
         if (high == null || high !in 0.3..2.2) { tell("Enter the phone height, such as 1.3 m."); return }

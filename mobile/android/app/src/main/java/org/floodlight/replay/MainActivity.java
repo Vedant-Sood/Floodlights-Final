@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.graphics.ImageFormat;
 import android.graphics.Rect;
 import android.hardware.camera2.CameraCharacteristics;
+import android.media.AudioManager;
 import android.os.Debug;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -62,6 +63,8 @@ import org.floodlight.replay.pace.PacePanel;
 import org.floodlight.replay.route.RoutePanel;
 import org.floodlight.replay.tools.Buzz;
 import org.floodlight.replay.tools.ToolsPanel;
+import org.floodlight.replay.voice.Spoken;
+import org.floodlight.replay.voice.VoicePanel;
 import org.floodlight.replay.ui.AppShell;
 import org.floodlight.replay.ui.Ui;
 import org.floodlight.replay.perception.PerceptionWorker;
@@ -77,6 +80,7 @@ public final class MainActivity extends ComponentActivity {
     private static final int LOCATION_REQUEST = 4;
     private static final int ROUTE_FILE = 5;
     private static final int PICTURE_REQUEST = 6;
+    private static final int VOICE_REQUEST = 7;
     private static final String SETTINGS = "Settings", CHECKS = "Checks", PACE = "Your pace";
     private static final String ASSIST = "Assist";
     private final LiveCapturePipeline liveCapture = new LiveCapturePipeline();
@@ -95,6 +99,8 @@ public final class MainActivity extends ComponentActivity {
     private RoutePanel routePanel;
     private PacePanel pacePanel;
     private ToolsPanel toolsPanel;
+    VoicePanel voicePanel;
+    private boolean voiceMicrophone;
     private StillCamera stillCamera;
     private ExternalCamera externalCamera;
     private Runnable afterPermission;
@@ -193,6 +199,14 @@ public final class MainActivity extends ComponentActivity {
             @Override public void active(boolean on) { routeOn = on; keepAwake(); }
         });
         ui.text(assist, "Use it only while standing or sitting still, with someone beside you and away from traffic. It gives no crossing advice. Keep using your cane or guide dog.", 16f, Ui.SOFT, false, 20);
+        voicePanel = new VoicePanel(this, ui, shell.getDock(), handler, buzz, livePanel, toolsPanel, routePanel, pacePanel, new VoicePanel.Host() {
+            @Override public void microphone(Function1<? super Boolean, Unit> ready) { askMicrophone(ready); }
+            @Override public void done() { if (voiceMicrophone) { voiceMicrophone = false; if (!livePanel.isOn()) stopAudio(); } }
+            @Override public void show(String page) { shell.show(page); }
+        });
+        if (state == null) handler.postDelayed(() -> { if (resumed) voicePanel.welcome(); }, 1200);
+        ui.heading(settings, "Spoken commands", 22f, 24);
+        ui.text(ui.card(settings, 12, Ui.SURFACE), "This is an early version. It often mishears, especially accents it does not know, so check what it says it heard. Hold the volume up button, press a headset button, or select Speak a command. The phone ticks when it is listening. " + Spoken.HELP, 17f, Ui.SOFT, false, 0);
         addPractice(settings);
         addCommands(settings);
         ui.heading(settings, "Privacy", 22f, 24);
@@ -365,7 +379,7 @@ public final class MainActivity extends ComponentActivity {
         label.setLabelFor(entry.getId());
         Button send = button(layout, "Send command");
         TextView reply = statusView(layout);
-        reply.setText("Type help for commands. Voice commands are unavailable.");
+        reply.setText("Type help for commands. Spoken commands have their own button.");
         Runnable submit = () -> {
             reply.setText(commands.reply(entry.getText().toString()));
             entry.setText("");
@@ -411,6 +425,7 @@ public final class MainActivity extends ComponentActivity {
         routePanel.stop("Guidance stopped because you left the app.");
         toolsPanel.stop("");
         pacePanel.stop("Stopped because you left the app.");
+        voicePanel.stop();
         stillCamera.cancel();
         livePanel.silence();
         liveCapture.setEnabled(false);
@@ -424,6 +439,7 @@ public final class MainActivity extends ComponentActivity {
         livePanel.destroy();
         routePanel.destroy();
         toolsPanel.destroy();
+        voicePanel.destroy();
         fixtureExecutor.shutdownNow();
         cameraExecutor.shutdown();
         audioStopExecutor.shutdown();
@@ -444,6 +460,46 @@ public final class MainActivity extends ComponentActivity {
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == ROUTE_FILE && resultCode == RESULT_OK && data != null && data.getData() != null) routePanel.chosen(data.getData());
+    }
+
+    private void askMicrophone(Function1<? super Boolean, Unit> ready) {
+        if (granted(Manifest.permission.RECORD_AUDIO)) { startVoiceAudio(ready, 20); return; }
+        afterPermission = () -> { if (granted(Manifest.permission.RECORD_AUDIO)) startVoiceAudio(ready, 20); else ready.invoke(false); };
+        requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, VOICE_REQUEST);
+    }
+
+    private boolean listening() {
+        SourceHealth.State now = audioHealth.state();
+        return now == SourceHealth.State.STARTING || now == SourceHealth.State.ACTIVE || now == SourceHealth.State.DEGRADED;
+    }
+
+    /** Waits briefly when the microphone is still closing after an earlier use. */
+    private void startVoiceAudio(Function1<? super Boolean, Unit> ready, int tries) {
+        if (!listening()) { startSensor(AUDIO_REQUEST); if (listening()) voiceMicrophone = true; }
+        if (listening()) ready.invoke(true);
+        else if (tries > 0 && resumed) handler.postDelayed(() -> startVoiceAudio(ready, tries - 1), 100);
+        else ready.invoke(false);
+    }
+
+    /** Holding volume up, or a headset button, starts a spoken command. A short press still changes the volume. */
+    @Override public boolean onKeyDown(int code, KeyEvent event) {
+        if (code == KeyEvent.KEYCODE_VOLUME_UP) { event.startTracking(); return true; }
+        if (code == KeyEvent.KEYCODE_HEADSETHOOK || code == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
+            if (event.getRepeatCount() == 0) voicePanel.press();
+            return true;
+        }
+        return super.onKeyDown(code, event);
+    }
+    @Override public boolean onKeyLongPress(int code, KeyEvent event) {
+        if (code != KeyEvent.KEYCODE_VOLUME_UP) return super.onKeyLongPress(code, event);
+        voicePanel.press();
+        return true;
+    }
+    @Override public boolean onKeyUp(int code, KeyEvent event) {
+        if (code != KeyEvent.KEYCODE_VOLUME_UP) return super.onKeyUp(code, event);
+        if (event.isTracking() && !event.isCanceled())
+            ((AudioManager) getSystemService(AUDIO_SERVICE)).adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI);
+        return true;
     }
 
     private void askLocation(Function1<? super Boolean, Unit> action) {
@@ -470,7 +526,7 @@ public final class MainActivity extends ComponentActivity {
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
-        if (requestCode == LOCATION_REQUEST || requestCode == PICTURE_REQUEST) {
+        if (requestCode == LOCATION_REQUEST || requestCode == PICTURE_REQUEST || requestCode == VOICE_REQUEST) {
             Runnable next = afterPermission; afterPermission = null;
             if (next != null) next.run();
             return;
@@ -622,6 +678,7 @@ public final class MainActivity extends ComponentActivity {
                                             long readStartFrame, long timestampFrame, long timestampNs) {
                 if (!audioHealth.isCurrent(generation)) return;
                 boolean changed = audioHealth.received(generation, timeMs);
+                voicePanel.samples(samples, count);
                 liveCapture.audio(generation, timeMs, samples, count, readStartFrame, timestampFrame, timestampNs);
                 if (!liveCapture.inferenceEnabled()) liveCapture.audioMappingStatus(generation, readStartFrame + count, timestampFrame, timestampNs, SystemClock.elapsedRealtimeNanos());
                 if (changed) handler.post(() -> { if (audioHealth.isCurrent(generation)) renderAudio(); });
@@ -663,17 +720,21 @@ public final class MainActivity extends ComponentActivity {
 
     private void stopSensors() {
         boolean cameraStarted = cameraHealth.state() != SourceHealth.State.STOPPED;
-        boolean audioStarted = audioHealth.state() != SourceHealth.State.STOPPED;
         cameraHealth.stop();
-        audioHealth.stop();
         liveCapture.cameraStop();
-        liveCapture.audioStop();
         livePanel.cameraStopped();
-        livePanel.audioStopped();
         boolean cameraReleased = releaseCamera();
-        if (audioProbe != null) audioProbe.stop();
         if (!cameraReleased || sessions.cameraReleaseFailed()) cameraStatus.setText("Camera: release failed. Force stop Floodlight in app settings and check the camera indicator.");
         else if (cameraStarted) cameraStatus.setText("Camera: stopped. Restart the check when ready.");
+        stopAudio();
+    }
+
+    private void stopAudio() {
+        boolean audioStarted = audioHealth.state() != SourceHealth.State.STOPPED;
+        audioHealth.stop();
+        liveCapture.audioStop();
+        livePanel.audioStopped();
+        if (audioProbe != null) audioProbe.stop();
         if (sessions.microphone.hasFailed()) audioStatus.setText("Microphone: release failed. Force stop Floodlight in app settings and check the microphone indicator.");
         else if (audioStarted) audioStatus.setText(audioProbe == null
                 ? "Microphone: stopped. Restart the check when ready."
