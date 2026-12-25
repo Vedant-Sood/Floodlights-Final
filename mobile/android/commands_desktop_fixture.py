@@ -57,8 +57,8 @@ def generate():
 if __name__ == "__main__":
     text = generate()
     if "--write" in sys.argv:
-        ASSET.write_text(text)
-    elif ASSET.read_text() != text:
+        ASSET.write_text(text, encoding="utf-8")
+    elif ASSET.read_text(encoding="utf-8") != text:
         raise SystemExit("Desktop command fixture mismatch")
     else:
         print("Desktop exact safe-subset command fixture matched; no models or input devices used.")

@@ -115,6 +115,31 @@ under pytest. There was no matching session run without the opt-out.
 Not covered: real models, sustained load, crashes, other Python versions,
 Windows, GPU, DirectML, Android, other native libraries and full Nox or CI.
 
+## Runtime without the uploader (2026-12-25)
+
+The import check above covers 1.32.0, which this branch no longer locks. `pyproject.toml`
+now requires ONNX Runtime below 1.29 and `uv.lock` holds 1.28.0 (DirectML stays 1.24.4).
+The tagged 1.28.0 source has no 1DS provider, and its privacy document says telemetry
+exists only for Windows builds. A test rejects a locked runtime of 1.29 or later, and the
+environment opt-out remains as a second layer.
+
+The exact locked Linux CPython 3.12 wheel was then inspected and run in a new network
+namespace with system calls traced. A control program's five connection attempts were
+logged and all blocked. The wheel's three native libraries contain none of the telemetry
+endpoint strings searched for. The three real core models each ran on generated input with
+no network calls and no new files, both with the opt-out and with it off. The full Nox
+check also ran this way: its only connections were to the local machine, from its own tests.
+
+The Windows wheels have not been inspected or observed. Official Windows wheels can still emit TraceLogging events, which Windows may send subject to user
+consent; the variable does not control those. Results measured on 1.32.0 need repeating.
+
+For Android, the 1.28.0 source manifest declares no permissions or startup provider, unlike
+1.32.0. The published AAR (SHA-256
+`f351a0638696f54b35184290dbc001d66daae17281ad0b548d2c70347d53b8a9`) matches: no permissions,
+no provider, and no telemetry endpoint strings in its native libraries or classes. The build
+rejects any other digest, and the built app has neither network permission. Network activity
+was not traced on a phone.
+
 ## Android scope
 
 The held Android source manifest requests camera and microphone and does not

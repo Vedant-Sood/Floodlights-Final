@@ -42,9 +42,9 @@ license files govern their use.
 | [numpy 2.4.6](https://pypi.org/project/numpy/2.4.6/) | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | 20735807 | `f3a3570c4a2a16746ac2c31a7c7c7b0c186b95ce902e33db6f28094ed7387dda` |
 | [numpy 2.5.5](https://pypi.org/project/numpy/2.5.5/) | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | 20873892 | `5cddc243c75114ba845f01b1f87aca1572dbf7b6c2d88636ed3e1d2bccd7f1bf` |
 | [onnx 1.23.2](https://pypi.org/project/onnx/1.23.2/) | Apache-2.0 | 6023090 | `008cb0467b2bbee41448acc7da8b6f4e704624cb0d327a2d5adafc7ce19bc5b8` |
-| [onnxruntime 1.32.0](https://pypi.org/project/onnxruntime/1.32.0/) | MIT License | 22506162 | `366b9e53d07812cc5c92822cecf7563b76a8a0f32ba3bb8dd232a206ac3bcb6c` |
+| [onnxruntime 1.28.0](https://pypi.org/project/onnxruntime/1.28.0/) | MIT License | 19130506 | `f5c5daabd28aad610f83fdcf32acec8fb57e6adc6c6a39fe2a3c755db957b410` |
 | [onnxruntime-directml 1.24.4](https://pypi.org/project/onnxruntime-directml/1.24.4/) | MIT License | 25106000 | `96642a787e5a6f33bf043521c0f06eb1eb663f6b830e5862a2026d03f9c90543` |
-| [onnxruntime-gpu 1.32.0](https://pypi.org/project/onnxruntime-gpu/1.32.0/) | MIT License | 251392134 | `04d62a0c3df806ece84aa0021b5a5fa7f0ec4a677e96703fb6d7b64c49f12580` |
+| [onnxruntime-gpu 1.28.0](https://pypi.org/project/onnxruntime-gpu/1.28.0/) | MIT License | 249753828 | `774d4c307317f7a0fefc33930820b7ac2a62be2c595e6a1e63e318555f7176b8` |
 | [opencv-python 5.1.0.95](https://pypi.org/project/opencv-python/5.1.0.95/) | Apache Software License | 83412736 | `3d4a901a458e9503c92610f237850cfc970c66b3f1cc94f45f2942715280ebab` |
 | [packaging 26.4](https://pypi.org/project/packaging/26.4/) | Apache-2.0 OR BSD-2-Clause | 355877 | `c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a` |
 | [pathspec 1.1.1](https://pypi.org/project/pathspec/1.1.1/) | Mozilla Public License 2.0 (MPL 2.0) | 135180 | `17db5ecd524104a120e173814c90367a96a98d07c45b2e10c2f3919fff91bf5a` |
@@ -302,7 +302,7 @@ Piper voices are outside the locked Python package set. See
 ## Android diagnostic direct dependencies
 
 The local debug build uses the following direct AndroidX artifacts. Their Google
-Maven POMs declare Apache-2.0. These hashes describe artifacts observed in this
+Maven POMs declare Apache-2.0, except where noted below the table. These hashes describe artifacts observed in this
 build's local Gradle cache; they are not a Gradle dependency lock or a complete
 transitive license inventory. Resolve and review all transitive artifacts,
 notices, licenses and dependency verification before any distribution.
@@ -312,6 +312,10 @@ notices, licenses and dependency verification before any distribution.
 | androidx.activity:activity | 1.9.3 | `7e45d2023dc17d715ffff3dc5792f798642c4ae11c948006b1752ab9edda5707` |
 | androidx.camera:camera-camera2 | 1.4.1 | `173253ed32c2f60e77081aab72e61dbcc4e767c9fe56cbb9b88f762b7725e99b` |
 | androidx.camera:camera-lifecycle | 1.4.1 | `8324adb2c047905fffbd10a5bd978818157943619b91fcf410de94bd97b619a9` |
+| com.microsoft.onnxruntime:onnxruntime-android | 1.28.0 | `f351a0638696f54b35184290dbc001d66daae17281ad0b548d2c70347d53b8a9` |
+
+ONNX Runtime is under the MIT License, not Apache-2.0. Its bundled third-party
+notices need review before any distribution.
 
 The synthetic decision replay adds the Kotlin Android Gradle plugin 1.9.22
 and Kotlin runtime dependencies. The runtime's upstream Maven metadata declares

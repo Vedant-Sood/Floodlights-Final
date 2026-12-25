@@ -1,6 +1,10 @@
-# Publication checkpoint restrictions
+# Current permissions
 
-This public snapshot is held for review. Do not run the prior denied full locked Nox/model snapshot checks or equivalent CI until the privacy issue and appropriate approval are resolved. Archived workflow files are inactive. The historical instructions below do not override those restrictions.
+On 2026-12-25 the repository owner lifted the earlier holds on model downloads and
+runs, the full Nox check, CI and pushing this branch (D-029). B-006 stays open as a
+record. Still not permitted: road or unsupervised tests, releases, purchases,
+committing model weights, APKs, logs or recordings, and any claim that a route is
+safe. Set `ORT_DISABLE_TELEMETRY=1` before anything imports ONNX Runtime.
 
 # Floodlight repository work
 

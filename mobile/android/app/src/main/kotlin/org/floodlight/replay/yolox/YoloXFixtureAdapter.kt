@@ -38,22 +38,28 @@ object YoloXFixtureAdapter {
         val targetHeight = max(1, (height * scale).toInt())
         val plane = canvasSize * canvasSize
         val output = FloatArray(3 * plane) { 114f }
+        // Per-column positions are computed once; the arithmetic is unchanged.
+        val left = IntArray(targetWidth); val right = IntArray(targetWidth); val share = DoubleArray(targetWidth)
+        for (x in 0 until targetWidth) {
+            val sourceX = (x + 0.5) * width / targetWidth - 0.5
+            val xFloor = floor(sourceX).toInt()
+            left[x] = xFloor.coerceIn(0, width - 1) * 3; right[x] = (xFloor + 1).coerceIn(0, width - 1) * 3
+            share[x] = sourceX - xFloor
+        }
         for (y in 0 until targetHeight) {
             val sourceY = (y + 0.5) * height / targetHeight - 0.5
             val yFloor = floor(sourceY).toInt()
-            val y0 = yFloor.coerceIn(0, height - 1); val y1 = (yFloor + 1).coerceIn(0, height - 1)
+            val upper = yFloor.coerceIn(0, height - 1) * width * 3; val lower = (yFloor + 1).coerceIn(0, height - 1) * width * 3
             val fy = sourceY - yFloor
             for (x in 0 until targetWidth) {
-                val sourceX = (x + 0.5) * width / targetWidth - 0.5
-                val xFloor = floor(sourceX).toInt()
-                val x0 = xFloor.coerceIn(0, width - 1); val x1 = (xFloor + 1).coerceIn(0, width - 1)
-                val fx = sourceX - xFloor
+                val l = left[x]; val r = right[x]; val fx = share[x]
+                var at = y * canvasSize + x
                 for (channel in 0..2) {
-                    fun pixel(px: Int, py: Int) = (bgr[(py * width + px) * 3 + channel].toInt() and 255).toDouble()
-                    val top = pixel(x0, y0) * (1 - fx) + pixel(x1, y0) * fx
-                    val bottom = pixel(x0, y1) * (1 - fx) + pixel(x1, y1) * fx
-                    val value = floor(top * (1 - fy) + bottom * fy + 0.5).coerceIn(0.0, 255.0).toFloat()
-                    output[channel * plane + y * canvasSize + x] = value
+                    val top = (bgr[upper + l + channel].toInt() and 255) * (1 - fx) + (bgr[upper + r + channel].toInt() and 255) * fx
+                    val bottom = (bgr[lower + l + channel].toInt() and 255) * (1 - fx) + (bgr[lower + r + channel].toInt() and 255) * fx
+                    // Values are weighted means of 0..255, so truncating after adding a half rounds half up.
+                    output[at] = (top * (1 - fy) + bottom * fy + 0.5).toInt().toFloat()
+                    at += plane
                 }
             }
         }

@@ -71,3 +71,38 @@ uv run --offline --locked floodlight eval --generated --max-seconds 60 --report 
 uv run --offline --locked floodlight bench --max-seconds 30 --report reports/local-bench.json
 uv run --offline --locked python examples/quantize_models.py --repeat 5 --report reports/local-quantization.json
 ```
+
+## Android phone (2026-12-25)
+
+One phone with a Snapdragon 695 and Android 15, plugged in, lying still in a dark
+view. These numbers describe speed only. They say nothing about detecting hazards.
+
+| Setting on generated noise, detector and depth together | Detector per second | Depth per second |
+| --- | ---: | ---: |
+| Debug build, 1 thread each | 8.0 | 3.2 |
+| Debug build, 2 threads each | 8.3 | 3.3 |
+| Preview build, 1 thread each | 9.8 | 3.1 |
+| Preview build, 2 threads each | 7.5 | 3.0 |
+| Preview build, 2 threads each, spinning | 10.4 | 3.0 |
+
+Each row is one five-second run, so small differences are noise. The app uses one
+thread per model without spinning, which was close to the fastest with less load.
+
+A six-minute live run used the debug build with camera, microphone and all three
+models. It sampled every 15 seconds:
+
+| Measure | Range |
+| --- | --- |
+| Object results per second | 5.3 to 6.2 |
+| Object model work | 125 to 171 ms |
+| Age of the shown object result | 321 to 519 ms |
+| Depth model work | 325 to 393 ms |
+| Age of the shown depth result | 556 to 1,052 ms |
+| Sound model work | 11 to 87 ms |
+| Memory (PSS) | 251 to 301 MiB, no clear upward trend |
+| Microphone restarts, Android thermal status | 0, 0 |
+
+Object speed misses the goal of 10 per second. The shown age includes the wait for
+the next result; alerts use a result only within its age limit when it arrives.
+Battery temperature was 36.5 °C before and 36.1 °C after. Battery use was not measured because the phone was charging. Time from a real event
+to an audible warning was not measured.

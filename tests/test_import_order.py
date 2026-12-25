@@ -61,6 +61,18 @@ def test_scripts_do_not_import_runtime_before_opt_out():
     assert early == []
 
 
+def test_locked_runtime_predates_built_in_uploader():
+    """ONNX Runtime 1.29 added an uploader that starts on import."""
+    lock = tomllib.loads(Path("uv.lock").read_text(encoding="utf-8"))
+    runtimes = {
+        package["name"]: tuple(int(part) for part in package["version"].split(".")[:2])
+        for package in lock["package"]
+        if package["name"].startswith("onnxruntime")
+    }
+    assert "onnxruntime" in runtimes
+    assert {name: found for name, found in runtimes.items() if found >= (1, 29)} == {}
+
+
 def test_version_matches_project_metadata():
     data = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
     assert floodlight.__version__ == data["project"]["version"]

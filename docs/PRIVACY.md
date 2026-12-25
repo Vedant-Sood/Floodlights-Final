@@ -72,5 +72,10 @@ not itself start capture. The foreground camera and microphone checks discard
 frames and sample buffers and do not write raw recordings or biometric data.
 The app manifest requests no network or location permission and app backup is
 disabled. OS indicators, device drivers, and failures to release a source must
-still be checked on target phones. The Android proof has no model runtime,
-recognition, enrollment, cloud service or live hazard inference.
+still be checked on target phones. The app has no face recognition, enrollment or
+cloud service.
+
+**Start live AI** runs object, depth and sound models on the phone. Frames and sound
+stay in memory and are discarded. Spoken alerts are off by default. When selected,
+the alert text goes to the phone's own speech engine, a separate app whose network
+behavior Floodlight does not control. Only voices marked as installed and offline are used.

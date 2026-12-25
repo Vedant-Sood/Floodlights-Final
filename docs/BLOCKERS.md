@@ -72,29 +72,30 @@ and signing review before wider distribution. See HUMAN_TODO.md.
   CPython 3.12 wheel then saw no network calls with the opt-out and repeated DNS
   attempts without it. A generated identity graph then ran the same way with the
   opt-out and no network calls. See "Import check" in
-  RUNTIME_PRIVACY_STATIC_REVIEW.md. Still held: real model execution, full Nox and CI, Windows, GPU, DirectML and
-  Android runtimes, and independent review.
+  RUNTIME_PRIVACY_STATIC_REVIEW.md. The lock now holds 1.28.0, whose source has
+  no such uploader. The exact 1.28.0 Linux wheel and Android AAR contain no
+  telemetry endpoint strings. All three real models and the full Nox check then
+  ran on Linux with networking blocked and no outside connection attempts, and
+  the models also made none with the opt-out off. The owner keeps this open and
+  has allowed model runs and CI. Not observed: Windows, GPU and DirectML
+  runtimes, network calls on a phone, and an independent review.
 - B-007 [open] The proposed Windows process-tree containment has only simulated
   API tests on Linux. It requires Windows child/grandchild, timeout, normal exit,
   nested-job, wheel and frozen executable tests. The hard-crash interval between
   suspended process creation and job assignment remains open.
-- B-008 [open] The follow-up head has no permitted full Nox/CI evidence. The
-  current push workflow runs the full check, so an ordinary push would trigger
-  checks whose relation to B-006 cannot yet be ruled out. Do not push or mark
-  the head green until that distinction is resolved without the denied action.
+- B-008 [open] Full Nox passes locally on Linux Python 3.12, and the owner has
+  allowed pushes and CI. Close this once CI passes on the pushed head.
 - B-009 [open] Android replay source includes an overflow guard after the
   earlier review; comprehensive malformed-input and desktop parity evidence
-  remains open. No live mobile sensing, warning delivery or phone performance
-  has been established. See FINAL_INTEGRATION_REVIEW.md.
+  remains open. Live sensing runs on one phone (PERFORMANCE.md). Accuracy,
+  warning delivery and other phones are not established. See FINAL_INTEGRATION_REVIEW.md.
 
 ## Android follow-up
 
-- Android native validation [open] Native model validation and remote checks: a separate desktop
-  validation was rejected by automatic approval review because of an
-  unattributed telemetry connection. Do not repeat the rejected commands,
-  indirectly trigger equivalent CI, or enable telemetry. Attribute the source
-  by read-only means before selecting a safe validation path. The Android app
-  has no model runtime or network permission.
+- Android native validation [open] The app bundles ONNX Runtime 1.28.0 and
+  removes both network permissions from the merged manifest. Models match desktop
+  on one generated picture and tone on one phone. Wider parity and other devices
+  are untested.
 - Android target evidence [open] Android target evidence: physical sensors, lifecycle and output
   routes, delivered warning latency, accessibility, thermal, battery and
   memory behavior need supervised budget-phone measurements. Receipt callbacks

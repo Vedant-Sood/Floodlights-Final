@@ -59,7 +59,7 @@ final class AudioProbe implements Runnable {
                 if (!running.get()) return;
                 recorder = new AudioRecord(MediaRecorder.AudioSource.MIC, RATE,
                         AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
-                        Math.max(minBytes, RATE / 5));
+                        Math.max(minBytes, RATE));
                 if (recorder.getState() != AudioRecord.STATE_INITIALIZED) {
                     throw new IllegalStateException("audio initialization failed");
                 }

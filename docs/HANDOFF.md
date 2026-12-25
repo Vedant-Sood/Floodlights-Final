@@ -1,42 +1,31 @@
 # Current handoff
 
-This branch starts from the held `version-1` snapshot. The restrictions in
-AGENTS.md, ROADMAP.md and BLOCKERS.md (B-006, B-008) still apply: no full Nox or
-model run, no active CI, no release, and no road or unsupervised test.
-
-Permitted check, which replaces ONNX Runtime with an inert stub:
+Experimental. No road or unsupervised test, release or accuracy claim is permitted.
+AGENTS.md lists what the owner allows.
 
 ```sh
-python tools/offline_checks/run.py
+uv run --locked nox -s check
+python tools/offline_checks/run.py                       # same, with no model runtime
 cd mobile/android && ./gradlew testDebugUnitTest assembleDebug lintDebug
 ```
 
 Changed here:
 
-- Lint, format, type and unit checks pass again, apart from the one held test
-  that must execute a real model. In-process CLI tests no longer leave the
-  permanent network hook installed for later tests.
-- The network hook and the runtime's telemetry opt-out now come before the
-  runtime import. This does not clear the privacy gate.
-- Android 0.2-diagnostic: ported vision hazard rules and wording, seven practice
-  earcons, typed commands, padding for system bars, an icon and backup exclusions.
-  Three contract checks that Gradle never ran are now unit tests.
+- ONNX Runtime is pinned to 1.28.0 on desktop and Android, a version without the
+  built-in uploader. The opt-out is still set before every desktop import.
+- Android 0.3 adds an opt-in live section: YOLOX objects, relative depth and YAMNet
+  sounds run on the phone, pass through the ported hazard rules and arbiter, and can
+  play an alert tone and a sentence from an on-device system voice.
+- Five practice earcons have new, more distinct patterns on desktop and Android.
+- CI is active again for this repository.
 
-Installed-app evidence is incomplete. The APK installs and the launcher opens on
-an Android 14 emulator without hardware acceleration, but no instrumentation
-test has passed there yet. The permission test first failed on the curly
-apostrophe in "Don’t allow" (the test now accepts both forms), then because the
-emulator's own not-responding dialog covered the prompt. No phone has run this
-version.
+Model files are not in Git. To build live AI, copy the three registry files to
+`mobile/android/live-models/models/{detector,depth,audio}.onnx`. Their digests are
+checked at load. A build without them reports live AI as unavailable.
 
-B-006 is narrowed, not closed: the runtime's import-time uploader is the probable
-cause, and the opt-out stopped it in network-blocked Linux checks of import and one
-generated identity graph. Real models stay held. See "Import check" in RUNTIME_PRIVACY_STATIC_REVIEW.md.
-
-Next, in order: decide the runtime privacy gate (B-006), which blocks Android M3
-to M6; choose a vetted local speech path (M2); then run the supervised phone
-record in `mobile/android/README.md` with TalkBack. Unblocked meanwhile: terrain
-and fusion rule ports with the same generated parity method.
+Measured results are in PERFORMANCE.md. Open: hazard accuracy, false and missed
+alerts, acoustic latency, TalkBack, camera and microphone blocking from Quick
+Settings, a person's view of the new sounds, and any use while walking.
 
 ---
 

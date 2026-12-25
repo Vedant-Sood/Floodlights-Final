@@ -85,21 +85,24 @@ object DepthFixtureAdapter {
             }
         }
         val output = ByteArray(outWidth * outHeight * 3)
-        for (y in 0 until outHeight) {
-            val sy = (y + 0.5) * height / outHeight - 0.5; val iy = floor(sy).toInt()
-            for (x in 0 until outWidth) {
-                val sx = (x + 0.5) * width / outWidth - 0.5; val ix = floor(sx).toInt()
-                for (channel in 0..2) {
-                    var value = 0.0
-                    for (dy in -1..2) for (dx in -1..2) {
-                        val py = (iy + dy).coerceIn(0, height - 1)
-                        val px = (ix + dx).coerceIn(0, width - 1)
-                        val sample = bgr[(py * width + px) * 3 + channel].toInt() and 255
-                        value += sample * weight(sy - (iy + dy)) * weight(sx - (ix + dx))
-                    }
-                    output[(y * outWidth + x) * 3 + channel] = floor(value + 0.5).coerceIn(0.0, 255.0).toInt().toByte()
+        fun axis(out: Int, size: Int): Pair<IntArray, DoubleArray> {
+            val at = IntArray(out * 4); val by = DoubleArray(out * 4)
+            for (i in 0 until out) {
+                val s = (i + 0.5) * size / out - 0.5; val first = floor(s).toInt()
+                for (d in -1..2) {
+                    at[i * 4 + d + 1] = (first + d).coerceIn(0, size - 1); by[i * 4 + d + 1] = weight(s - (first + d))
                 }
             }
+            return at to by
+        }
+        val (rowAt, rowBy) = axis(outHeight, height); val (columnAt, columnBy) = axis(outWidth, width)
+        for (y in 0 until outHeight) for (x in 0 until outWidth) for (channel in 0..2) {
+            var value = 0.0
+            for (j in y * 4 until y * 4 + 4) for (i in x * 4 until x * 4 + 4) {
+                val sample = bgr[(rowAt[j] * width + columnAt[i]) * 3 + channel].toInt() and 255
+                value += sample * rowBy[j] * columnBy[i]
+            }
+            output[(y * outWidth + x) * 3 + channel] = floor(value + 0.5).coerceIn(0.0, 255.0).toInt().toByte()
         }
         return output
     }

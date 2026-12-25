@@ -2,6 +2,9 @@ name: Checks
 on: [push, pull_request]
 permissions:
   contents: read
+env:
+  # Set before any process imports the model runtime (docs/RUNTIME_PRIVACY_STATIC_REVIEW.md).
+  ORT_DISABLE_TELEMETRY: '1'
 jobs:
   check:
     strategy:
@@ -29,13 +32,16 @@ jobs:
           version: "0.13.9"
       - run: uv sync --locked --python ${{ matrix.python }}
       - run: uv run --locked nox -s check
+      - name: Compare the Android fixtures with the desktop code
+        if: runner.os == 'Linux' && matrix.python == '3.12'
+        run: for f in mobile/android/*.py; do echo "$f"; uv run --locked python "$f" || exit 1; done
 
       - name: Provision pinned models for generated replay
         if: &model_check >-
-          github.repository == 'Vedant-Sood/floodlights' && github.event_name == 'push' &&
+          github.repository == 'Vedant-Sood/Floodlights-Final' && github.event_name == 'push' &&
           matrix.python == '3.12' &&
           (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/phase-3.') ||
-          github.ref == 'refs/heads/terra/desktop-reliability')
+          startsWith(github.ref, 'refs/heads/claude/'))
         run: uv run --locked floodlight models pull
       - name: Verify generated replay and dispatch measurements
         if: *model_check

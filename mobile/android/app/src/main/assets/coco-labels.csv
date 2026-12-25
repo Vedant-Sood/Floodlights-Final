@@ -1,0 +1,19 @@
+# id|label|minimum score
+0|person|0.4
+1|bicycle|0.35
+2|car|0.35
+3|motorcycle|0.35
+5|bus|0.35
+6|train|0.35
+7|truck|0.35
+9|traffic light|0.45
+10|fire hydrant|0.45
+11|stop sign|0.45
+12|parking meter|0.45
+13|bench|0.45
+16|dog|0.45
+17|horse|0.45
+19|cow|0.45
+28|suitcase|0.45
+56|chair|0.45
+58|potted plant|0.45

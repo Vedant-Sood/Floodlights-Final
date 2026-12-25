@@ -13,3 +13,4 @@ dist/
 data/eval/
 reports/local-*.json
 *.onnx
+mobile/android/live-models/

@@ -4,7 +4,7 @@ import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Foreground, memory-only capture diagnostics. No inference or output path exists here. */
+/** Foreground, memory-only capture. Data goes nowhere unless the user started live AI, which installs a Sink. */
 public final class LiveCapturePipeline {
     private static final int MAX_WIDTH = 1920, MAX_HEIGHT = 1080;
     private static final int MAX_PIXELS = MAX_WIDTH * MAX_HEIGHT;
@@ -14,6 +14,13 @@ public final class LiveCapturePipeline {
     private final SourceClock audioClock = new SourceClock();
     private final AtomicBoolean cameraBusy = new AtomicBoolean();
     private final AtomicBoolean audioBusy = new AtomicBoolean();
+    /** Buffers are borrowed only until return; timestamps are -1 when their clock is unknown. */
+    public interface Sink {
+        void camera(long generation, long captureNs, int rotation, int width, int height, byte[] bgr);
+        void audio(long generation, short[] samples, int count, long startFrame, long anchorFrame, long anchorNs);
+    }
+    private static final long LIVE_CAMERA_SAMPLE_MS = 90;
+    private volatile Sink sink;
     public enum CheckState { OFF, WAITING, ACCEPTED, REJECTED }
     private boolean enabled;
     private CheckState cameraCheck=CheckState.OFF, audioCheck=CheckState.OFF;
@@ -25,7 +32,7 @@ public final class LiveCapturePipeline {
     private boolean cameraSourceOrdered, audioTimestampSeen;
     private Boolean cameraRealtimeReported;
 
-    /** Only the device user can opt into memory-only diagnostics; inference remains hard-held. */
+    /** Only the device user can opt in; inference also needs a Sink. */
     public synchronized void setEnabled(boolean value) {
         if (enabled != value) {
             epoch++; lastAudioEnd=-1; lastCameraCopy=-1;
@@ -38,7 +45,9 @@ public final class LiveCapturePipeline {
         bridge.enabled(value);
     }
     public synchronized boolean isEnabled() { return enabled; }
-    public boolean inferenceEnabled() { return false; }
+    /** Null returns to discarding everything after the capture check. */
+    public void setSink(Sink value) { sink = value; }
+    public boolean inferenceEnabled() { return sink != null && isEnabled(); }
     public synchronized void cameraStart(long generation) {
         bridge.cameraStart(generation);
         cameraGeneration=generation; cameraFirst=-1; cameraLast=-1; cameraReceipts=0;
@@ -76,8 +85,14 @@ public final class LiveCapturePipeline {
         ByteBuffer source=plane.buffer.duplicate(); int base=source.position();
         byte[] result=new byte[width*height];
         try {
-            for (int y=0;y<height;y++) for (int x=0;x<width;x++)
-                result[y*width+x]=source.get(base+y*plane.rowStride+x*plane.pixelStride);
+            byte[] row=new byte[(int)rowWidth];
+            for (int y=0;y<height;y++) {
+                source.position(base+y*plane.rowStride);
+                if (plane.pixelStride==1) { source.get(result,y*width,width); continue; }
+                source.get(row,0,row.length);
+                for (int x=0;x<width;x++) result[y*width+x]=row[x*plane.pixelStride];
+            }
+            Arrays.fill(row,(byte)0);
             return result;
         } catch (RuntimeException | Error failure) {
             Arrays.fill(result,(byte)0);
@@ -89,7 +104,7 @@ public final class LiveCapturePipeline {
     public void camera(long generation, long receiptMs, long sourceNs, int width, int height,
                        int cropLeft, int cropTop, int cropRight, int cropBottom, int rotation,
                        boolean yuv420, Plane[] planes) {
-        final long acceptedEpoch;
+        final long acceptedEpoch, captureNs;
         synchronized(this) {
             if (generation != cameraGeneration || receiptMs < 0 || (cameraLast >= 0 && receiptMs < cameraLast)) return;
             if (cameraFirst < 0 || receiptMs-cameraFirst > 5000) { cameraFirst=receiptMs; cameraReceipts=0; }
@@ -99,9 +114,10 @@ public final class LiveCapturePipeline {
                 lastCameraSourceNs=sourceNs;
             } else { cameraSourceOrdered=false; lastCameraSourceNs=-1; }
             if (!enabled) return;
-            if (lastCameraCopy >= 0 && receiptMs-lastCameraCopy < CAMERA_SAMPLE_MS) { cameraDropped++; return; }
+            if (lastCameraCopy >= 0 && receiptMs-lastCameraCopy < (sink == null ? CAMERA_SAMPLE_MS : LIVE_CAMERA_SAMPLE_MS)) { cameraDropped++; return; }
             if (!cameraBusy.compareAndSet(false,true)) { cameraDropped++; return; }
             lastCameraCopy=receiptMs; acceptedEpoch=epoch;
+            captureNs=Boolean.TRUE.equals(cameraRealtimeReported) && sourceNs>0 ? sourceNs : -1;
         }
         byte[][] copies=new byte[3][]; byte[] bgr=null, transformed=null; boolean ok=false;
         try {
@@ -115,7 +131,12 @@ public final class LiveCapturePipeline {
             copies[2]=copyPlane(planes[2],(width+1)/2,(height+1)/2);
             bgr=HeldPerceptionBridge.diagnosticBgr(copies[0],copies[1],copies[2],width,height);
             transformed=HeldPerceptionBridge.diagnosticCropRotate(bgr,width,height,cropLeft,cropTop,cropRight,cropBottom,rotation);
-            // Diagnostic conversion only: no model submission and no retention.
+            Sink target=sink;
+            if(target!=null) {
+                boolean turned=rotation==90 || rotation==270;
+                int w=cropRight-cropLeft, h=cropBottom-cropTop;
+                target.camera(generation,captureNs,rotation,turned?h:w,turned?w:h,transformed);
+            }
             ok=true;
         } catch (IllegalArgumentException | IndexOutOfBoundsException failure) {
             // Count only; never log or retain pixel content.
@@ -153,7 +174,8 @@ public final class LiveCapturePipeline {
                 readStartFrame>Long.MAX_VALUE-count) throw new IllegalArgumentException("invalid audio block");
             copy=Arrays.copyOf(samples,count);
             pcm=HeldPerceptionBridge.diagnosticPcm(copy,count);
-            // No completed window or PCM conversion is sent to a model or stored.
+            Sink target=sink;
+            if(target!=null) target.audio(generation,copy,count,readStartFrame,timestampFrame,timestampNs);
             ok=true;
         } catch (IllegalArgumentException failure) {
             // Reject without retaining the input.

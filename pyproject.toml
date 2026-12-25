@@ -12,7 +12,8 @@ license = "MIT"
 dependencies = [
     "numpy>=1.26,<3",
     "opencv-python>=4.9",
-    "onnxruntime>=1.19",
+    # 1.29 added a built-in telemetry uploader; see docs/RUNTIME_PRIVACY_STATIC_REVIEW.md.
+    "onnxruntime>=1.19,<1.29",
     "sounddevice>=0.5",
     "soundfile>=0.13",
     "pydantic-settings>=2.7",
@@ -28,8 +29,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-cuda = ["onnxruntime-gpu>=1.19"]
-directml = ["onnxruntime-directml>=1.19; sys_platform == 'win32'"]
+cuda = ["onnxruntime-gpu>=1.19,<1.29"]
+directml = ["onnxruntime-directml>=1.19,<1.29; sys_platform == 'win32'"]
 
 [project.scripts]
 floodlight = "floodlight.entry:main"

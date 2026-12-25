@@ -1,5 +1,7 @@
 # Android runtime and spoken output: held decision
 
+> Superseded in part on 2026-12-25 by D-029 to D-032: the owner allowed model runs, and the app now uses the published ONNX Runtime 1.28.0 library and, when selected, the phone's system speech engine. The review below explains the limits that still apply. No independent review has taken place.
+
 This is a static review against base `45649431597cfada34139117a6fc3ceaef3312be3bfe6ca2bb3cc7e2193ec944`. It does not authorize runtime execution, telemetry disclosure, or real-world mobility use. The earlier desktop snapshot/full Nox operation was denied by automatic review following an unexpected Microsoft telemetry connection. Its origin, payload and whether any data transferred remain unknown. Neither this review nor the Android diagnostic resolves that incident.
 
 ## Candidate and evidence actually available

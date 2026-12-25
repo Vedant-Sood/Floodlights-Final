@@ -6,6 +6,7 @@ import android.app.UiAutomation;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import android.test.ActivityInstrumentationTestCase2;
@@ -106,7 +107,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertNotNull(findText(root, "Synthetic decision replay passed: matches desktop subset. No live alerts."));
         PackageInfo info = activity.getPackageManager().getPackageInfo(activity.getPackageName(), PackageManager.GET_PERMISSIONS);
         for (String permission : info.requestedPermissions) {
-            assertFalse("network permission requested", Manifest.permission.INTERNET.equals(permission));
+            assertFalse("network permission requested", Manifest.permission.INTERNET.equals(permission) ||
+                    Manifest.permission.ACCESS_NETWORK_STATE.equals(permission));
         }
     }
 
@@ -123,7 +125,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         MainActivity activity = getActivity();
         View root = activity.getWindow().getDecorView();
         click(root, "Run generated model-I/O fixture (fake sessions)");
-        waitForText(root, "Generated model-I/O fixture passed. Real model runtime unavailable; live detection and audible output unverified.");
+        waitForText(root, "Generated model-I/O fixture passed. Fake sessions only; real models were not used.");
         assertNotNull(findText(root, "Camera: not started."));
         assertNotNull(findText(root, "Microphone: not started."));
     }
@@ -259,6 +261,128 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             assertNotNull(findText(root, "Practice only. Live hazard detection is inactive. " + earcon.getMeaning()));
             waitForText(root, "Audio: practice sound finished; audible delivery is not verified.");
         }
+    }
+
+    private TextView startsWith(View view, String text) {
+        if (view instanceof TextView && ((TextView) view).getText().toString().startsWith(text)) return (TextView) view;
+        if (view instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+            TextView found = startsWith(((ViewGroup) view).getChildAt(i), text);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    private String waitForStart(View root, String... starts) {
+        long until = SystemClock.uptimeMillis() + WAIT_MS;
+        while (SystemClock.uptimeMillis() < until) {
+            for (String text : starts) {
+                TextView found = startsWith(root, text);
+                if (found != null) return found.getText().toString();
+            }
+            SystemClock.sleep(100);
+        }
+        fail("none shown: " + java.util.Arrays.toString(starts));
+        return null;
+    }
+
+    private boolean modelsPackaged(MainActivity activity) throws Exception {
+        String[] names = activity.getAssets().list("models");
+        return names != null && java.util.Arrays.asList(names).contains("detector.onnx");
+    }
+
+    public void testRealModelsMatchDesktopOnGeneratedInputs() throws Throwable {
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        click(root, "Run AI model check (generated picture and tone)");
+        String result = waitForStart(root, "AI model check passed", "AI model check failed", "AI model check unavailable");
+        Bundle report = new Bundle();
+        report.putString("model_check", result);
+        getInstrumentation().sendStatus(0, report);
+        assertTrue(result, result.startsWith(modelsPackaged(activity) ? "AI model check passed" : "AI model check unavailable"));
+        assertNotNull(findText(root, "Camera: not started."));
+        assertNotNull(findText(root, "Microphone: not started."));
+    }
+
+    public void testExampleSpokenAlertReportsAnOutcome() throws Throwable {
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        click(root, "Play example alert");
+        assertNotNull(findText(root, "Spoken alerts: off. Select the box above first."));
+        click(root, "Play alert tones and speak alerts");
+        String engine = waitForStart(root, "Spoken alerts: ready", "Spoken alerts: unavailable");
+        click(root, "Play example alert");
+        Bundle report = new Bundle();
+        report.putString("speech", engine + " / " + (engine.startsWith("Spoken alerts: ready")
+                ? waitForStart(root, "Spoken alerts: last alert finished", "Spoken alerts: media volume is muted",
+                        "Spoken alerts: audio is in use") : "tones only"));
+        getInstrumentation().sendStatus(0, report);
+        click(root, "Play alert tones and speak alerts");
+        assertNotNull(findText(root, "Spoken alerts: off."));
+        assertNotNull(findText(root, "Camera: not started."));
+    }
+
+    public void testLiveAiRunsAndStopsWithTheForeground() throws Throwable {
+        shell("pm grant org.floodlight.replay android.permission.CAMERA");
+        shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        assertNotNull(findText(root, "Live AI: off."));
+        click(root, "Start live AI");
+        if (!modelsPackaged(activity)) {
+            waitForText(root, "Live AI: unavailable. The detector model is not in this build.");
+            assertNotNull(findText(root, "Camera: not started."));
+            return;
+        }
+        waitForText(root, "Live AI: running. Experimental; it can miss hazards.");
+        SystemClock.sleep(8000);
+        String results = waitForStart(root, "Objects: ");
+        Bundle report = new Bundle();
+        report.putString("live_results", results);
+        getInstrumentation().sendStatus(0, report);
+        assertFalse(results, results.contains("Objects: unavailable") || results.contains("Objects: waiting"));
+        assertFalse(results, results.contains("Depth: unavailable") || results.contains("Depth: waiting"));
+        assertFalse(results, results.contains("Sounds: unavailable") || results.contains("Sounds: waiting"));
+        runTestOnUiThread(() -> activity.moveTaskToBack(true));
+        getInstrumentation().waitForIdleSync();
+        waitForText(root, "Live AI: stopped when the app left the foreground.");
+        assertNotNull(findText(root, "No live results."));
+        assertNotNull(findText(root, "Camera: stopped. Restart the check when ready."));
+        waitForText(root, "Microphone: stopped. Restart the check when ready.");
+    }
+
+    private String property(String name) throws Exception {
+        try (ParcelFileDescriptor fd = getInstrumentation().getUiAutomation().executeShellCommand("getprop " + name);
+             FileInputStream output = new FileInputStream(fd.getFileDescriptor())) {
+            byte[] buffer = new byte[64];
+            int count = output.read(buffer);
+            return count <= 0 ? "" : new String(buffer, 0, count, "UTF-8").trim();
+        }
+    }
+
+    /** Skipped unless requested with: adb shell setprop debug.floodlight.minutes 6 */
+    public void testLiveEnduranceWhenRequested() throws Throwable {
+        String minutes = property("debug.floodlight.minutes");
+        MainActivity activity = getActivity();
+        if (minutes.isEmpty() || minutes.equals("0") || !modelsPackaged(activity)) return;
+        shell("pm grant org.floodlight.replay android.permission.CAMERA");
+        shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
+        View root = activity.getWindow().getDecorView();
+        click(root, "Start live AI");
+        waitForText(root, "Live AI: running. Experimental; it can miss hazards.");
+        int samples = Math.min(60, Integer.parseInt(minutes)) * 4;
+        for (int i = 1; i <= samples; i++) {
+            SystemClock.sleep(15000);
+            String shown = waitForStart(root, "Objects: ");
+            Bundle report = new Bundle();
+            report.putString("endurance", i * 15 + " s, " + android.os.Debug.getPss() / 1024 + " MiB, " +
+                    shown.substring(shown.indexOf("Timing: ")));
+            getInstrumentation().sendStatus(0, report);
+            assertNotNull(findText(root, "Live AI: running. Experimental; it can miss hazards."));
+            assertFalse(shown, shown.contains("failed"));
+        }
+        click(root, "Stop live AI");
+        waitForText(root, "Live AI: stopped.");
+        waitForText(root, "Microphone: stopped. Restart the check when ready.");
     }
 
     private void command(MainActivity activity, String text) throws Throwable {

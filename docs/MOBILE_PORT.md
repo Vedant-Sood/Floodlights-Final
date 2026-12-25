@@ -1,6 +1,6 @@
 # Phone port assessment
 
-**No phone hardware validation.** The Android branch has a synthetic replay APK and a supervised sensor-diagnostic follow-up; neither provides live hazard alerts. The original replay was exercised on an Android 15 emulator. There is no iOS app, phone benchmark or phone safety evaluation. A desktop ONNX graph may require unsupported operators or use too much memory. See [Android milestones](ANDROID_READINESS.md).
+**Experimental on one phone.** The Android app runs live object, depth and sound models and can speak alerts; see [measurements](PERFORMANCE.md). There is no iOS app and no phone accuracy or safety evaluation. A desktop ONNX graph may require unsupported operators or use too much memory. See [Android milestones](ANDROID_READINESS.md).
 
 See also [the integration checklist](MILESTONE_CHECKLIST.md).
 

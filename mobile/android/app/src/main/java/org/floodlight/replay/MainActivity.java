@@ -12,9 +12,11 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.text.InputType;
+import android.util.SizeF;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -50,16 +52,19 @@ import org.floodlight.replay.capture.LiveCapturePipeline;
 import org.floodlight.replay.commands.TypedCommandSession;
 import org.floodlight.replay.earcons.Earcon;
 import org.floodlight.replay.hazards.HazardRuleDiagnostic;
+import org.floodlight.replay.live.AlertVoice;
+import org.floodlight.replay.live.LivePanel;
 import org.floodlight.replay.output.WarningDispatchCoordinator;
 import org.floodlight.replay.perception.PerceptionWorker;
 import org.floodlight.replay.integration.IntegratedDiagnostic;
 import org.floodlight.replay.integration.SyntheticChainDiagnostic;
 import org.floodlight.replay.modelio.TypedModelDiagnostic;
 
-/** Synthetic replay and foreground-only supervised sensor diagnostics; no live alerts. */
+/** Synthetic replay, supervised sensor diagnostics and experimental live AI; foreground only. */
 public final class MainActivity extends ComponentActivity {
     private static final int CAMERA_REQUEST = 1;
     private static final int AUDIO_REQUEST = 2;
+    private static final int LIVE_REQUEST = 3;
     private final LiveCapturePipeline liveCapture = new LiveCapturePipeline();
     private final WarningDispatchCoordinator warningDispatch = new WarningDispatchCoordinator();
     private final SourceHealth cameraHealth = new SourceHealth(500);
@@ -72,6 +77,7 @@ public final class MainActivity extends ComponentActivity {
     private ImageAnalysis imageAnalysis;
     private AudioProbe audioProbe;
     private ToneProbe toneProbe;
+    private LivePanel livePanel;
     private boolean resumed;
     private DiagnosticApplication sessions;
     private TextView status;
@@ -93,7 +99,8 @@ public final class MainActivity extends ComponentActivity {
             if (lastMetricsMs < 0 || now < lastMetricsMs || now-lastMetricsMs >= 1000) {
                 lastMetricsMs = now; renderCaptureMetrics(now);
             }
-            handler.postDelayed(this, 250);
+            livePanel.tick();
+            handler.postDelayed(this, livePanel.isOn() ? 80 : 250);
         }
     };
 
@@ -121,9 +128,25 @@ public final class MainActivity extends ComponentActivity {
         if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
         layout.addView(title);
         TextView scope = new TextView(this);
-        scope.setText("Experimental diagnostics only. No live hazard alerts or crossing guidance. Use only stationary and supervised, away from traffic. Continue using your cane or guide dog.");
+        scope.setText("Experimental. Live AI is off until you start it, and it can miss hazards. No crossing guidance. Use only stationary and supervised, away from traffic. Continue using your cane or guide dog.");
         scope.setTextSize(18);
         layout.addView(scope);
+        livePanel = new LivePanel(this, layout, liveCapture, handler, new LivePanel.Host() {
+            @Override public void startSensors() { startLiveSensors(); }
+            @Override public void stopSensors() { MainActivity.this.stopSensors(); }
+            @Override public void keepScreenOn(boolean on) {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                renderCaptureMode();
+            }
+        }, earcon -> {
+            EarconSound sound = new EarconSound(earcon);
+            return new AlertVoice.Tone() {
+                @Override public boolean start() { return sound.start(); }
+                @Override public void stop() { sound.stop(); }
+                @Override public void release() { sound.release(); }
+            };
+        });
         Button run = button(layout, "Run offline replay");
         status = statusView(layout);
         status.setText("Ready to run synthetic replay.");
@@ -161,7 +184,7 @@ public final class MainActivity extends ComponentActivity {
 
         Button typed = button(layout, "Run generated model-I/O fixture (fake sessions)");
         TextView typedStatus = statusView(layout);
-        typedStatus.setText("Generated model-I/O fixture not started. Real model runtime unavailable.");
+        typedStatus.setText("Generated model-I/O fixture not started. Fake sessions only.");
         typed.setOnClickListener(view -> {
             typed.setEnabled(false);
             typedStatus.setText("Running generated inputs and fake sessions. No sensors or output used.");
@@ -173,8 +196,8 @@ public final class MainActivity extends ComponentActivity {
                 handler.post(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     typedStatus.setText(result
-                            ? "Generated model-I/O fixture passed. Real model runtime unavailable; live detection and audible output unverified."
-                            : "Generated model-I/O fixture failed. Real model runtime unavailable; live detection and audible output unverified.");
+                            ? "Generated model-I/O fixture passed. Fake sessions only; real models were not used."
+                            : "Generated model-I/O fixture failed. Fake sessions only; real models were not used.");
                     typed.setEnabled(true);
                 });
             });
@@ -221,6 +244,7 @@ public final class MainActivity extends ComponentActivity {
         layout.addView(captureMetrics);
         captureToggle.setOnClickListener(view -> {
             if (!resumed) return;
+            if (livePanel.isOn()) { captureStatus.setText("Stop live AI before changing the capture checks."); return; }
             liveCapture.setEnabled(!liveCapture.isEnabled());
             renderCaptureMode();
             renderCaptureMetrics(SystemClock.elapsedRealtime());
@@ -246,7 +270,7 @@ public final class MainActivity extends ComponentActivity {
         addCommands(layout);
         camera.setOnClickListener(view -> requestSensor(CAMERA_REQUEST));
         audio.setOnClickListener(view -> requestSensor(AUDIO_REQUEST));
-        stop.setOnClickListener(view -> stopSensors());
+        stop.setOnClickListener(view -> { livePanel.stop(); stopSensors(); });
         setContentView(scroll);
     }
 
@@ -268,7 +292,7 @@ public final class MainActivity extends ComponentActivity {
         meaning.setText("Practice only. Live hazard detection is inactive.");
         play.setOnClickListener(view -> {
             Earcon earcon = (Earcon) choice.getSelectedItem();
-            meaning.setText("Practice only. Live hazard detection is inactive. " + earcon.getMeaning());
+            meaning.setText((livePanel.isOn() ? "Practice only. " : "Practice only. Live hazard detection is inactive. ") + earcon.getMeaning());
             if (sessions.toneReleaseFailed()) outputStatus.setText("Audio: output release failed. Force stop Floodlight in app settings before retrying.");
             else toneProbe.start("practice sound", EarconSound.durationMs(earcon), () -> new EarconSound(earcon));
         });
@@ -277,7 +301,8 @@ public final class MainActivity extends ComponentActivity {
     private void addCommands(LinearLayout layout) {
         TypedCommandSession commands = new TypedCommandSession(
                 () -> cameraStatus.getText() + " " + audioStatus.getText() + " " + outputStatus.getText(),
-                () -> toneProbe.stopIfPlaying(" by command."));
+                () -> toneProbe.stopIfPlaying(" by command.") | livePanel.silence(),
+                () -> livePanel.isOn() ? livePanel.describe() : "Live hazard detection is unavailable.");
         TextView label = new TextView(this);
         label.setText("Typed command");
         label.setTextSize(18);
@@ -336,6 +361,7 @@ public final class MainActivity extends ComponentActivity {
         resumed = false;
         warningDispatch.background();
         handler.removeCallbacks(watchdog);
+        livePanel.stop("Live AI: stopped when the app left the foreground.");
         liveCapture.setEnabled(false);
         renderCaptureMode();
         stopSensors();
@@ -344,6 +370,7 @@ public final class MainActivity extends ComponentActivity {
     }
 
     @Override protected void onDestroy() {
+        livePanel.destroy();
         fixtureExecutor.shutdownNow();
         cameraExecutor.shutdown();
         audioStopExecutor.shutdown();
@@ -363,6 +390,7 @@ public final class MainActivity extends ComponentActivity {
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == LIVE_REQUEST) { if (livePanel.isOn()) startGrantedSensors(); return; }
         if (requestCode != CAMERA_REQUEST && requestCode != AUDIO_REQUEST) return;
         if (results.length == 0 || results[0] != PackageManager.PERMISSION_GRANTED) {
             if (requestCode == CAMERA_REQUEST) cameraStatus.setText("Camera: permission denied; check unavailable.");
@@ -371,6 +399,31 @@ public final class MainActivity extends ComponentActivity {
             if (requestCode == CAMERA_REQUEST) cameraStatus.setText("Camera: permission granted. Select Check camera to start.");
             else audioStatus.setText("Microphone: permission granted. Select Check microphone to start.");
         }
+    }
+
+    private boolean granted(String permission) {
+        return ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void startLiveSensors() {
+        if (granted(Manifest.permission.CAMERA) && granted(Manifest.permission.RECORD_AUDIO)) startGrantedSensors();
+        else requestPermissions(new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO}, LIVE_REQUEST);
+    }
+
+    /** Each sensor works without the other; a denied one is reported as unavailable. */
+    private void startGrantedSensors() {
+        if (granted(Manifest.permission.CAMERA)) startSensor(CAMERA_REQUEST);
+        else cameraStatus.setText("Camera: permission denied; check unavailable.");
+        if (granted(Manifest.permission.RECORD_AUDIO)) startSensor(AUDIO_REQUEST);
+        else audioStatus.setText("Microphone: permission denied; check unavailable.");
+    }
+
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    private static double fieldOfView(Camera2CameraInfo info, boolean horizontal) {
+        SizeF size = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE);
+        float[] focal = info.getCameraCharacteristic(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
+        if (size == null || focal == null || focal.length == 0 || focal[0] <= 0) return Double.NaN;
+        return Math.toDegrees(2 * Math.atan((horizontal ? size.getWidth() : size.getHeight()) / (2 * focal[0])));
     }
 
     private void startSensor(int kind) {
@@ -393,6 +446,7 @@ public final class MainActivity extends ComponentActivity {
         if (cameraHealth.state() != SourceHealth.State.STOPPED && cameraHealth.state() != SourceHealth.State.FAILED) return;
         final long token = cameraHealth.start(SystemClock.elapsedRealtime());
         liveCapture.cameraStart(token);
+        livePanel.cameraStarted(token);
         renderCamera();
         try {
             ListenableFuture<ProcessCameraProvider> future = ProcessCameraProvider.getInstance(this);
@@ -433,7 +487,9 @@ public final class MainActivity extends ComponentActivity {
                     });
                     Camera bound = cameraProvider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, imageAnalysis);
                     try {
-                        Integer source=Camera2CameraInfo.from(bound.getCameraInfo()).getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE);
+                        Camera2CameraInfo info=Camera2CameraInfo.from(bound.getCameraInfo());
+                        livePanel.cameraFov(fieldOfView(info, true), fieldOfView(info, false));
+                        Integer source=info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE);
                         liveCapture.cameraTimestampSource(token, source == null ? null : source == CameraCharacteristics.SENSOR_INFO_TIMESTAMP_SOURCE_REALTIME);
                     } catch (RuntimeException ignored) { liveCapture.cameraTimestampSource(token, null); }
                 } catch (Exception failure) {
@@ -466,7 +522,7 @@ public final class MainActivity extends ComponentActivity {
                 if (!audioHealth.isCurrent(generation)) return;
                 boolean changed = audioHealth.received(generation, timeMs);
                 liveCapture.audio(generation, timeMs, samples, count, readStartFrame, timestampFrame, timestampNs);
-                liveCapture.audioMappingStatus(generation, readStartFrame + count, timestampFrame, timestampNs, SystemClock.elapsedRealtimeNanos());
+                if (!liveCapture.inferenceEnabled()) liveCapture.audioMappingStatus(generation, readStartFrame + count, timestampFrame, timestampNs, SystemClock.elapsedRealtimeNanos());
                 if (changed) handler.post(() -> { if (audioHealth.isCurrent(generation)) renderAudio(); });
             }
             @Override public void onFailure(long generation) {
@@ -499,6 +555,7 @@ public final class MainActivity extends ComponentActivity {
         }
         audioProbe = probe;
         liveCapture.audioStart(token);
+        livePanel.audioStarted(token);
         renderAudio();
         new Thread(probe, "floodlight-microphone-check").start();
     }
@@ -510,6 +567,8 @@ public final class MainActivity extends ComponentActivity {
         audioHealth.stop();
         liveCapture.cameraStop();
         liveCapture.audioStop();
+        livePanel.cameraStopped();
+        livePanel.audioStopped();
         boolean cameraReleased = releaseCamera();
         if (audioProbe != null) audioProbe.stop();
         if (!cameraReleased || sessions.cameraReleaseFailed()) cameraStatus.setText("Camera: release failed. Force stop Floodlight in app settings and check the camera indicator.");
@@ -522,6 +581,7 @@ public final class MainActivity extends ComponentActivity {
 
     private boolean releaseCamera() {
         liveCapture.cameraStop();
+        livePanel.cameraStopped();
         ImageAnalysis analysis = imageAnalysis;
         imageAnalysis = null;
         if (analysis == null) return true;
@@ -537,7 +597,9 @@ public final class MainActivity extends ComponentActivity {
     private void renderCaptureMode() {
         boolean enabled = liveCapture.isEnabled();
         captureToggle.setText(enabled ? "Disable memory-only capture checks" : "Enable memory-only capture checks");
-        captureStatus.setText(enabled
+        captureStatus.setText(liveCapture.inferenceEnabled()
+                ? "Capture data is going to live AI in memory, then discarded."
+                : enabled
                 ? "Memory-only capture checks enabled. Start camera or microphone checks separately. Data is discarded; inference and spoken warnings unavailable."
                 : "Capture pipeline: off. Inference and spoken warnings unavailable.");
     }
@@ -551,9 +613,10 @@ public final class MainActivity extends ComponentActivity {
         String cameraAge = s.cameraAgeMs < 0 ? "unavailable" : s.cameraAgeMs + " ms";
         String audioAge = s.audioAgeMs < 0 ? "unavailable" : s.audioAgeMs + " ms";
         captureMetrics.setText(String.format(Locale.US,
-                "Receipt rate %.1f fps; camera receipt age %s; microphone receipt age %s. Frame check %s; audio check %s. Memory-only copies: frames %d, audio blocks %d; skipped frames %d; rejected frames %d, audio blocks %d. Managed heap %d MiB; native heap %d MiB. Last camera timestamps ordered: %s; latest audio timestamp anchor seen: %s. Audio window aggregation held until clock alignment is verified. Camera2 REALTIME source reported: %s. Camera clock domain and audio timestamp alignment unverified; capture age unavailable. Fresh inference FPS and decision or dispatch latency unavailable. Process memory unavailable; native heap is not process memory. Perception runtime held; inference and spoken warnings unavailable.",
+                "Receipt rate %.1f fps; camera receipt age %s; microphone receipt age %s. Frame check %s; audio check %s. Memory-only copies: frames %d, audio blocks %d; skipped frames %d; rejected frames %d, audio blocks %d. Managed heap %d MiB; native heap %d MiB. Last camera timestamps ordered: %s; latest audio timestamp anchor seen: %s. Audio window aggregation held until clock alignment is verified. Camera2 REALTIME source reported: %s. Camera clock domain and audio timestamp alignment unverified; capture age unavailable. Fresh inference FPS and decision or dispatch latency unavailable. Process memory unavailable; native heap is not process memory. %s",
                 s.receiptFps, cameraAge, audioAge, s.cameraCheck, s.audioCheck, s.cameraCopied, s.audioCopied, s.cameraDropped,
-                s.cameraInvalid, s.audioInvalid, managed, nativeMb, s.cameraSourceOrdered ? "yes" : "unverified", s.audioTimestampSeen ? "yes" : "no", s.cameraRealtimeReported == null ? "unknown" : s.cameraRealtimeReported ? "yes" : "no"));
+                s.cameraInvalid, s.audioInvalid, managed, nativeMb, s.cameraSourceOrdered ? "yes" : "unverified", s.audioTimestampSeen ? "yes" : "no", s.cameraRealtimeReported == null ? "unknown" : s.cameraRealtimeReported ? "yes" : "no",
+                liveCapture.inferenceEnabled() ? "Live AI results are in their own section." : "Live AI is off; inference and spoken warnings unavailable."));
     }
 
     private void renderCamera() { cameraStatus.setText(describe("Camera", cameraHealth.state())); }

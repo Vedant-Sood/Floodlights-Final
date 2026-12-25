@@ -29,7 +29,7 @@ jobs:
         run: uv run --locked python mobile/android/desktop_fixture.py
       - name: Build the app and run replay tests
         working-directory: mobile/android
-        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug
       - name: Start Android emulator
         run: |
           set -o pipefail

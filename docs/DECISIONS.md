@@ -35,3 +35,7 @@
 
 - D-027. Keep an offline check path that substitutes an inert runtime stub, separate from the held Nox and model checks. A pass covers software logic only.
 - D-028. Port Android hazard rules for the uncalibrated camera only. Compare them with desktop outputs on generated tracks, and keep them out of the capture path until the runtime and output gates are reviewed.
+- D-029. On 2026-12-25 the owner allowed model downloads and runs within project scope, the full Nox check, CI and pushing this branch. B-006 stays open as a record. Road and unsupervised tests, releases and purchases remain excluded.
+- D-030. Pin ONNX Runtime 1.28.0 on desktop and Android. It predates the built-in uploader found in 1.32.0. Verify the Android library digest on every build and raise the minimum Android version to 7.0 (API 24), which the library needs.
+- D-031. Run live AI on Android only after an explicit start, in the foreground, with frames and sound kept in memory. Unknown capture time, lost audio or failed models are reported as unavailable. An empty result never means the way is clear.
+- D-032. Speak Android alerts through the phone's system speech engine, only when the user selects it and only with a voice installed on the device. That engine is a separate app, so its own network behavior is not controlled or verified here.

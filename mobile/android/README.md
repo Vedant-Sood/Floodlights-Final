@@ -16,7 +16,7 @@ are separate, foreground-only diagnostics. They explicitly request the
 respective permission; after granting it, select the control again to start.
 CameraX keeps only the newest image and closes every image; AudioRecord reads
 16 kHz mono PCM. Both discard their samples and do not save recordings. The
-app has no model, live hazard inference, speech or warning output. **Play test tone** requests transient audio focus and plays a short diagnostic tone; it stops on focus loss or backgrounding and reports failure or muted media volume in text. It cannot establish audible delivery or speech preemption.
+checks themselves run no model; **Start live AI** is separate and described below. **Play test tone** requests transient audio focus and plays a short diagnostic tone; it stops on focus loss or backgrounding and reports failure or muted media volume in text. It cannot establish audible delivery or speech preemption.
 Receiving data is not proof of useful imagery, a working microphone, accurate
 capture timestamps or safety. GPS, crossing judgment, biometric identification
 and snapshot/VLM are excluded. Optional descriptions must never gate or
@@ -36,9 +36,35 @@ Android app settings and check that the privacy indicator turns off.
 These checks do not supervise inference or establish the eventual alert
 freshness budget.
 
+## Live AI (experimental)
+
+**Start live AI** asks for camera and microphone access, then runs three models on
+the phone: YOLOX Nano for objects, Depth Anything V2 for relative depth and YAMNet
+for sounds. It shows results, their age and speed. It can miss hazards and raise
+false ones. An empty list does not mean the way is clear. Use it only while
+stationary and supervised.
+
+- Pictures and sound stay in memory and are discarded. The app has no network
+  permission.
+- **Play alert tones and speak alerts** is off by default. Speech uses the phone's
+  own speech engine with an installed on-device voice. That engine is a separate app.
+  **Play example alert** lets you hear one.
+- Leaving the app stops everything. Nothing restarts by itself.
+- **Run AI model check** compares the phone with stored desktop results for one
+  generated picture and tone. It is not an accuracy test.
+
+Model files are not in Git. Copy the three core files listed under Model inventory
+to `live-models/models/detector.onnx`, `depth.onnx` and `audio.onnx` before building.
+Without them the app builds and reports live AI as unavailable.
+
+For speed tests use the `preview` build, which has the same code without debugging:
+`./gradlew -PtestBuildType=preview assemblePreview assemblePreviewAndroidTest`. For a
+longer run, set `adb shell setprop debug.floodlight.minutes 6` before running
+`MainActivityTest#testLiveEnduranceWhenRequested`.
+
 ## Build and install on an ordinary Android phone
 
-Prerequisites: Android 6.0 (API 23) or newer on the phone; JDK 17, Android
+Prerequisites: Android 7.0 (API 24) or newer on the phone; JDK 17, Android
 SDK platform 35, the Android build tools and
 platform tools (`adb`); use the Gradle wrapper in this directory. Initial
 build setup needs network access to fetch Gradle and Android dependencies;
@@ -86,10 +112,8 @@ passed replay. Disable USB debugging after the session if no longer needed.
 
 ## Model inventory
 
-No model weights are needed for this replay proof. The following are the
-expected desktop core artifacts, for planning and future integrity checking;
-listing a digest is not evidence that an Android model has been installed,
-executed, or verified. Source revisions, preprocessing, licenses, and the
+The replay needs no model weights. Live AI needs the three files below, and the
+app refuses a file whose size or digest differs. Source revisions, preprocessing, licenses, and the
 full optional inventory are in [MODELS.md](../../MODELS.md) and
 [registry.yaml](../../floodlight/models/registry.yaml).
 

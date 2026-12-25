@@ -62,7 +62,8 @@ final class HeldPerceptionBridge {
         for(int y=0;y<h;y++) for(int x=0;x<w;x++) {
             int ox=rotation==90?h-1-y:rotation==180?w-1-x:rotation==270?y:x;
             int oy=rotation==90?x:rotation==180?h-1-y:rotation==270?w-1-x:y;
-            System.arraycopy(bgr,((top+y)*width+left+x)*3,out,(oy*outW+ox)*3,3);
+            int from=((top+y)*width+left+x)*3, to=(oy*outW+ox)*3;
+            out[to]=bgr[from]; out[to+1]=bgr[from+1]; out[to+2]=bgr[from+2];
         }
         return out;
     }

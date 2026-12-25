@@ -12,15 +12,15 @@ enum class Earcon(
 ) {
     CRITICAL("Critical", "Critical alert. Pause and assess the immediate hazard.",
         intArrayOf(880, 1320, 880, 1320, 880, 1320), 0.045, 0.02),
-    WARNING("Warning", "Warning. A possible hazard may need attention.", intArrayOf(660, 880), 0.075, 0.03),
-    INFO("Information", "Information.", intArrayOf(520), 0.12, 0.0),
+    WARNING("Warning", "Warning. A possible hazard may need attention.", intArrayOf(700, 700, 700), 0.08, 0.06),
+    INFO("Information", "Information.", intArrayOf(330), 0.3, 0.0),
     NAV_TURN("Navigation turn", "Navigation turn practice. Route guidance is inactive.",
-        intArrayOf(440, 660), 0.09, 0.02),
+        intArrayOf(392, 784, 392), 0.1, 0.02),
     DEGRADED("Degraded sensing", "Some sensing is limited or unavailable.",
         intArrayOf(530, 370, 280), 0.09, 0.025),
-    ACK("Acknowledged", "Acknowledged.", intArrayOf(620, 850), 0.06, 0.015),
+    ACK("Acknowledged", "Acknowledged.", intArrayOf(1600, 1600), 0.03, 0.05),
     LISTENING("Listening", "Listening earcon practice. The microphone is inactive.",
-        intArrayOf(430, 610), 0.07, 0.015);
+        intArrayOf(500, 630, 800, 1000, 1260), 0.04, 0.0);
 
     /** Spinner rows use this. */
     override fun toString() = title
