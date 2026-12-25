@@ -22,6 +22,7 @@ import org.floodlight.replay.hazards.ObservedTrack
 import org.floodlight.replay.hazards.VisionHazards
 import org.floodlight.replay.hazards.VisionRules
 import org.floodlight.replay.hazards.clockHour
+import org.floodlight.replay.pace.Ranger
 import org.floodlight.replay.perception.LiveBackends
 import org.floodlight.replay.perception.NsAudioWorker
 import org.floodlight.replay.perception.PerceptionWorker
@@ -75,6 +76,12 @@ class LiveSession(
     @Volatile private var audioGeneration = -1L
     @Volatile private var hfov = Double.NaN to Double.NaN
     @Volatile var depthEnabled = true
+    /** Set when the pace is known; adds distances in paces to phrases. */
+    @Volatile var ranger: Ranger? = null
+    @Volatile private var viewV = 55.0
+    private class Seen(val label: String, val box: Box, val angle: Double, val distance: String?)
+    private var seen: List<Seen> = emptyList()
+    private var firstMs = -1L
 
     // Detector thread only.
     private var visionSource = -1L
@@ -130,7 +137,7 @@ class LiveSession(
     fun cameraStop() {
         cameraGeneration = -1
         synchronized(lock) {
-            vision = null; visionAt = -1; objects = emptyList(); completions.clear(); issue = null; issueSince = -1; steady = false
+            vision = null; visionAt = -1; objects = emptyList(); seen = emptyList(); firstMs = -1; completions.clear(); issue = null; issueSince = -1; steady = false
             depthStatus = null; depthAt = -1; terrainText = emptyList(); boxes = emptyList(); boxesMs = -1
             arbiter.clear()
         }
@@ -176,12 +183,18 @@ class LiveSession(
             stable = stability.stable(thumb, current, captureMs) && problem == null
             val fov = (if (rotation == 90 || rotation == 270) hfov.second else hfov.first).takeIf { it > 20 && it < 150 } ?: 70.0
             if (fov != rulesFov) { rulesFov = fov; rules = VisionHazards(VisionRules(hfovDeg = fov)) }
+            viewV = (if (rotation == 90 || rotation == 270) hfov.first else hfov.second).takeIf { it > 20 && it < 150 } ?: 55.0
             val tracks = observe(captureMs, found.mapIndexed { i, (label, _) -> Detection(label, current[i]) })
             for (hazard in rules.evaluate(width, height, captureMs, tracks, stable)) {
                 val severity = if (hazard.severity == HazardSeverity.CRITICAL) AlertSeverity.CRITICAL else AlertSeverity.WARNING
-                hazards.add(LiveAlert(hazard.phrase(), severity, hazard.dedupeKey, captureMs, hazard.expiresMs, hazard.approximateDistanceM))
+                val box = tracks.first { it.id == hazard.trackId }.history.last().box
+                val label = tracks.first { it.id == hazard.trackId }.label
+                hazards.add(LiveAlert(withDistance(hazard.phrase(), distance(label, box, width, height)), severity, hazard.dedupeKey, captureMs, hazard.expiresMs, hazard.approximateDistanceM))
             }
         }
+        val around = if (found == null) emptyList() else
+            (found.mapIndexed { i, (label, _) -> label to current[i] } + inference.small.map { it.label to Box(it.left, it.top, it.right, it.bottom) })
+                .map { (label, box) -> Seen(label, box, angle((box.left + box.right) / 2), distance(label, box, width, height)) }
         synchronized(lock) {
             if (source != cameraGeneration) return
             vision = result.status
@@ -189,6 +202,7 @@ class LiveSession(
             if (found == null) return
             visionAt = captureMs; steady = stable
             boxes = current; boxesMs = captureMs
+            seen = around; if (firstMs < 0) firstMs = now
             completions.addLast(now)
             while (now - completions.first() > 5000) completions.removeFirst()
             objects = found.take(6).map { (label, d) ->
@@ -202,6 +216,34 @@ class LiveSession(
             }
             hazards.forEach { arbiter.submit(it, now) }
         }
+    }
+
+    private fun angle(x: Double) = Math.toDegrees(atan((2 * x - 1) * tan(Math.toRadians(rulesFov / 2))))
+    private fun distance(label: String, box: Box, width: Int, height: Int): String? =
+        ranger?.words(box, label in VisionHazards.ON_FLOOR, rules.sizeRange(box, label, width, height), rulesFov, viewV)
+    private fun withDistance(phrase: String, distance: String?) = if (distance == null) phrase else "${phrase.removeSuffix(".")}, $distance."
+    private fun name(label: String) = VisionHazards.NAMES[label] ?: label.replaceFirstChar(Char::uppercase)
+
+    /** Up to six recognized things from left to right, or null before there is a fresh result. */
+    fun scene(): String? = synchronized(lock) {
+        if (vision != Status.READY || visionAt < 0 || clockMs() - visionAt > 2 * VISION_AGE_MS) return null
+        issue?.let { return it.text }
+        val things = seen.sortedByDescending { (it.box.right - it.box.left) * (it.box.bottom - it.box.top) }.take(6).sortedBy { it.angle }
+            .map { withDistance("${name(it.label)}, ${clockHour(it.angle)} o'clock.", it.distance) }
+        val floor = if (depthAt >= 0 && clockMs() - depthAt <= 2 * DEPTH_AGE_MS) terrainText.map { "$it." } else emptyList()
+        if (things.isEmpty() && floor.isEmpty()) "Nothing recognized. That does not mean the way is clear." else (things + floor).joinToString(" ")
+    }
+    /** How long results have been arriving. */
+    fun readyForMs(): Long = synchronized(lock) { if (firstMs < 0) 0 else clockMs() - firstMs }
+
+    /** Where the largest match is, or null when it is not in a fresh picture. */
+    fun locate(label: String): String? = synchronized(lock) {
+        if (vision != Status.READY || clockMs() - visionAt > 2 * VISION_AGE_MS) return null
+        val best = seen.filter { it.label == label }.maxByOrNull { (it.box.right - it.box.left) * (it.box.bottom - it.box.top) } ?: return null
+        val across = when { best.angle < -15 -> "left"; best.angle < -5 -> "slightly left"; best.angle > 15 -> "right"; best.angle > 5 -> "slightly right"; else -> "straight ahead" }
+        val middle = (best.box.top + best.box.bottom) / 2
+        val level = if (middle < 0.25) ", high" else if (middle > 0.75) ", low" else ""
+        withDistance("${name(label)} $across$level.", best.distance)
     }
 
     private fun side(x: Double) = when { x < 0.4 -> "left"; x > 0.6 -> "right"; else -> "ahead" }
@@ -249,8 +291,8 @@ class LiveSession(
             for (kind in seen.persistent) arbiter.submit(LiveAlert("${terrainPhrase(kind)}, ${clockHour(0.0)} o'clock.",
                 AlertSeverity.WARNING, "${kind.name.lowercase()}:12", captureMs, captureMs + 3000), now)
             if (thing != null) {
-                val angle = Math.toDegrees(atan((2 * thing.center - 1) * tan(Math.toRadians(rulesFov / 2))))
-                arbiter.submit(LiveAlert("Obstacle, ${clockHour(angle)} o'clock.",
+                val away = ranger?.takeIf { thing.base.isFinite() }?.words(Box(thing.left, 0.0, thing.right, thing.base.coerceIn(0.01, 1.0)), true, null, rulesFov, viewV)
+                arbiter.submit(LiveAlert(withDistance("Obstacle, ${clockHour(angle(thing.center))} o'clock.", away),
                     AlertSeverity.WARNING, "obstacle:floor", captureMs, captureMs + 3000), now)
             }
         }

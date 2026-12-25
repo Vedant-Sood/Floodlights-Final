@@ -102,6 +102,23 @@ public final class LiveCapturePipeline {
         }
     }
 
+    /** Whether decoding a picture from another camera would be useful now. */
+    public boolean wantsExternal(long generation) {
+        Sink wanted=sink;
+        synchronized(this) { if(generation!=cameraGeneration || !enabled) return false; }
+        return wanted!=null && wanted.wantsFrame();
+    }
+    /** An upright picture from another camera, with its own estimate of the capture time. */
+    public void external(long generation,long receiptMs,long captureNs,int width,int height,byte[] bgr) {
+        Sink wanted=sink;
+        synchronized(this) {
+            if(generation!=cameraGeneration || !enabled || width<=0 || height<=0 || bgr.length!=(long)width*height*3) return;
+            if(cameraFirst<0 || receiptMs-cameraFirst>5000) { cameraFirst=receiptMs; cameraReceipts=0; }
+            cameraLast=receiptMs; cameraReceipts++; cameraCopied++; cameraCheck=CheckState.ACCEPTED;
+        }
+        if(wanted!=null) wanted.camera(generation,captureNs,0,width,height,bgr);
+    }
+
     /** The source timestamp domain is deliberately unknown; receipt time is not capture time. */
     public void camera(long generation, long receiptMs, long sourceNs, int width, int height,
                        int cropLeft, int cropTop, int cropRight, int cropBottom, int rotation,

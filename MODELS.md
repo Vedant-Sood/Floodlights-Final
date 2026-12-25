@@ -60,6 +60,19 @@ File sizes exclude the runtime, dependencies, staging files and memory.
 The last two sets exceed 300 MB. Review model and training data terms
 separately before distributing weights. See [measurements](docs/MODEL_SELECTION.md).
 
+### Android text reading
+
+Copy these files to `mobile/android/live-models/models/` as `text-find.onnx` and
+`text-read.onnx`. The desktop app does not use them. Both are Apache-2.0.
+
+| Model | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [PP-OCRv5 mobile detection](https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx) | 4826518 | `a431985659dc921974177a95adcfbb90fd9e51989a5e04d70d0b75f597b6e61d` |
+| [PP-OCRv5 mobile English recognition](https://huggingface.co/PaddlePaddle/en_PP-OCRv5_mobile_rec_onnx) | 7848423 | `b5f833dfc5d0eb71da397b4efa06ebeee9b431b690a47d6af40d77d8eabc557f` |
+
+On a generated sign they read every line on desktop and on one phone, upright and
+sideways. Real signs, handwriting and other languages were not evaluated.
+
 ## Download inventory
 
 Each link identifies the exact revision used by the downloader. The columns

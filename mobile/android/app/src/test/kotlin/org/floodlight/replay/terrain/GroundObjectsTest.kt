@@ -24,6 +24,12 @@ class GroundObjectsTest {
             assertEquals(case.name, case.spans, text)
         }
     }
+    @Test fun estimatesWhereAnObjectMeetsTheFloor() {
+        // An upright shape has the depth of the floor row at its foot, here row 44 of 54.
+        val plane = FloatArray(54 * 96) { i -> val row = i / 96; val col = i % 96; if (row in 20..44 && col in 40..55) 44f else maxOf(row, 12).toFloat() }
+        val depth = (normalizeRelativeFixture(RelativeDepth(54, 96, plane)) as RelativeNormalization.Ready).depth
+        assertEquals(44.5 / 54, GroundObjects.find(depth, emptyList())!!.single().base, 0.02)
+    }
     @Test fun needsThreePicturesWithoutAGap() {
         val stool = cases.first { it.name == "stool" }.plane; val empty = cases.first { it.name == "empty" }.plane
         val tracker = GroundObjectTracker()

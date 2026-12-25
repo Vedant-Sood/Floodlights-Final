@@ -37,7 +37,8 @@ public class LiveSpeedTest extends InstrumentationTestCase {
         for (int[] use : settings) {
             LiveModelSet models = OrtModels.INSTANCE.load(registry, id -> app.getAssets().open("models/" + id.getId() + ".onnx"),
                     new OrtModels.Threads(use[0], use[1], 1, false, use[2]));
-            LiveInference inference = new LiveInference(models, LiveLabels.INSTANCE.objects(text(app, "coco-labels.csv")));
+            LiveInference inference = new LiveInference(models, LiveLabels.INSTANCE.objects(text(app, "coco-labels.csv")),
+                LiveLabels.INSTANCE.objects(text(app, "findable-labels.csv")));
             inference.detect(480, 640, frame); inference.depth(480, 640, frame);
             AtomicBoolean stop = new AtomicBoolean();
             AtomicInteger planes = new AtomicInteger();

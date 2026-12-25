@@ -82,6 +82,10 @@ class VisionHazards(private val rules: VisionRules = VisionRules()) {
         return tracks.mapNotNull { evaluate(width, height, captureMs, it, cameraStable) }
     }
 
+    /** Distances at which the box would match the object's usual size, or null. */
+    fun sizeRange(box: Box, label: String, width: Int, height: Int) =
+        sizeRange(box, label, width, height, width / (2 * tan(Math.toRadians(rules.hfovDeg / 2))))
+
     private fun evaluate(
         width: Int, height: Int, captureMs: Long, track: ObservedTrack, stable: Boolean,
     ): VisionHazard? {
@@ -179,6 +183,9 @@ class VisionHazards(private val rules: VisionRules = VisionRules()) {
     }
 
     companion object {
+        /** Things whose base is normally on the floor. */
+        val ON_FLOOR = setOf("person", "chair", "bench", "couch", "bed", "dining table", "toilet", "refrigerator", "suitcase",
+            "fire hydrant", "parking meter", "bicycle", "car", "motorcycle", "bus", "truck", "dog", "horse", "cow")
         /** Spoken names; mirrors the obstacle_ messages on desktop. */
         val NAMES = mapOf(
             "person" to "Person",

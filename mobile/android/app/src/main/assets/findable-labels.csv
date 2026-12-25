@@ -1,0 +1,19 @@
+# COCO id|label|minimum score; only for Describe and Find, never for hazard alerts
+25|umbrella|0.4
+39|bottle|0.4
+41|cup|0.4
+42|fork|0.4
+43|knife|0.4
+44|spoon|0.4
+45|bowl|0.4
+62|tv|0.4
+63|laptop|0.4
+64|mouse|0.4
+65|remote|0.4
+66|keyboard|0.4
+67|cell phone|0.4
+73|book|0.4
+74|clock|0.4
+75|vase|0.4
+76|scissors|0.4
+79|toothbrush|0.4

@@ -18,7 +18,8 @@ object GroundObjects {
     private const val WIDTH = 0.06
     private const val WIDEST = 0.75
 
-    data class Span(val left: Double, val right: Double) { val center get() = (left + right) / 2 }
+    /** [base] is where it would meet the floor, as a fraction from the top; above 1 is out of the picture. */
+    data class Span(val left: Double, val right: Double, val base: Double = Double.NaN) { val center get() = (left + right) / 2 }
     internal class Plane(val across: Double, val down: Double, val offset: Double) {
         fun at(col: Int, row: Int) = across * col + down * row + offset
     }
@@ -85,7 +86,10 @@ object GroundObjects {
                 // Nothing visible above a wide shape: probably a wall.
                 if (median(behind) > median(part) - 0.1) continue
             }
-            found.add(span)
+            val near = mutableListOf<Double>()
+            for (row in top until rows) for (c in from until col) if (raised(row, c)) near.add(depth[row, c].toDouble())
+            val base = ((median(near) - floor.offset - floor.across * (from + col) / 2) / floor.down + 0.5) / rows
+            found.add(span.copy(base = base))
         }
         return found
     }

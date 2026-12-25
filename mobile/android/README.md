@@ -57,7 +57,7 @@ stationary and supervised.
 - **Run AI model check** compares the phone with stored desktop results for one
   generated picture and tone. It is not an accuracy test.
 
-Model files are not in Git. Copy the three core files listed under Model inventory
+Model files are not in Git. Copy the three core files listed in MODELS.md
 to `live-models/models/detector.onnx`, `depth.onnx` and `audio.onnx` before building.
 Without them the app builds and reports Assist as not available.
 
@@ -66,14 +66,33 @@ For speed tests use the `preview` build, which has the same code without debuggi
 longer run, set `adb shell setprop debug.floodlight.minutes 6` before running
 `MainActivityTest#testLiveEnduranceWhenRequested`.
 
+## Tools, paces and other cameras (experimental)
+
+- **Your pace** opens on the first start and from Settings. Walk ten steps while the phone
+  counts, measure the distance and enter it. Alerts then say, for example, "Chair, 12
+  o'clock, about 4 paces." This assumes a flat floor and a known phone height, and can be
+  wrong by several paces. Nothing is said about paces until this is done.
+- **Tools** reads printed English, describes recognized things, helps find one, and names
+  a color or the light level. Answers can be wrong. Do not use them for medicine, money or
+  road signs. Reading needs two more model files; see MODELS.md. In the dark a picture can
+  take several seconds because of the flash.
+- Alerts also vibrate: two short pulses for a warning and three long ones for stop.
+- Another camera can be added by implementing `capture/VideoSource.kt` and setting
+  `DiagnosticApplication.videoSource`. The source supplies JPEG pictures and how old each
+  one is. `JpegStream` splits pictures out of a Bluetooth, USB or network stream. No such
+  connection is included, and a new one may need its own permission.
+
 ## Route guidance (experimental)
 
-The Route page follows a GPX route or track chosen with the phone's file picker. It
-uses the phone's GPS and works without the internet. Point types such as `left` or
-`crossing` are used when present; otherwise bends are worked out from the shape. Most
-files do not mark crossings. GPS can be many meters wrong, so cues are approximate and
-never say that a path or crossing is safe. **Practice with a made-up route** needs no
-location. Hazard alerts take priority over route cues.
+Choose an OpenStreetMap export (`.osm`) of your area, search for a place and start. The
+app plans a walk on the phone, draws it and speaks each step with street names. It says
+when you leave the route and which way it is, plans again if needed, and says when you
+are back or walking the wrong way. A GPX route or track works too. No internet is used
+while planning or walking.
+
+Maps can be old and list only some crossings. GPS can be many meters wrong, so cues are
+approximate and never say that a path or crossing is safe. **Practice with a made-up
+route** needs no location. Hazard alerts take priority over route cues.
 
 ## Build and install on an ordinary Android phone
 
@@ -101,7 +120,7 @@ adb devices
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Open **Floodlight** from the launcher, then **Checks**, and select **Run offline replay**.
+Open **Floodlight** from the launcher, then **Settings** and **Open checks for testers**, and select **Run offline replay**.
 The status should say “Replay passed: matches desktop fixture.” The detail
 area shows source, capture and processing timestamps, and decisions. A failure
 status or exception indicates the comparison did not pass. For an automated

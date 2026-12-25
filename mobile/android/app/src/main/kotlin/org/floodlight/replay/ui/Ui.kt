@@ -7,11 +7,14 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
+import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
@@ -66,6 +69,16 @@ class Ui(val context: Context) {
         text = value; textSize = 18f; setTextColor(TEXT)
         minimumHeight = dp(56); gravity = Gravity.CENTER_VERTICAL
     }.also { parent.addView(it, box(top)) }
+
+    /** A labelled text field. Typing is not learned by the keyboard or saved with the screen. */
+    fun entry(parent: LinearLayout, name: String): EditText {
+        val label = text(parent, name, 16f, SOFT, top = 14)
+        return EditText(context).apply {
+            id = View.generateViewId(); textSize = 20f; setTextColor(TEXT); setSingleLine(true); minimumHeight = dp(56)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING; isSaveEnabled = false
+        }.also { parent.addView(it, box()); label.labelFor = it.id }
+    }
 
     fun box(top: Int = 0) = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(top) }
 

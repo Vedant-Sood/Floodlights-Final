@@ -8,6 +8,7 @@ import android.hardware.camera2.CameraCharacteristics;
 import android.os.Debug;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -25,6 +26,9 @@ import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
+import kotlin.Unit;
+import kotlin.jvm.functions.Function1;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
 import androidx.annotation.OptIn;
@@ -51,7 +55,13 @@ import org.floodlight.replay.hazards.HazardRuleDiagnostic;
 import org.floodlight.replay.live.AlertVoice;
 import org.floodlight.replay.live.LivePanel;
 import org.floodlight.replay.output.WarningDispatchCoordinator;
+import org.floodlight.replay.capture.ExternalCamera;
+import org.floodlight.replay.capture.StillCamera;
+import org.floodlight.replay.capture.VideoSource;
+import org.floodlight.replay.pace.PacePanel;
 import org.floodlight.replay.route.RoutePanel;
+import org.floodlight.replay.tools.Buzz;
+import org.floodlight.replay.tools.ToolsPanel;
 import org.floodlight.replay.ui.AppShell;
 import org.floodlight.replay.ui.Ui;
 import org.floodlight.replay.perception.PerceptionWorker;
@@ -66,6 +76,8 @@ public final class MainActivity extends ComponentActivity {
     private static final int LIVE_REQUEST = 3;
     private static final int LOCATION_REQUEST = 4;
     private static final int ROUTE_FILE = 5;
+    private static final int PICTURE_REQUEST = 6;
+    private static final String SETTINGS = "Settings", CHECKS = "Checks", PACE = "Your pace";
     private static final String ASSIST = "Assist";
     private final LiveCapturePipeline liveCapture = new LiveCapturePipeline();
     private final WarningDispatchCoordinator warningDispatch = new WarningDispatchCoordinator();
@@ -81,7 +93,12 @@ public final class MainActivity extends ComponentActivity {
     private ToneProbe toneProbe;
     private LivePanel livePanel;
     private RoutePanel routePanel;
-    private boolean assistOn, routeOn;
+    private PacePanel pacePanel;
+    private ToolsPanel toolsPanel;
+    private StillCamera stillCamera;
+    private ExternalCamera externalCamera;
+    private Runnable afterPermission;
+    private boolean assistOn, routeOn, paceOn, toolOn;
     private Ui ui;
     private AppShell shell;
     private boolean resumed;
@@ -107,6 +124,7 @@ public final class MainActivity extends ComponentActivity {
             }
             livePanel.tick();
             routePanel.tick();
+            toolsPanel.tick();
             handler.postDelayed(this, livePanel.isOn() ? 80 : 250);
         }
     };
@@ -120,13 +138,26 @@ public final class MainActivity extends ComponentActivity {
         ui = new Ui(this);
         shell = new AppShell(ui);
         LinearLayout assist = shell.page(ASSIST, R.drawable.ic_watch);
+        LinearLayout tools = shell.page("Tools", R.drawable.ic_tools);
         LinearLayout route = shell.page("Route", R.drawable.ic_route);
-        LinearLayout settings = shell.page("Settings", R.drawable.ic_settings);
-        LinearLayout layout = shell.page("Checks", R.drawable.ic_checks);
+        LinearLayout settings = shell.page(SETTINGS, R.drawable.ic_settings);
+        LinearLayout pace = shell.page(PACE, 0);
+        LinearLayout layout = shell.page(CHECKS, 0);
+        Buzz buzz = new Buzz(this);
+        stillCamera = new StillCamera(this, cameraExecutor, handler);
         ui.heading(assist, "Floodlight", 32f, 0);
         ui.text(assist, "Experimental obstacle and sound alerts", 17f, Ui.SOFT, false, 0);
-        ui.heading(settings, "Settings", 32f, 0);
-        ui.heading(layout, "Checks", 32f, 0);
+        ui.heading(settings, SETTINGS, 32f, 0);
+        ui.button(settings, "Measure my pace", false, 12).setOnClickListener(view -> shell.show(PACE));
+        ui.button(settings, "Open checks for testers", false, 12).setOnClickListener(view -> shell.show(CHECKS));
+        ui.heading(layout, CHECKS, 32f, 0);
+        ui.button(layout, "Back to settings", false, 12).setOnClickListener(view -> shell.show(SETTINGS));
+        pacePanel = new PacePanel(this, ui, pace, handler, buzz, new PacePanel.Host() {
+            @Override public void say(String text) { livePanel.tell(text); livePanel.updateRanger(); }
+            @Override public void withLocation(Function1<? super Boolean, Unit> action) { askLocation(action); }
+            @Override public void active(boolean on) { paceOn = on; keepAwake(); }
+            @Override public void done() { shell.show(ASSIST); }
+        });
         ui.text(layout, "Replays and sensor checks for testers. They use made-up data unless they name the camera or microphone.", 17f, Ui.SOFT, false, 4);
         livePanel = new LivePanel(this, ui, assist, settings, liveCapture, handler, new LivePanel.Host() {
             @Override public void startSensors() { startLiveSensors(); }
@@ -136,6 +167,8 @@ public final class MainActivity extends ComponentActivity {
                 keepAwake();
                 renderCaptureMode();
             }
+            @Override public Double paceM() { return pacePanel.getPaceM(); }
+            @Override public double phoneHeightM() { return pacePanel.getHeightM(); }
         }, earcon -> {
             EarconSound sound = new EarconSound(earcon);
             return new AlertVoice.Tone() {
@@ -143,23 +176,27 @@ public final class MainActivity extends ComponentActivity {
                 @Override public void stop() { sound.stop(); }
                 @Override public void release() { sound.release(); }
             };
+        }, buzz);
+        toolsPanel = new ToolsPanel(this, ui, tools, handler, livePanel, buzz, new ToolsPanel.Host() {
+            @Override public void picture(Function1<? super Bitmap, Unit> done) { takePicture(done); }
+            @Override public void active(boolean on) { toolOn = on; keepAwake(); }
         });
         routePanel = new RoutePanel(this, ui, route, handler, new RoutePanel.Host() {
             @Override public void chooseFile() {
-                // Any type: few apps label GPX files correctly.
+                // Any type: few apps label map or GPX files correctly.
                 startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), ROUTE_FILE);
             }
-            @Override public void askForLocation() {
-                requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_REQUEST);
-            }
-            @Override public void say(String text) { livePanel.announce(text); }
+            @Override public void withLocation(Function1<? super Boolean, Unit> action) { askLocation(action); }
+            @Override public void say(String text) { livePanel.tell(text); }
+            @Override public void buzz() { buzz.warn(); }
+            @Override public Double paceM() { return pacePanel.getPaceM(); }
             @Override public void active(boolean on) { routeOn = on; keepAwake(); }
         });
         ui.text(assist, "Use it only while standing or sitting still, with someone beside you and away from traffic. It gives no crossing advice. Keep using your cane or guide dog.", 16f, Ui.SOFT, false, 20);
         addPractice(settings);
         addCommands(settings);
         ui.heading(settings, "Privacy", 22f, 24);
-        ui.text(ui.card(settings, 12, Ui.SURFACE), "Pictures and sound stay in this phone's memory and are discarded right away. Nothing is saved, and the app has no internet permission. Location is used only while route guidance runs.", 17f, Ui.SOFT, false, 0);
+        ui.text(ui.card(settings, 12, Ui.SURFACE), "Pictures and sound stay in this phone's memory and are discarded right away. Nothing seen or heard is saved, and the app has no internet permission. Location is used only while route guidance or an outdoor pace measurement runs. Your settings, pace length and phone height are saved on this phone.", 17f, Ui.SOFT, false, 0);
         Button run = button(layout, "Run offline replay");
         status = statusView(layout);
         status.setText("Ready to run synthetic replay.");
@@ -277,7 +314,15 @@ public final class MainActivity extends ComponentActivity {
         camera.setOnClickListener(view -> requestSensor(CAMERA_REQUEST));
         audio.setOnClickListener(view -> requestSensor(AUDIO_REQUEST));
         stop.setOnClickListener(view -> { livePanel.stop(); stopSensors(); });
-        shell.show(state == null ? ASSIST : state.getString("page", ASSIST));
+        shell.show(state != null ? state.getString("page", ASSIST) : pacePanel.getNeeded() ? PACE : ASSIST);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                String page = shell.getCurrent();
+                if (page.equals(CHECKS) || page.equals(PACE)) shell.show(SETTINGS);
+                else if (!page.equals(ASSIST)) shell.show(ASSIST);
+                else moveTaskToBack(true);
+            }
+        });
         setContentView(shell.getRoot());
     }
 
@@ -364,6 +409,10 @@ public final class MainActivity extends ComponentActivity {
         handler.removeCallbacks(watchdog);
         livePanel.stop("Stopped", "Assist stops when you leave the app.");
         routePanel.stop("Guidance stopped because you left the app.");
+        toolsPanel.stop("");
+        pacePanel.stop("Stopped because you left the app.");
+        stillCamera.cancel();
+        livePanel.silence();
         liveCapture.setEnabled(false);
         renderCaptureMode();
         stopSensors();
@@ -374,6 +423,7 @@ public final class MainActivity extends ComponentActivity {
     @Override protected void onDestroy() {
         livePanel.destroy();
         routePanel.destroy();
+        toolsPanel.destroy();
         fixtureExecutor.shutdownNow();
         cameraExecutor.shutdown();
         audioStopExecutor.shutdown();
@@ -396,14 +446,35 @@ public final class MainActivity extends ComponentActivity {
         if (requestCode == ROUTE_FILE && resultCode == RESULT_OK && data != null && data.getData() != null) routePanel.chosen(data.getData());
     }
 
+    private void askLocation(Function1<? super Boolean, Unit> action) {
+        if (granted(Manifest.permission.ACCESS_FINE_LOCATION)) { action.invoke(true); return; }
+        afterPermission = () -> action.invoke(granted(Manifest.permission.ACCESS_FINE_LOCATION));
+        requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_REQUEST);
+    }
+
+    private void takePicture(Function1<? super Bitmap, Unit> done) {
+        if (sessions.videoSource != null) {
+            if (externalCamera != null) { byte[] jpeg = externalCamera.getLatest(); done.invoke(jpeg == null ? null : ExternalCamera.Companion.decode(jpeg, 2600)); }
+            else done.invoke(null);
+        } else if (granted(Manifest.permission.CAMERA)) stillCamera.take(done);
+        else {
+            afterPermission = () -> { if (granted(Manifest.permission.CAMERA)) stillCamera.take(done); else done.invoke(null); };
+            requestPermissions(new String[]{Manifest.permission.CAMERA}, PICTURE_REQUEST);
+        }
+    }
+
     private void keepAwake() {
-        if (assistOn || routeOn) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (assistOn || routeOn || paceOn || toolOn) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
-        if (requestCode == LOCATION_REQUEST) { routePanel.permission(granted(Manifest.permission.ACCESS_FINE_LOCATION)); return; }
+        if (requestCode == LOCATION_REQUEST || requestCode == PICTURE_REQUEST) {
+            Runnable next = afterPermission; afterPermission = null;
+            if (next != null) next.run();
+            return;
+        }
         if (requestCode == LIVE_REQUEST) { if (livePanel.isOn()) startGrantedSensors(); return; }
         if (requestCode != CAMERA_REQUEST && requestCode != AUDIO_REQUEST) return;
         if (results.length == 0 || results[0] != PackageManager.PERMISSION_GRANTED) {
@@ -462,6 +533,8 @@ public final class MainActivity extends ComponentActivity {
         liveCapture.cameraStart(token);
         livePanel.cameraStarted(token);
         renderCamera();
+        livePanel.setPhoneCamera(sessions.videoSource == null);
+        if (sessions.videoSource != null) { startExternal(sessions.videoSource, token); return; }
         try {
             ListenableFuture<ProcessCameraProvider> future = ProcessCameraProvider.getInstance(this);
             future.addListener(() -> {
@@ -515,6 +588,20 @@ public final class MainActivity extends ComponentActivity {
             if (cameraHealth.fail(token)) renderCamera();
             if (!releaseCamera()) cameraStatus.setText("Camera: release failed. Force stop Floodlight in app settings and check the camera indicator.");
         }
+    }
+
+    private void startExternal(VideoSource source, long token) {
+        kotlin.Pair<Double, Double> view = source.getFieldOfView();
+        livePanel.cameraFov(view == null ? Double.NaN : view.getFirst(), view == null ? Double.NaN : view.getSecond());
+        externalCamera = new ExternalCamera(source, token, liveCapture, receipt -> {
+            if (cameraHealth.received(token, receipt)) handler.post(() -> { if (cameraHealth.isCurrent(token)) renderCamera(); });
+            return Unit.INSTANCE;
+        }, () -> {
+            handler.post(() -> { if (cameraHealth.fail(token)) { releaseCamera(); renderCamera(); } });
+            return Unit.INSTANCE;
+        });
+        try { externalCamera.start(); }
+        catch (RuntimeException failure) { if (cameraHealth.fail(token)) renderCamera(); releaseCamera(); }
     }
 
     private void startAudio() {
@@ -596,6 +683,10 @@ public final class MainActivity extends ComponentActivity {
     private boolean releaseCamera() {
         liveCapture.cameraStop();
         livePanel.cameraStopped();
+        if (externalCamera != null) {
+            try { externalCamera.stop(); } catch (RuntimeException failure) { sessions.markCameraReleaseFailed(); }
+            externalCamera = null;
+        }
         ImageAnalysis analysis = imageAnalysis;
         imageAnalysis = null;
         if (analysis == null) return true;

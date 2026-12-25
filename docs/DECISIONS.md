@@ -43,3 +43,7 @@
 - D-034. Name more COCO classes, such as tables, sofas and bags. Leave out size estimates for furniture whose size varies widely, so it gives warnings and no distance.
 - D-035. Port saved-route guidance to Android with local GPX files and the phone's GPS, only after an explicit start and only in the foreground. Add no map service or network permission.
 - D-036. Run the Android detector with the XNNPACK provider and rest between depth pictures. Skip copying camera frames the detector cannot use.
+- D-037. Say distances in paces only after the user has measured their own pace. Estimate them from phone height and tilt where an object meets the floor, limited by its usual size. They add words to an alert and never change its severity.
+- D-038. Plan Android walks from an OpenStreetMap file the user chooses, on the phone. Extend D-035 with notices for leaving, returning to and reversing along the route, and plan again when off it. Crossings come from the map and may be missing.
+- D-039. Read text on Android with PP-OCRv5 mobile, one picture at a time and only when asked. Keep small findable objects such as cups out of hazard alerts.
+- D-040. Accept video from another camera through one interface that delivers JPEG pictures and their age. Choose the connection later; add no Bluetooth, USB or network permission before then.

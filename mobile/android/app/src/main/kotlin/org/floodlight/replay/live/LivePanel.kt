@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.graphics.Typeface
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.accessibility.AccessibilityManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.Switch
@@ -19,7 +20,10 @@ import java.util.concurrent.Executors
 import org.floodlight.replay.artifact.ArtifactRegistry
 import org.floodlight.replay.artifact.OfflineArtifactSource
 import org.floodlight.replay.capture.LiveCapturePipeline
+import org.floodlight.replay.pace.Posture
+import org.floodlight.replay.pace.Ranger
 import org.floodlight.replay.perception.PerceptionWorker.Status
+import org.floodlight.replay.tools.Buzz
 import org.floodlight.replay.ui.Ui
 import org.floodlight.replay.yolox.YoloXFixtureAdapter.ClassSpec
 
@@ -33,12 +37,15 @@ class LivePanel(
     private val handler: Handler,
     private val host: Host,
     tones: AlertVoice.ToneFactory,
+    private val buzz: Buzz,
 ) {
     interface Host {
         /** Starts permitted sensors or asks for permission; the panel only consumes their data. */
         fun startSensors()
         fun stopSensors()
         fun keepScreenOn(on: Boolean)
+        fun paceM(): Double?
+        fun phoneHeightM(): Double
     }
     private enum class State { OFF, LOADING, ON }
     private val loader = Executors.newSingleThreadExecutor { Thread(it, "floodlight-model-loader") }
@@ -46,6 +53,11 @@ class LivePanel(
     private var run = 0L
     private var session: LiveSession? = null
     private var voice: AlertVoice? = null
+    private val posture = Posture(context)
+    /** False for an external camera, whose tilt the phone cannot know. */
+    var phoneCamera = true
+    private var borrowed = false
+    private var failure: String? = null
     private val toneFactory = tones
     private var cameraGeneration = -1L
     private var audioGeneration = -1L
@@ -80,7 +92,9 @@ class LivePanel(
             }
         }
         paintToggle()
-        speak = ui.switch(ui.card(assist), "Speak alerts")
+        val how = ui.card(assist)
+        speak = ui.switch(how, "Speak alerts")
+        ui.switch(how, "Vibrate with alerts").apply { isChecked = buzz.on; setOnCheckedChangeListener { _, on -> buzz.on = on; if (on) buzz.warn() } }
 
         alertCard = ui.card(assist)
         alertLabel = ui.text(alertCard, "Latest alert", 16f, Ui.SOFT)
@@ -108,7 +122,9 @@ class LivePanel(
 
         speak.setOnCheckedChangeListener { _, on ->
             settingsStore.edit().putBoolean(SPEAK, on).apply()
-            if (on) openVoice() else closeVoice()
+            // A voice opened for an answer is replaced, so its status is shown.
+            closeVoice()
+            if (on) openVoice()
         }
         speak.isChecked = settingsStore.getBoolean(SPEAK, false)
     }
@@ -134,14 +150,15 @@ class LivePanel(
             try { context.assets.open("models/${identity.id}.onnx") } catch (_: FileNotFoundException) { null }
         }
         models = OrtModels.load(registry, source)
-        return LiveInference(models!!, LiveLabels.objects(context.assets.open("coco-labels.csv").bufferedReader().use { it.readText() }))
+        return LiveInference(models!!, labels("coco-labels.csv"), labels("findable-labels.csv"))
     }
+    private fun labels(name: String) = LiveLabels.objects(context.assets.open(name).bufferedReader().use { it.readText() })
     /** Loader thread only. */
     private var models: LiveModelSet? = null
 
     private fun start() {
         val mine = ++run
-        state = State.LOADING
+        state = State.LOADING; failure = null
         paintToggle()
         say("Starting", "Loading the AI models.")
         loader.execute {
@@ -161,7 +178,7 @@ class LivePanel(
             val weights = set
             handler.post {
                 if (mine != run || state != State.LOADING) { opened?.close { weights?.close() } ?: weights?.close(); return@post }
-                if (opened == null) { stop("Not available", failure ?: ""); return@post }
+                if (opened == null) { this.failure = failure ?: "Assist is not available."; stop("Not available", failure ?: ""); return@post }
                 begin(opened, weights!!)
             }
         }
@@ -171,6 +188,8 @@ class LivePanel(
 
     private fun begin(opened: LiveSession, weights: LiveModelSet) {
         session = opened; active = weights; state = State.ON
+        if (phoneCamera) posture.start()
+        updateRanger()
         if (cameraGeneration >= 0) opened.cameraStart(cameraGeneration, fov.first, fov.second)
         if (audioGeneration >= 0) opened.audioStart(audioGeneration)
         capture.setSink(object : LiveCapturePipeline.Sink {
@@ -191,7 +210,8 @@ class LivePanel(
     fun stop(title: String = STOPPED, detail: String = "Camera and microphone are off.") {
         if (state == State.OFF) return
         run++
-        state = State.OFF
+        state = State.OFF; borrowed = false
+        posture.stop()
         capture.setSink(null)
         voice?.stop()
         session?.let { ended -> val weights = active; ended.close { weights?.close() } }
@@ -219,23 +239,43 @@ class LivePanel(
 
     private fun openVoice() {
         if (voice == null) voice = AlertVoice(context, handler, toneFactory, { session?.outputActive(it) },
-            { speechStatus.text = "Spoken alerts: $it" })
-        speechStatus.text = "Spoken alerts: starting the speech engine."
+            { if (speak.isChecked) speechStatus.text = "Spoken alerts: $it" })
+        if (speak.isChecked) speechStatus.text = "Spoken alerts: starting the speech engine."
     }
     private fun closeVoice() { voice?.close(); voice = null; speechStatus.text = "Spoken alerts: off." }
 
     private fun playExample() {
         val output = voice
-        if (output == null) { speechStatus.text = "Spoken alerts: off. Turn on Speak alerts first."; return }
+        if (output == null || !speak.isChecked) { speechStatus.text = "Spoken alerts: off. Turn on Speak alerts first."; return }
         output.play(LiveAlert("Example only. Chair, 12 o'clock.", AlertSeverity.WARNING, "example", 0, Long.MAX_VALUE))
     }
 
-    /** Route cues wait their turn; hazard warnings go first. */
-    fun announce(text: String) {
+    /** Called after the pace or phone height may have changed. */
+    fun updateRanger() {
+        session?.ranger = host.paceM()?.let { Ranger(it, host.phoneHeightM()) { posture.up } }
+    }
+
+    /** Turns Assist on for a tool, and off again if only the tool wanted it. */
+    fun borrow(on: Boolean) {
+        if (on) { if (state == State.OFF) { start(); borrowed = true } } else if (borrowed) stop()
+    }
+    /** Why a tool cannot get results, or null while it still may. */
+    fun problem(): String? = if (state == State.OFF) failure ?: "The camera stopped." else null
+    fun readyForMs(): Long = session?.readyForMs() ?: 0
+    fun scene(): String? = session?.scene()
+    fun locate(label: String): String? = session?.locate(label)
+    fun findable(): List<String> = try { (labels("coco-labels.csv") + labels("findable-labels.csv")).map { it.label }.filter { it !in ROAD }.sorted() } catch (_: java.io.IOException) { emptyList() }
+
+    /** Speaks an answer the user asked for. Hazard warnings go first. A running screen reader reads the page itself. */
+    @JvmOverloads fun tell(text: String, forMs: Long = 8000) {
+        val reader = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+        if (reader.isTouchExplorationEnabled) return
+        if (voice == null) openVoice()
         val now = SystemClock.elapsedRealtime()
-        val cue = LiveAlert(text, AlertSeverity.INFO, "route:$text", now, now + 8000)
+        val cue = LiveAlert(text.take(3500), AlertSeverity.INFO, AlertVoice.ANSWER + ++answers, now, now + forMs)
         session?.announce(cue) ?: run { waiting = cue }
     }
+    private var answers = 0L
     private var waiting: LiveAlert? = null
 
     /** Called several times a second while the screen is visible. */
@@ -248,8 +288,9 @@ class LivePanel(
         val current = session ?: return
         val alert = current.nextAlert(voice?.playing)
         if (alert != null) {
-            if (!alert.key.startsWith("route:")) showAlert(alert)
-            voice?.play(alert)
+            val answer = alert.key.startsWith(AlertVoice.ANSWER)
+            if (!answer) { showAlert(alert); if (alert.severity == AlertSeverity.CRITICAL) buzz.stop() else buzz.warn() }
+            if (answer || speak.isChecked) voice?.play(alert)
         }
         val now = SystemClock.elapsedRealtime()
         if (now - lastRender < 500) return
@@ -308,7 +349,7 @@ class LivePanel(
         alertText.text = alert?.text ?: NO_ALERT
         // With speech off, let a screen reader announce alerts instead.
         alertText.accessibilityLiveRegion =
-            if (voice == null) View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE else View.ACCESSIBILITY_LIVE_REGION_NONE
+            if (!speak.isChecked) View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE else View.ACCESSIBILITY_LIVE_REGION_NONE
     }
 
     private fun renderRows(s: LiveSnapshot, heat: Int) {
@@ -356,6 +397,7 @@ class LivePanel(
         const val STOPPED = "Stopped"
         const val NO_ALERT = "No alerts yet"
         const val SPEAK = "speak-alerts"
+        private val ROAD = setOf("traffic light", "car", "bus", "truck", "train", "motorcycle")
         val PERCENT = Regex(" [0-9]+ percent")
     }
 }

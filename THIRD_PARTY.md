@@ -303,6 +303,14 @@ Piper voices are outside the locked Python package set. See
 
 The tab icons are Material icons by Google, Apache License 2.0.
 
+## Android reading and maps
+
+`text-characters.txt` is the character list of PaddlePaddle's English PP-OCRv5 mobile
+model, Apache License 2.0. The model files are not in Git; see [the model inventory](MODELS.md).
+
+No map data is included. Map files that users export are by OpenStreetMap contributors
+under the Open Database License, which the Route page credits.
+
 ## Android diagnostic direct dependencies
 
 The local debug build uses the following direct AndroidX artifacts. Their Google

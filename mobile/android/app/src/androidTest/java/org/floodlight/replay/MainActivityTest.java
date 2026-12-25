@@ -33,7 +33,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
     public MainActivityTest() { super(MainActivity.class); }
 
-    private boolean speakBefore;
+    private boolean speakBefore, skippedBefore;
+    private float paceBefore, heightBefore;
     private android.content.SharedPreferences settings() {
         return getInstrumentation().getTargetContext().getSharedPreferences("settings", android.content.Context.MODE_PRIVATE);
     }
@@ -44,33 +45,147 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         DiagnosticApplication app = (DiagnosticApplication) getInstrumentation().getTargetContext().getApplicationContext();
         for (int i = 0; i < 100 && app.microphone.isBusy(); i++) SystemClock.sleep(50);
         speakBefore = settings().getBoolean("speak-alerts", false);
-        settings().edit().putBoolean("speak-alerts", false).commit();
+        paceBefore = settings().getFloat("pace-m", 0); heightBefore = settings().getFloat("phone-height-m", 0);
+        skippedBefore = settings().getBoolean("pace-skipped", false);
+        settings().edit().putBoolean("speak-alerts", false).remove("pace-m").remove("phone-height-m").putBoolean("pace-skipped", true).commit();
+        app.videoSource = null;
     }
     @Override protected void tearDown() throws Exception {
         super.tearDown();
-        settings().edit().putBoolean("speak-alerts", speakBefore).commit();
+        android.content.SharedPreferences.Editor edit = settings().edit().putBoolean("speak-alerts", speakBefore).putBoolean("pace-skipped", skippedBefore);
+        if (paceBefore > 0) edit.putFloat("pace-m", paceBefore); else edit.remove("pace-m");
+        if (heightBefore > 0) edit.putFloat("phone-height-m", heightBefore); else edit.remove("phone-height-m");
+        edit.commit();
+        ((DiagnosticApplication) getInstrumentation().getTargetContext().getApplicationContext()).videoSource = null;
     }
 
     public void testPracticeRouteRunsToItsEndWithoutLocation() throws Throwable {
         View root = getActivity().getWindow().getDecorView();
         click(root, "Start guidance");
-        assertNotNull(findText(root, "Choose a route file first."));
+        assertNotNull(findText(root, "Choose where to go first."));
         click(root, "Practice with a made-up route");
         assertNotNull(findText(root, "Practice only. Made-up route and positions."));
         waitForText(root, "In about 20 meters. Possible crossing nearby. Pause and assess independently.");
+        waitForText(root, "You are off the route. It is about 20 meters to the east.");
+        waitForText(root, "Back on the route.");
         waitForText(root, "Destination nearby. Verify independently.");
         assertNotNull(findText(root, "Location is off."));
         assertNotNull(findText(root, "Start guidance"));
     }
 
+    /** A made-up city grid of 40,000 corners, read with the phone's own XML parser. */
+    public void testPlansOnALargeMap() throws Exception {
+        final int side = 200;
+        StringBuilder xml = new StringBuilder("<?xml version='1.0' encoding='UTF-8'?><osm version='0.6'>");
+        for (int i = 0; i < side * side; i++)
+            xml.append("<node id='").append(i + 1).append("' lat='").append(i / side * 0.0005).append("' lon='").append(i % side * 0.0005).append("'/>");
+        for (int way = 0; way < 2 * side; way++) {
+            xml.append("<way id='").append(way + 1).append("'>");
+            for (int k = 0; k < side; k++) xml.append("<nd ref='").append((way < side ? way * side + k : k * side + way - side) + 1).append("'/>");
+            xml.append("<tag k='highway' v='residential'/><tag k='name' v='Street ").append(way).append("'/></way>");
+        }
+        long start = SystemClock.elapsedRealtime();
+        org.floodlight.replay.route.OsmMap map = org.floodlight.replay.route.OsmMap.Companion.read(
+                new java.io.ByteArrayInputStream(xml.append("</osm>").toString().getBytes("UTF-8")));
+        long read = SystemClock.elapsedRealtime();
+        org.floodlight.replay.route.Route route = map.plan(new org.floodlight.replay.route.Point(0, 0), new org.floodlight.replay.route.Point(0.05, 0.05));
+        report("large_map", "read " + (read - start) + " ms, planned " + (SystemClock.elapsedRealtime() - read) + " ms");
+        assertNotNull(route);
+        assertEquals(11120, route.getTotalM(), 60);
+        assertFalse(map.search("street 7", null).isEmpty());
+    }
+
+    public void testReadsGeneratedText() throws Throwable {
+        if (!readingPackaged()) return;
+        android.graphics.Bitmap sign = android.graphics.Bitmap.createBitmap(1440, 1920, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(sign);
+        canvas.drawColor(0xFFEEEEEE);
+        android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        canvas.rotate(4, 720, 960);
+        paint.setTextSize(200); canvas.drawText("EXIT", 200, 500, paint);
+        paint.setTextSize(90); canvas.drawText("Platform 4 to City Centre", 150, 900, paint); canvas.drawText("Open 9:30 - 17:45", 150, 1200, paint);
+        long before = SystemClock.elapsedRealtime();
+        String text = org.floodlight.replay.read.Reading.recognize(getInstrumentation().getTargetContext(), org.floodlight.replay.capture.Pixels.Companion.of(sign));
+        report("reading", (SystemClock.elapsedRealtime() - before) + " ms: " + text.replace('\n', '/'));
+        assertEquals("EXIT\nPlatform 4 to City Centre\nOpen 9:30 - 17:45", text);
+        android.graphics.Matrix turn = new android.graphics.Matrix(); turn.postRotate(90);
+        android.graphics.Bitmap side = android.graphics.Bitmap.createBitmap(sign, 0, 0, 1440, 1920, turn, true);
+        assertEquals("sideways", text, org.floodlight.replay.read.Reading.recognize(getInstrumentation().getTargetContext(), org.floodlight.replay.capture.Pixels.Companion.of(side)));
+    }
+
+    /** A made-up clip-on camera sending one generated chair, to exercise the whole path. */
+    public void testAnotherCameraCanSupplyTheVideo() throws Throwable {
+        MainActivity activity = getActivity();
+        if (!modelsPackaged(activity)) return;
+        shell("pm grant org.floodlight.replay android.permission.CAMERA");
+        shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
+        java.io.ByteArrayOutputStream jpeg = new java.io.ByteArrayOutputStream();
+        android.graphics.BitmapFactory.decodeStream(activity.getAssets().open("live-check.png")).compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, jpeg);
+        java.util.concurrent.atomic.AtomicBoolean open = new java.util.concurrent.atomic.AtomicBoolean();
+        ((DiagnosticApplication) activity.getApplication()).videoSource = new org.floodlight.replay.capture.VideoSource() {
+            @Override public String getName() { return "generated"; }
+            @Override public kotlin.Pair<Double, Double> getFieldOfView() { return null; }
+            @Override public void start(Frames frames) {
+                open.set(true);
+                new Thread(() -> { while (open.get()) { frames.picture(jpeg.toByteArray(), 40); SystemClock.sleep(66); } }).start();
+            }
+            @Override public void stop() { open.set(false); }
+        };
+        View root = activity.getWindow().getDecorView();
+        click(root, "Describe what is around me");
+        long until = SystemClock.uptimeMillis() + WAIT_MS;
+        TextView answer = null;
+        while (SystemClock.uptimeMillis() < until && (answer = startsWith(root, "Chair, ")) == null) SystemClock.sleep(100);
+        assertNotNull("no answer from the other camera", answer);
+        report("other_camera", answer.getText().toString());
+        waitForText(root, "Stopped");
+        assertFalse("the source was not closed", open.get());
+    }
+
+    public void testPaceIsMeasuredAndUsed() throws Throwable {
+        View root = getActivity().getWindow().getDecorView();
+        assertNotNull(findText(root, "Your pace is not measured yet."));
+        click(root, "Start 10 paces");
+        waitForText(root, "Walk ten normal paces.");
+        click(root, "Stop counting");
+        EditText distance = (EditText) root.findViewById(findText(root, "Distance for 10 paces").getLabelFor());
+        runTestOnUiThread(() -> distance.setText("50 m"));
+        click(root, "Save my pace");
+        assertNotNull(findText(root, "Enter the distance for 10 paces, between 2.5 and 13 meters."));
+        runTestOnUiThread(() -> distance.setText("7 m"));
+        click(root, "Save my pace");
+        assertNotNull(findText(root, "Your pace is about 70 centimeters."));
+        click(root, "Practice with a made-up route");
+        waitForText(root, "In about 20 meters or 29 paces. Possible crossing nearby. Pause and assess independently.");
+        click(root, "Stop guidance");
+    }
+
+    public void testLightAndColorAnswer() throws Throwable {
+        shell("pm grant org.floodlight.replay android.permission.CAMERA");
+        View root = getActivity().getWindow().getDecorView();
+        click(root, "How bright is it here?");
+        waitForStart(root, "Dark", "Dim", "Low", "Well", "Very", "This phone", "The light");
+        click(root, "What color is this?");
+        waitForText(root, "Color in the middle");
+        long until = SystemClock.uptimeMillis() + 20000;
+        while (SystemClock.uptimeMillis() < until && findText(root, "Taking a picture.") != null) SystemClock.sleep(100);
+        assertNull("no answer", findText(root, "Taking a picture."));
+    }
+
+    private boolean readingPackaged() throws Exception {
+        String[] names = getInstrumentation().getTargetContext().getAssets().list("models");
+        return names != null && java.util.Arrays.asList(names).contains("text-read.onnx");
+    }
+    private void report(String key, String value) { Bundle data = new Bundle(); data.putString(key, value); getInstrumentation().sendStatus(0, data); }
+
     public void testOnlyTheChosenPageIsVisible() throws Throwable {
         View root = getActivity().getWindow().getDecorView();
         assertTrue(findText(root, "Around you").isShown());
-        assertFalse(findText(root, "Run offline replay").isShown());
-        runTestOnUiThread(() -> { for (View tab : tabs(root)) if (((Button) tab).getText().toString().equals("Checks")) tab.performClick(); });
+        assertFalse(findText(root, "Where to?").isShown());
+        runTestOnUiThread(() -> { for (View tab : tabs(root)) if (((Button) tab).getText().toString().equals("Route")) tab.performClick(); });
         getInstrumentation().waitForIdleSync();
         assertFalse(findText(root, "Around you").isShown());
-        assertTrue(findText(root, "Run offline replay").isShown());
+        assertTrue(findText(root, "Where to?").isShown());
     }
     private List<View> tabs(View root) {
         List<View> found = new ArrayList<>();
@@ -437,7 +552,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
     private void command(MainActivity activity, String text) throws Throwable {
         View root = activity.getWindow().getDecorView();
-        EditText entry = find(root, EditText.class);
+        EditText entry = root.findViewById(findText(root, "Typed command").getLabelFor());
         runTestOnUiThread(() -> entry.setText(text));
         click(root, "Send command");
         assertEquals("typed text must not remain", 0, entry.length());

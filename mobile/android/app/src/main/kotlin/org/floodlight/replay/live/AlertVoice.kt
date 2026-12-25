@@ -37,6 +37,8 @@ class AlertVoice(
     private var current: Tone? = null
     private var token = 0L
     private var closed = false
+    private var settled = false
+    private var held: LiveAlert? = null
     private val listener = AudioManager.OnAudioFocusChangeListener { change -> if (change < 0) stop() }
     /** Severity now playing, or null. */
     var playing: AlertSeverity? = null
@@ -69,13 +71,18 @@ class AlertVoice(
                 override fun onStop(id: String?, interrupted: Boolean) { handler.post { finish(id) } }
             })
         }
+        settled = true
         onStatus(if (voiceReady) "ready, using this phone's on-device voice."
             else "unavailable; no installed on-device English voice. Alert tones only.")
+        held?.let { held = null; play(it) }
     }
 
     fun play(alert: LiveAlert) {
         if (closed) return
         stop()
+        // Answers the user asked for wait for the engine and need no tone.
+        val quiet = alert.key.startsWith(ANSWER)
+        if (quiet && !settled) { held = alert; return }
         if (manager.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 || manager.isStreamMute(AudioManager.STREAM_MUSIC)) {
             onStatus("media volume is muted. Alert not played."); return
         }
@@ -83,14 +90,14 @@ class AlertVoice(
         val mine = ++token
         playing = alert.severity
         onActive(true)
-        val sound = try { tone.create(alert.earcon) } catch (_: RuntimeException) { null }
+        val sound = if (quiet) null else try { tone.create(alert.earcon) } catch (_: RuntimeException) { null }
         current = sound
         val started = try { sound?.start() == true } catch (_: RuntimeException) { false }
-        if (!started) onStatus("alert tones unavailable. Check the audio output.")
+        if (!started && !quiet) onStatus("alert tones unavailable. Check the audio output.")
         val pause = if (started) alert.earcon.pcm16().size * 1000L / Earcon.RATE + 60 else 0
         handler.postDelayed({ if (mine == token) speak(alert.text, mine) }, pause)
         // A silent engine must not block later alerts.
-        handler.postDelayed({ if (mine == token) stop() }, pause + 6000)
+        handler.postDelayed({ if (mine == token) stop() }, pause + 5000 + 90L * alert.text.length)
     }
 
     private fun speak(text: String, mine: Long) {
@@ -104,6 +111,7 @@ class AlertVoice(
     private fun finish(id: String?) { if (id == token.toString()) stop() }
 
     fun stop() {
+        held = null
         if (playing == null) return
         token++; playing = null
         try { engine?.stop() } catch (_: RuntimeException) { }
@@ -114,6 +122,8 @@ class AlertVoice(
         focus = null
         onActive(false)
     }
+
+    companion object { const val ANSWER = "answer:" }
 
     private fun takeFocus(): Boolean = AudioManager.AUDIOFOCUS_REQUEST_GRANTED == if (Build.VERSION.SDK_INT >= 26) {
         val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)

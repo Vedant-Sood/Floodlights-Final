@@ -16,8 +16,16 @@ Changed here:
 - Android 0.3 adds an opt-in live section: YOLOX objects, relative depth and YAMNet
   sounds run on the phone, pass through the ported hazard rules and arbiter, and can
   play an alert tone and a sentence from an on-device system voice.
-- Android has Assist, Route, Settings and Checks pages. Route follows a GPX file with
-  the phone's GPS. The old diagnostics are under Checks.
+- Android has Assist, Tools, Route and Settings pages. The old diagnostics open from
+  Settings. The first start offers pace setup.
+- Pace setup counts ten steps and takes the measured distance. Alerts then add phrases
+  such as "about 4 paces". Real accuracy has not been measured.
+- Tools read printed text, describe what is recognized, help find an object, and name a
+  color or the light level.
+- Route plans on an OpenStreetMap file or follows a GPX file, draws the route, and says
+  when the walker leaves it, returns or turns back. It has not been walked.
+- `VideoSource` is the place to add a clip-on camera. A generated source is tested; no
+  real external camera has been connected.
 - More household objects are named, and a floor rule flags unnamed objects standing on
   the floor. An owner's indoor test found chairs and people and missed a table and a
   stool; the fix has not been retested with real furniture.
@@ -26,7 +34,8 @@ Changed here:
 
 Model files are not in Git. To build live AI, copy the three registry files to
 `mobile/android/live-models/models/{detector,depth,audio}.onnx`. Their digests are
-checked at load. A build without them reports Assist as not available.
+checked at load. A build without them reports Assist as not available. Reading needs
+`text-find.onnx` and `text-read.onnx` in the same folder; see MODELS.md.
 
 The installed-app tests pass on one Android 15 phone, with and without model files;
 the speed and endurance tests skip themselves when models or the request are missing.
@@ -35,7 +44,7 @@ is checked with supplied sizes. Name the test class when running tests by hand; 
 legacy runner otherwise scans the whole APK first.
 
 Measured results are in PERFORMANCE.md. Open: hazard accuracy, false and missed
-alerts, acoustic latency, TalkBack, camera and microphone blocking from Quick
+alerts, pace distances, reading real signs, acoustic latency, TalkBack, camera and microphone blocking from Quick
 Settings, a person's view of the new sounds, and any use while walking.
 
 ---

@@ -62,12 +62,12 @@ object RouteFile {
         return build(points, named.ifEmpty { bends(points) })
     }
 
-    fun build(points: List<Point>, actions: Map<Int, String>): Route {
+    fun build(points: List<Point>, actions: Map<Int, String>, names: Map<Int, String> = emptyMap()): Route {
         val steps = mutableListOf<Step>(); var length = 0.0
         for (i in 1 until points.size) {
             length += Geo.distance(points[i - 1], points[i])
             val action = if (i == points.lastIndex) "arrive" else actions[i] ?: continue
-            steps.add(Step(action, points[i], length)); length = 0.0
+            steps.add(Step(action, points[i], length, names[i])); length = 0.0
         }
         return Route(points, steps)
     }

@@ -47,6 +47,14 @@ object OrtModels {
         return LiveModelSet(opened[0], opened[1], opened[2])
     }
 
+    /** One verified model for a tool. */
+    fun open(registry: ArtifactRegistry, source: OfflineArtifactSource, id: String, threads: Int): LiveModel =
+        when (val check = OfflineArtifactVerifier(registry).verify(id, source)) {
+            is ArtifactCheck.Verified -> Session(check.artifact.openStream().use { it.readBytes() }, threads, false, 0)
+            ArtifactCheck.Missing -> throw ModelsUnavailable("The $id model is not in this build.")
+            else -> throw ModelsUnavailable("The $id model failed its identity check.")
+        }
+
     private class Session(bytes: ByteArray, threads: Int, spin: Boolean, xnnpack: Int) : LiveModel {
         private val environment = OrtEnvironment.getEnvironment().apply { setTelemetry(false) }
         private val session: OrtSession = OrtSession.SessionOptions().use { options ->

@@ -71,15 +71,23 @@ each only after its corresponding control is selected. A permission grant does
 not itself start capture. The foreground camera and microphone checks discard
 frames and sample buffers and do not write raw recordings or biometric data.
 The app manifest requests no network permission and app backup is disabled.
-Location is requested only when **Start guidance** is selected on the Route page.
-It is used while guidance runs with the app open. Route files and positions stay in
-memory and are not stored, logged or sent. GPS may use the phone's own assistance
+Location is requested only when **Start guidance** is selected on the Route page or a
+long walk is started on the pace page. It is used only while that runs with the app
+open. Map files, route files, destinations and positions stay in memory and are not
+stored, logged or sent. GPS may use the phone's own assistance
 services, which Floodlight does not control. OS indicators, device drivers, and failures to release a source must
 still be checked on target phones. The app has no face recognition, enrollment or
 cloud service.
 
 **Start** on the Assist page runs object, depth and sound models on the phone. Frames and sound
-stay in memory and are discarded. Spoken alerts are off by default. The app remembers only that
-choice. When selected,
+stay in memory and are discarded. The tools take one picture when asked, also only in memory.
+Text that is read is shown and spoken, then forgotten; it is never logged.
+
+The app saves these settings on the phone and nothing else: speech and vibration choices, pace
+length, phone height, and whether pace setup was skipped. Step counting uses the motion sensor
+only during pace setup, and the tilt sensor runs only with Assist.
+
+Spoken alerts are off by default. Answers from tools and route cues are spoken when requested.
+For all speech,
 the alert text goes to the phone's own speech engine, a separate app whose network
 behavior Floodlight does not control. Only voices marked as installed and offline are used.

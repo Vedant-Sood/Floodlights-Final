@@ -12,6 +12,16 @@ authorization before any activity outside generated or licensed offline fixtures
 - [ ] Benchmark the hazard loop and validate recall and false alert rates on the reference laptop.
 - [ ] Check license provenance for the Windows-only pypiwin32 metadata shim, whose published package declares UNKNOWN.
 
+## Android checks with a person
+
+Indoors or in a closed, flat space with someone beside the walker; never on a road.
+
+- Measure a pace, then compare spoken paces with a tape measure for a chair, table and stool at several distances.
+- Read real signs and pages in different light, and try Find with a cup, phone and bag.
+- Go through every page with TalkBack, including the pace setup and the object list.
+- Follow a short planned route in a park, leave it on purpose and return.
+- Choose the clip-on camera and its connection, then measure picture delay before using it for alerts.
+
 ## Phase 2 controlled checks
 
 - Test audio output, interruption, sensor recovery, screen readers and microphone commands on both target desktops before supervised trials.

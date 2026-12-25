@@ -15,7 +15,8 @@ data class Point(val lat: Double, val lon: Double) {
     init { require(lat in -90.0..90.0 && lon in -180.0..180.0) { "Invalid coordinates." } }
 }
 data class Fix(val at: Point, val accuracyM: Double, val headingDeg: Double?, val tMs: Long)
-data class Step(val action: String, val end: Point, val distanceM: Double) { val crossing get() = action == "crossing" }
+/** [onto] names the way after this step, when a map knows it. */
+data class Step(val action: String, val end: Point, val distanceM: Double, val onto: String? = null) { val crossing get() = action == "crossing" }
 class Route(val points: List<Point>, val steps: List<Step>) { val totalM get() = steps.sumOf { it.distanceM } }
 
 object Geo {
@@ -34,19 +35,34 @@ object Geo {
     /** Signed smallest turn from [from] to [to]; negative is left. */
     fun turn(from: Double, to: Double) = mod(to - from + 180, 360.0) - 180
 
+    fun between(a: Point, b: Point, part: Double) =
+        Point(a.lat + (b.lat - a.lat) * part, mod(a.lon + (mod(b.lon - a.lon + 180, 360.0) - 180) * part + 180, 360.0) - 180)
+
+    fun side(relative: Double) = when { abs(relative) > 135 -> "behind you"; relative < -30 -> "to your left"; relative > 30 -> "to your right"; else -> "ahead" }
+    fun cardinal(heading: Double) = listOf("north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest")[round(heading / 45).toInt() % 8]
+
     /** Distance from the line, and position along it, in meters. */
     fun project(at: Point, line: List<Point>): Pair<Double, Double> {
+        val best = nearest(at, line)
+        return best.error to best.along
+    }
+    data class Near(val error: Double, val along: Double, val index: Int, val part: Double, val point: Point)
+
+    /** The closest place on the line, after its point [Near.index]. */
+    fun nearest(at: Point, line: List<Point>): Near {
         fun x(p: Point) = (mod(p.lon - at.lon + 180, 360.0) - 180) * 111195 * cos(rad(at.lat))
         fun y(p: Point) = (p.lat - at.lat) * 111195
-        var error = Double.POSITIVE_INFINITY; var along = 0.0; var walked = 0.0
-        for ((a, b) in line.zipWithNext()) {
+        var error = Double.POSITIVE_INFINITY; var along = 0.0; var walked = 0.0; var index = 0; var share = 0.0
+        for (i in 0 until line.size - 1) {
+            val a = line[i]; val b = line[i + 1]
             val dx = x(b) - x(a); val dy = y(b) - y(a); val length = distance(a, b)
             val part = (-(x(a) * dx + y(a) * dy) / max(dx * dx + dy * dy, 1e-9)).coerceIn(0.0, 1.0)
             val off = hypot(x(a) + dx * part, y(a) + dy * part); val place = walked + length * part
-            if (off < error || (off == error && place < along)) { error = off; along = place }
+            if (off < error || (off == error && place < along)) { error = off; along = place; index = i; share = part }
             walked += length
         }
-        return error to along
+        val a = line[index]; val b = line[minOf(index + 1, line.lastIndex)]
+        return Near(error, along, index, share, between(a, b, share))
     }
 }
 
@@ -107,7 +123,7 @@ class Guidance(private val route: Route) {
         }
         val step = route.steps[index]
         val remaining = max(0.0, ends[index] - progress)
-        var cue = ACTIONS.getValue(step.action)
+        var cue = ACTIONS.getValue(step.action) + if (step.onto != null && step.action in NAMED) " onto ${step.onto}" else ""
         if (remaining > 15 && !step.crossing) {
             val target = Geo.heading(fix.at, step.end)
             cue += ". Waypoint roughly " + if (direction != null) {
@@ -123,6 +139,7 @@ class Guidance(private val route: Route) {
     }
 
     companion object {
+        private val NAMED = setOf("left", "right", "straight", "turn")
         const val CAUTION = "Route may not include sidewalks. Use caution."
         const val CROSSING = "Possible crossing nearby. Pause and assess independently."
         val ACTIONS = mapOf(
