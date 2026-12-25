@@ -51,22 +51,35 @@ jobs:
           "$ANDROID_HOME/platform-tools/adb" shell input keyevent 82
       - name: Exercise the installed app on the emulator
         working-directory: mobile/android
-        run: ./gradlew --no-daemon connectedDebugAndroidTest
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon connectedDebugAndroidTest 2>&1 | tee "$RUNNER_TEMP/connected.log"
       - name: Show failed emulator tests as annotations
         if: failure()
         run: |
+          "$ANDROID_HOME/platform-tools/adb" logcat -d -b crash > "$RUNNER_TEMP/crash.log" 2>&1 || true
           python3 - <<'PY'
           import glob
+          import os
           import xml.etree.ElementTree as ET
           files = glob.glob("mobile/android/app/build/outputs/androidTest-results/**/*.xml", recursive=True)
-          print(f"::notice::{len(files)} result files")
+
+          def show(kind, title, text):
+              text = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+              print(f"::{kind}::{title}: {text}")
+
+          for name in ("connected.log", "crash.log"):
+              path = os.path.join(os.environ["RUNNER_TEMP"], name)
+              if os.path.exists(path):
+                  lines = open(path, errors="replace").read().splitlines()
+                  lines = [x for x in lines if x.strip() and "UP-TO-DATE" not in x]
+                  show("warning", name, "\n".join(lines[-45:])[-3500:])
           for path in files:
+              show("notice", "totals", str([dict(x.attrib) for x in ET.parse(path).iter("testsuite")]))
               for case in ET.parse(path).iter("testcase"):
                   for kind in ("failure", "error"):
                       for item in case.findall(kind):
-                          text = (item.text or item.get("message") or "")[:1500]
-                          text = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
-                          print(f"::error::{case.get('name')}: {text}")
+                          show("error", case.get("name"), (item.text or item.get("message") or "")[:1500])
           PY
       - name: Report emulator startup failure
         if: failure()
