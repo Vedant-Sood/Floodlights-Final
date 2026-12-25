@@ -1,5 +1,6 @@
 package org.floodlight.replay;
 
+import android.annotation.SuppressLint;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.AudioTimestamp;
@@ -47,6 +48,8 @@ final class AudioProbe implements Runnable {
         });
     }
 
+    /** Permission is checked before start; a later revocation throws and is reported as a failure. */
+    @SuppressLint("MissingPermission")
     @Override public void run() {
         try {
             int minBytes = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO,

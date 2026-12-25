@@ -11,14 +11,14 @@ See [instructions and scoring](EVALUATION.md) for the input and timing rules.
 
 ## Workload and limitations
 
-- [Benchmark](../reports/bench.json). The 30-second budget included media
+- Benchmark (`reports/bench.json`, omitted from this snapshot). The 30-second budget included media
   preparation. Active replay lasted 13.868 seconds at 640 × 360. The app
   captured 200 frames and accepted 12 fresh vision results. Vision p95
   was 742 ms over 31 calls. Depth p95 was 3,336 ms over just four calls.
   Audio inference p95 was 244 ms over 21 calls. Alerts were unavailable
   through the physical output path. No dispatch latency can stand in for
   verified acoustic onset.
-- [Labelled evaluation](../reports/eval.json). One generated warning-level
+- Labelled evaluation (`reports/eval.json`, omitted). One generated warning-level
   obstacle produced a first dispatch at 922 ms and one duplicate. Both clips
   were degraded. There were no usable negative seconds and no critical
   labels. The nominal per-kind recall on a single drawing has no predictive
@@ -32,7 +32,7 @@ See [instructions and scoring](EVALUATION.md) for the input and timing rules.
   matched the drawing with two duplicates and reported zero degraded
   evaluation clips. These runners, test durations and inputs cannot
   establish delivered output, accuracy or sustainable speed.
-- [Conversion experiment](../reports/quantization.json). Fifteen timed calls
+- Conversion experiment (`reports/quantization.json`, omitted). Fifteen timed calls
   per export on generated inputs, one CPU thread. Both QInt8 and QUInt8
   detector variants shrank to about 1.05 MB but missed both development
   drawings. The FP32 version detected both. Audio QInt8 and QUInt8 exports

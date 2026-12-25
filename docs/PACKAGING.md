@@ -108,7 +108,7 @@ uv run --offline --locked --no-dev --group packaging python scripts/check_instal
 uv run --offline --locked --no-dev --group packaging python examples/check_replay.py --executable dist/floodlight.exe
 ```
 
-[CI](../.github/workflows/ci.yml) runs tests on both systems and both Python
+[CI](inactive-workflows/ci.yml) is currently inactive. When enabled it runs tests on both systems and both Python
 versions. For pushes to main and project phase-3 branches it also runs the
 real-model replay on Python 3.12, installs the wheel on Ubuntu and builds
 the executable on Windows. The bundle inspection checks package YAML and

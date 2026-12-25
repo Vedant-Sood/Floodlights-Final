@@ -158,7 +158,8 @@ The user's Moto G84 report has not been independently inspected in this work.
 
 ## Local validation
 
-`PerceptionWorkerContractCheck` is a standalone fake-only Java check for the
+`PerceptionWorkerContractCheck` is a fake-only Java check, now also run by
+`testDebugUnitTest` through `StandaloneChecksTest`, for the
 disabled default, synthetic timestamp expiry, cancellation, array ownership,
 source loss and independent vision, pending/early/duplicate audio windows and
 explicit detector/depth unavailability. It opens no model or device. This is

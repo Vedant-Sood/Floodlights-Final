@@ -6,6 +6,8 @@ This branch contains the integrated desktop, Android and perception source at th
 
 Native model-backed testing remains blocked pending review of the prior unattributed telemetry event and a separately approved testing path. No CI runs automatically: workflow files are archived under `docs/inactive-workflows/`. Historical guides below describe earlier work and may include commands that are not currently authorized. Do not assume older tests apply to this snapshot.
 
+`python tools/offline_checks/run.py` runs lint, types, unit tests and the Android parity fixtures with ONNX Runtime replaced by an inert stub. It executes no model and does not replace the held checks. See the [current handoff](docs/HANDOFF.md) and the [Android guide](mobile/android/README.md).
+
 ---
 
 ## Historical project guide

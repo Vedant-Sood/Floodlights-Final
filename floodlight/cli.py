@@ -106,6 +106,7 @@ def verify_models(model_id: Annotated[str | None, typer.Option("--id")] = None) 
 @app.command()
 def doctor(config: Path | None = None, tone: bool = False, probe_camera: bool = False) -> None:
     """Inspect providers, model files, devices, and optionally play a test tone."""
+    protect_offline_process()
     import cv2
     import onnxruntime
 
@@ -275,14 +276,15 @@ def run(
     enroll_name: str | None = None,
 ) -> None:
     """Run live or replay hazards for a bounded duration."""
-    from floodlight.app import DesktopPipeline, Inputs, model_processors
-    from floodlight.navigation import Navigation
-    from floodlight.workers.assistant import Assistant
-
+    # Install the hook before importing the pipeline, which loads the native runtime.
     if provider == "saved":
         protect_offline_process()
     elif provider not in {"google", "osm"} or not interactive:
         raise typer.BadParameter("Online maps require --interactive and --provider google or osm.")
+
+    from floodlight.app import DesktopPipeline, Inputs, model_processors
+    from floodlight.navigation import Navigation
+    from floodlight.workers.assistant import Assistant
 
     if multimodal and not interactive:
         raise typer.BadParameter("Use --multimodal with --interactive and request 'look closer'.")
@@ -778,6 +780,8 @@ def inspect_view(
     max_seconds: Annotated[float, typer.Option(min=1, max=120)] = 10,
 ) -> None:
     """Show detector output and rule candidates. No live alerts or recording."""
+    # Install the hook before importing the pipeline, which loads the native runtime.
+    protect_offline_process()
     from threading import Event
 
     from floodlight.app import model_processors, quality
@@ -786,7 +790,6 @@ def inspect_view(
     from floodlight.navigation import Navigation
     from floodlight.workers.assistant import Assistant
 
-    protect_offline_process()
     if video and camera is not None:
         raise typer.BadParameter("Choose either video or camera.")
     settings = _settings(config)

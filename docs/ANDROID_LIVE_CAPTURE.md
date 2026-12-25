@@ -80,8 +80,8 @@ queue or switch that can enable inference.
   are no spoken hazard warnings. No source may infer crossing permission or
   replace the mobility aid.
 
-The user reported prior successful diagnostics on a Motorola an Android 15 handset with
-Android 15, 12 GB physical RAM and 4 GB RAM Boost. That report is not an
+The user reported prior successful diagnostics on an Android 15 handset with
+12 GB physical RAM and 4 GB RAM Boost. That report is not an
 independent result for this revision: test counts, exact build, thermals and
 measurement details have not been confirmed. No device/participant or road test
 was performed for this change.

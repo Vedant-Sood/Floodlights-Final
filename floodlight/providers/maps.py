@@ -7,9 +7,12 @@ from typing import Any
 
 import httpx
 
+from floodlight import __version__
 from floodlight.core.guidance import coordinate
 from floodlight.core.types import Coordinate, Place, Route
 from floodlight.io.location import route_from_points
+
+USER_AGENT = f"Floodlight/{__version__} (+https://github.com/Vedant-Sood/floodlights)"
 
 
 def _point(data: dict[str, Any]) -> Coordinate:
@@ -54,7 +57,7 @@ class Maps:
         fields: str = "",
         params: dict[str, Any] | None = None,
     ) -> Any:
-        headers = {"User-Agent": "Floodlight/0.2 (+https://github.com/Vedant-Sood/floodlights)"}
+        headers = {"User-Agent": USER_AGENT}
         if self.google:
             headers.update({"X-Goog-Api-Key": self.key, "X-Goog-FieldMask": fields})
         for attempt in range(3):

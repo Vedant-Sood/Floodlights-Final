@@ -72,8 +72,9 @@ failure paths, not just an API call.
   fallback states. Test priority, expiry, interruption and unavailable output
   with fakes and Android instrumentation; independently measure actual audible
   delivery, missed warnings and tactile perception on each target route. API
-  success alone is not evidence of delivery. A separate diagnostic tone is
-  present, but no hazard alert output exists yet.
+  success alone is not evidence of delivery. A diagnostic tone and the seven
+  desktop earcons, as user-started practice sounds, are present with focus, mute
+  and backgrounding handling. No hazard alert output exists yet.
 - [ ] **M3 — model runtime.** Before adding a native runtime, resolve the
   unattributed telemetry concern without repeating denied operations. Verify
   offline behavior at the OS boundary, runtime build/provenance/licenses,
@@ -98,6 +99,8 @@ failure paths, not just an API call.
   and final alerts against desktop fixtures; independently evaluate per-class
   recall, false, duplicate and late alerts on held-out representative labeled
   material before any accuracy claim. Calibrate each lens, crop and mount.
+  The uncalibrated vision hazard rules and their wording are ported and match
+  the desktop on 900 generated tracks; real detections remain absent.
 - [ ] **M5 — terrain.** Port relative depth and persistence/overlap rules;
   compare generated positive and negative fixtures to desktop. Characterize
   curbs, stairs, overhangs and failures on separately authorized labeled data.
@@ -580,9 +583,10 @@ is connected. This subset intentionally omits fuzzy matching, navigation,
 biometrics, emergency and destructive commands. Its normalization is a bounded
 Kotlin approximation, not full Python Unicode casefold parity. A generated
 fixture checks only listed safe phrases against the pure desktop grammar;
-ambiguity and stricter malformed handling intentionally differ. No launcher,
-real keyboard integration, speech recognition, output, or live command execution
-is implemented. M7 live work remains gated by core reliability, privacy and
+ambiguity and stricter malformed handling intentionally differ. The launcher's
+typed-command field uses it through `TypedCommandSession`, which can only read
+the displayed state, repeat its last reply and stop a practice sound. It keeps no
+typed text and cannot start a sensor. No speech recognition is implemented. M7 live work remains gated by core reliability, privacy and
 resource review, accessibility and supervised device evidence.
 
 ## Supplied OpenCV toy reference comparison
@@ -971,3 +975,28 @@ reaches speech, audio, vibration or a real warning.
   thermals and battery, and separately authorized supervised stationary tests.
   No road or unsupervised tests, crossing authority or release is authorized.
   Optional M7–M10 work remains gated; M9 stays out of the initial app build.
+
+## Vision hazard rules and wording
+
+`VisionHazards.kt` ports the desktop rules for approaching and nearby vehicles,
+person collision course, animals, obstacles and sustained obstruction, plus the
+clock-direction phrase, dedupe key and expiry. `hazard_rules_desktop_fixture.py`
+writes 900 generated tracks from the actual desktop functions, and the JVM test
+compares kind, severity, bearing, range, time to contact, detail and wording.
+Together they reach every rule outcome.
+
+Limits: the camera is always treated as uncalibrated, so ground-plane distance,
+calibration profiles, spoken distances and left/right wording are not ported.
+Size-derived ranges stay internal. Traffic lights never produce a hazard. An
+unknown camera motion state must be passed as not stable, which disables time to
+contact and sustained-obstruction rules. Nothing in the capture path calls these
+rules. The launcher check uses invented boxes and shows text only. An empty
+result means no rule matched, not that a path is clear.
+
+## Practice earcons
+
+`Earcon` synthesizes the seven desktop tones on the device; sampled values match
+the desktop synthesizer. **Play practice sound** needs an explicit press, takes
+transient focus, stops on focus loss, on leaving the app or on a typed `cancel`,
+and reports muted media volume. It is not hazard output, has no speech, and the
+status never claims that a sound was heard.

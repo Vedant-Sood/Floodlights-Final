@@ -129,7 +129,7 @@ def _frame(name: str, image: np.ndarray, index: int) -> np.ndarray:
         return np.zeros_like(image)
     frame = np.roll(image, index % 4, axis=1)
     if name == "chair_dark_interval" and 15 <= index < 45:
-        return frame // 20
+        return np.asarray(frame // 20)
     return frame
 
 

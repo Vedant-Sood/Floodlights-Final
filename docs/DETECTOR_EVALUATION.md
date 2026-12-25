@@ -48,4 +48,4 @@ image supplies the predictions, followed by ten timed calls by default.
 Timing includes detector preprocessing, inference and decoding. It excludes
 capture, depth, tracking, audio and alert delivery. Reported file sizes exclude
 runtime memory. CPU branding may be unavailable on a hosted runner.
-See [the generated report](../reports/detector-development.json).
+The generated report, `reports/detector-development.json`, is omitted from this snapshot.

@@ -1,6 +1,7 @@
 package org.floodlight.replay;
 
 import android.Manifest;
+import android.graphics.Color;
 import android.graphics.ImageFormat;
 import android.graphics.Rect;
 import android.hardware.camera2.CameraCharacteristics;
@@ -10,12 +11,22 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.text.InputType;
+import android.view.KeyEvent;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.activity.ComponentActivity;
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
+import androidx.annotation.OptIn;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.Camera;
 import androidx.camera.camera2.interop.Camera2CameraInfo;
@@ -24,6 +35,9 @@ import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageProxy;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.google.common.util.concurrent.ListenableFuture;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -33,6 +47,9 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.floodlight.replay.capture.LiveCapturePipeline;
+import org.floodlight.replay.commands.TypedCommandSession;
+import org.floodlight.replay.earcons.Earcon;
+import org.floodlight.replay.hazards.HazardRuleDiagnostic;
 import org.floodlight.replay.output.WarningDispatchCoordinator;
 import org.floodlight.replay.perception.PerceptionWorker;
 import org.floodlight.replay.integration.IntegratedDiagnostic;
@@ -81,6 +98,9 @@ public final class MainActivity extends ComponentActivity {
     };
 
     @Override public void onCreate(Bundle state) {
+        // Android 15 draws behind the system bars; do the same everywhere and pad for them below.
+        SystemBarStyle bars = SystemBarStyle.light(Color.TRANSPARENT, 0x80000000);
+        EdgeToEdge.enable(this, bars, bars);
         super.onCreate(state);
         sessions = (DiagnosticApplication) getApplication();
         ScrollView scroll = new ScrollView(this);
@@ -89,6 +109,12 @@ public final class MainActivity extends ComponentActivity {
         int padding = (int) (20 * getResources().getDisplayMetrics().density);
         layout.setPadding(padding, padding, padding, padding);
         scroll.addView(layout);
+        ViewCompat.setOnApplyWindowInsetsListener(scroll, (view, insets) -> {
+            Insets edges = insets.getInsets(WindowInsetsCompat.Type.systemBars()
+                    | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+            view.setPadding(edges.left, edges.top, edges.right, edges.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
         TextView title = new TextView(this);
         title.setText("Floodlight offline replay and sensor checks");
         title.setTextSize(24);
@@ -175,6 +201,17 @@ public final class MainActivity extends ComponentActivity {
             });
         });
 
+        Button rules = button(layout, "Run generated hazard rule check");
+        TextView rulesStatus = statusView(layout);
+        rulesStatus.setText("Generated hazard rule check not started.");
+        rules.setOnClickListener(view -> {
+            String phrases;
+            try { phrases = HazardRuleDiagnostic.run(); } catch (RuntimeException failure) { phrases = null; }
+            rulesStatus.setText(phrases == null
+                    ? "Generated hazard rule check failed."
+                    : "Generated hazard rule check passed. Invented boxes, not live alerts. Example wording: " + phrases);
+        });
+
         captureToggle = button(layout, "Enable memory-only capture checks");
         captureStatus = statusView(layout);
         captureStatus.setText("Capture pipeline: off. Inference and spoken warnings unavailable.");
@@ -205,10 +242,67 @@ public final class MainActivity extends ComponentActivity {
             if (sessions.toneReleaseFailed()) outputStatus.setText("Audio: output release failed. Force stop Floodlight in app settings before retrying.");
             else toneProbe.start();
         });
+        addPractice(layout);
+        addCommands(layout);
         camera.setOnClickListener(view -> requestSensor(CAMERA_REQUEST));
         audio.setOnClickListener(view -> requestSensor(AUDIO_REQUEST));
         stop.setOnClickListener(view -> stopSensors());
         setContentView(scroll);
+    }
+
+    private void addPractice(LinearLayout layout) {
+        TextView label = new TextView(this);
+        label.setText("Practice alert sound");
+        label.setTextSize(18);
+        layout.addView(label);
+        Spinner choice = new Spinner(this);
+        choice.setId(View.generateViewId());
+        choice.setMinimumHeight((int) (48 * getResources().getDisplayMetrics().density));
+        ArrayAdapter<Earcon> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, Earcon.values());
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        choice.setAdapter(adapter);
+        layout.addView(choice);
+        label.setLabelFor(choice.getId());
+        Button play = button(layout, "Play practice sound");
+        TextView meaning = statusView(layout);
+        meaning.setText("Practice only. Live hazard detection is inactive.");
+        play.setOnClickListener(view -> {
+            Earcon earcon = (Earcon) choice.getSelectedItem();
+            meaning.setText("Practice only. Live hazard detection is inactive. " + earcon.getMeaning());
+            if (sessions.toneReleaseFailed()) outputStatus.setText("Audio: output release failed. Force stop Floodlight in app settings before retrying.");
+            else toneProbe.start("practice sound", EarconSound.durationMs(earcon), () -> new EarconSound(earcon));
+        });
+    }
+
+    private void addCommands(LinearLayout layout) {
+        TypedCommandSession commands = new TypedCommandSession(
+                () -> cameraStatus.getText() + " " + audioStatus.getText() + " " + outputStatus.getText(),
+                () -> toneProbe.stopIfPlaying(" by command."));
+        TextView label = new TextView(this);
+        label.setText("Typed command");
+        label.setTextSize(18);
+        layout.addView(label);
+        EditText entry = new EditText(this);
+        entry.setId(View.generateViewId());
+        entry.setSingleLine(true);
+        entry.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        entry.setImeOptions(EditorInfo.IME_ACTION_SEND | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        entry.setSaveEnabled(false);
+        layout.addView(entry);
+        label.setLabelFor(entry.getId());
+        Button send = button(layout, "Send command");
+        TextView reply = statusView(layout);
+        reply.setText("Type help for commands. Voice commands are unavailable.");
+        Runnable submit = () -> {
+            reply.setText(commands.reply(entry.getText().toString()));
+            entry.setText("");
+        };
+        send.setOnClickListener(view -> submit.run());
+        entry.setOnEditorActionListener((view, action, event) -> {
+            if (action != EditorInfo.IME_ACTION_SEND && (event == null || event.getAction() != KeyEvent.ACTION_DOWN)) return false;
+            submit.run();
+            return true;
+        });
     }
 
     private Button button(LinearLayout layout, String text) {
@@ -245,7 +339,7 @@ public final class MainActivity extends ComponentActivity {
         liveCapture.setEnabled(false);
         renderCaptureMode();
         stopSensors();
-        toneProbe.stop("Audio: test tone stopped when the app left the foreground.");
+        toneProbe.stopIfPlaying(" when the app left the foreground.");
         super.onPause();
     }
 
@@ -290,7 +384,7 @@ public final class MainActivity extends ComponentActivity {
         if (kind == CAMERA_REQUEST) startCamera(); else startAudio();
     }
 
-    @ExperimentalCamera2Interop
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
     private void startCamera() {
         if (sessions.cameraReleaseFailed()) {
             cameraStatus.setText("Camera: release failed. Force stop Floodlight in app settings and check the camera indicator.");

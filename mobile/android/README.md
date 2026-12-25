@@ -16,7 +16,7 @@ are separate, foreground-only diagnostics. They explicitly request the
 respective permission; after granting it, select the control again to start.
 CameraX keeps only the newest image and closes every image; AudioRecord reads
 16 kHz mono PCM. Both discard their samples and do not save recordings. The
-app has no model, live hazard inference, speech, hazard earcons, or warning output. **Play test tone** requests transient audio focus and plays a short diagnostic tone; it stops on focus loss or backgrounding and reports failure or muted media volume in text. It cannot establish audible delivery or speech preemption.
+app has no model, live hazard inference, speech or warning output. **Play test tone** requests transient audio focus and plays a short diagnostic tone; it stops on focus loss or backgrounding and reports failure or muted media volume in text. It cannot establish audible delivery or speech preemption.
 Receiving data is not proof of useful imagery, a working microphone, accurate
 capture timestamps or safety. GPS, crossing judgment, biometric identification
 and snapshot/VLM are excluded. Optional descriptions must never gate or
@@ -310,9 +310,16 @@ launcher exposes a separate generated-input/fake-session scenario with an
 accessible status; a passing fixture does not validate live detection or output.
 
 The optional M7 command fixture recognizes only a bounded, text-only safe subset
-and returns intent descriptions without executing them. It is not connected to
-OCR, speech, sensors, navigation or live alerts; keyboard UI and accessibility
-remain separate gates.
+and returns intent descriptions without executing them. The **Typed command** field
+uses it to report displayed status, give help, repeat the last reply or stop a
+practice sound. It is not connected to OCR, speech, sensors, navigation or live
+alerts; screen-reader use still needs a supervised check.
+
+**Play practice sound** plays one of the seven desktop alert tones after an
+explicit press, for learning them. **Run generated hazard rule check** applies the
+ported desktop vision rules to invented boxes and shows example wording as text.
+Neither uses a sensor or model, and neither is a live alert. See
+`docs/ANDROID_READINESS.md` for limits.
 
 Supplied OpenCV toy references are preserved in test resources. They expose
 known one-level detector resize differences; passing NMS and depth comparisons

@@ -35,10 +35,14 @@ not evidence that any available wheel or Android AAR was built with it.
 
 `floodlight/app.py`, several adapters and `models/runtime.py` import ORT at
 module scope. `models/runtime.py` calls `disable_telemetry_events()` only inside
-`open_session`, after its own import. `cli.run` imports the pipeline before its
-Python offline hook; direct module, worker and frozen entry paths differ. The
-Python audit hook does not constrain native network calls. Import ordering and
-subprocess coverage are therefore unresolved even where that hook is active.
+`open_session`, after its own import. `floodlight/__init__.py` now sets
+`ORT_DISABLE_TELEMETRY=1` for every `floodlight` entry path and its child
+processes, and the `run`, `inspect-view` and `doctor` commands install the
+Python offline hook before importing ORT (`tests/test_import_order.py`). `run`
+with an explicitly selected online map provider still has no hook. The Python
+audit hook does not constrain native network calls and the variable does not
+control Windows TraceLogging. Neither change was tested against a real runtime,
+so native egress remains unresolved and this gate stays closed.
 Do not treat `open_session`'s API call as a process-start privacy guarantee.
 
 ## Android scope
@@ -65,7 +69,7 @@ operator compatibility and hashes of the final AAR/native libraries. In
 particular verify whether initialization providers or transitive manifests are
 present in the resulting package. Do not silently substitute a prebuilt binary,
 assume the desktop wheel's hash applies to Android, or perform downloads here.
-The user reports that the previous diagnostic APK worked on a an Android 15 handset;
+The user reports that the previous diagnostic APK worked on an Android 15 handset;
 this report was not independently verified here and does not clear a new
 runtime, live sensor inference or native network behavior.
 

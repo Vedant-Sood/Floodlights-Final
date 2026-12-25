@@ -7,17 +7,34 @@ import android.media.AudioManager;
 import android.media.ToneGenerator;
 import android.os.Build;
 import android.os.Handler;
+import java.util.Locale;
 
-/** A user-initiated test tone; it is not an alert or evidence of audible delivery. */
+/** User-initiated test and practice sounds; not alerts or evidence of audible delivery. */
 final class ToneProbe {
     interface Listener { void onStatus(String message); }
+    /** One playback. Construction may throw; stop and release are each called once. */
+    interface Sound {
+        boolean start();
+        void stop();
+        void release();
+    }
+    interface Factory { Sound create(); }
+
+    private static final class Beep implements Sound {
+        private final ToneGenerator tone = new ToneGenerator(AudioManager.STREAM_MUSIC, 35);
+        @Override public boolean start() { return tone.startTone(ToneGenerator.TONE_PROP_BEEP, 300); }
+        @Override public void stop() { tone.stopTone(); }
+        @Override public void release() { tone.release(); }
+    }
+
     private final AudioManager manager;
     private final Handler handler;
     private final Listener listener;
     private final Runnable onReleaseFailure;
     private AudioManager.OnAudioFocusChangeListener focusListener;
     private AudioFocusRequest focusRequest;
-    private ToneGenerator tone;
+    private Sound sound;
+    private String label = "test tone";
     private Runnable completion;
     private long generation;
     private boolean hasFocus;
@@ -30,8 +47,13 @@ final class ToneProbe {
         this.onReleaseFailure = onReleaseFailure;
     }
 
-    void start() {
+    void start() { start("test tone", 400, Beep::new); }
+
+    /** Plays one sound to completion after [durationMs]; a new start replaces the current one. */
+    void start(String name, long durationMs, Factory factory) {
         stop(null);
+        label = name;
+        final String title = name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1);
         if (releaseFailed) {
             listener.onStatus("Audio: output release failed. Force stop Floodlight in app settings before retrying.");
             return;
@@ -40,14 +62,14 @@ final class ToneProbe {
         if (manager == null) { listener.onStatus("Audio: output service unavailable."); return; }
         focusListener = change -> {
             if (token == generation && change < 0) {
-                stop("Audio: focus lost; test tone stopped. Select the button to try again.");
+                stop("Audio: focus lost; " + name + " stopped. Select the button to try again.");
             }
         };
         try {
             if (manager.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 ||
                     manager.isStreamMute(AudioManager.STREAM_MUSIC)) {
                 focusListener = null;
-                listener.onStatus("Audio: media volume is muted. Test tone not played.");
+                listener.onStatus("Audio: media volume is muted. " + title + " not played.");
                 return;
             }
             int result;
@@ -66,34 +88,41 @@ final class ToneProbe {
             if (result != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
                 focusListener = null;
                 focusRequest = null;
-                listener.onStatus("Audio: focus unavailable. Test tone not played.");
+                listener.onStatus("Audio: focus unavailable. " + title + " not played.");
                 return;
             }
             hasFocus = true;
-            tone = new ToneGenerator(AudioManager.STREAM_MUSIC, 35);
-            if (!tone.startTone(ToneGenerator.TONE_PROP_BEEP, 300)) {
-                stop("Audio: test tone could not start.");
+            sound = factory.create();
+            if (!sound.start()) {
+                stop("Audio: " + name + " could not start.");
                 return;
             }
-            listener.onStatus("Audio: test tone requested; audible delivery is not verified.");
+            listener.onStatus("Audio: " + name + " requested; audible delivery is not verified.");
             completion = () -> {
-                if (token == generation) stop("Audio: test tone finished; audible delivery is not verified.");
+                if (token == generation) stop("Audio: " + name + " finished; audible delivery is not verified.");
             };
-            handler.postDelayed(completion, 400);
+            handler.postDelayed(completion, durationMs);
         } catch (RuntimeException failure) {
             stop("Audio: test output failed.");
         }
     }
 
-    /** Stop tone first, then relinquish focus. Late callbacks cannot restart it. */
+    /** Stops an active sound and says so. Returns false, changing nothing, when none is playing. */
+    boolean stopIfPlaying(String reason) {
+        if (sound == null) return false;
+        stop("Audio: " + label + " stopped" + reason);
+        return true;
+    }
+
+    /** Stop sound first, then relinquish focus. Late callbacks cannot restart it. */
     void stop(String message) {
         generation++;
         if (completion != null) handler.removeCallbacks(completion);
         completion = null;
-        if (tone != null) {
-            try { tone.stopTone(); } catch (RuntimeException failure) { releaseFailed = true; }
-            try { tone.release(); } catch (RuntimeException failure) { releaseFailed = true; }
-            tone = null;
+        if (sound != null) {
+            try { sound.stop(); } catch (RuntimeException failure) { releaseFailed = true; }
+            try { sound.release(); } catch (RuntimeException failure) { releaseFailed = true; }
+            sound = null;
         }
         if (manager != null && hasFocus) {
             try {

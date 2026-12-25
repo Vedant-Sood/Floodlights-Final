@@ -13,9 +13,12 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.TextView;
 import java.io.FileInputStream;
 import java.util.List;
+import org.floodlight.replay.earcons.Earcon;
 
 /** Exercises the actual launcher activity and OS permissions on Android. */
 @SuppressWarnings("deprecation")
@@ -218,4 +221,68 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         getInstrumentation().removeMonitor(monitor);
     }
 
+    public void testGeneratedHazardRuleCheckIsTextOnly() throws Throwable {
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        click(root, "Run generated hazard rule check");
+        assertNotNull(findText(root, "Generated hazard rule check passed. Invented boxes, not live alerts. Example wording: Stop. Vehicle, 12 o'clock. Chair, 12 o'clock."));
+        assertNotNull(findText(root, "Camera: not started."));
+        assertNotNull(findText(root, "Audio: test tone not started."));
+    }
+
+    private <T extends View> T find(View view, Class<T> type) {
+        if (type.isInstance(view)) return type.cast(view);
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                T found = find(group.getChildAt(i), type);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    public void testEveryPracticeSoundReportsAnOutcome() throws Throwable {
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        Spinner choice = find(root, Spinner.class);
+        for (Earcon earcon : Earcon.values()) {
+            runTestOnUiThread(() -> choice.setSelection(earcon.ordinal()));
+            getInstrumentation().waitForIdleSync();
+            click(root, "Play practice sound");
+            assertNotNull(findText(root, "Practice only. Live hazard detection is inactive. " + earcon.getMeaning()));
+            waitForText(root, "Audio: practice sound finished; audible delivery is not verified.");
+        }
+    }
+
+    private void command(MainActivity activity, String text) throws Throwable {
+        View root = activity.getWindow().getDecorView();
+        EditText entry = find(root, EditText.class);
+        runTestOnUiThread(() -> entry.setText(text));
+        click(root, "Send command");
+        assertEquals("typed text must not remain", 0, entry.length());
+    }
+
+    public void testTypedCommandsReplyWithoutStartingSensors() throws Throwable {
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        command(activity, "status");
+        assertNotNull(findText(root, "Camera: not started. Microphone: not started. Audio: test tone not started. Live hazard detection is unavailable."));
+        command(activity, "is it safe to cross");
+        assertNotNull(findText(root, "Command not recognized. Type help for commands."));
+        command(activity, "cancel");
+        assertNotNull(findText(root, "No sound was playing."));
+        assertNotNull(findText(root, "Camera: not started."));
+        assertNotNull(findText(root, "Microphone: not started."));
+    }
+
+    public void testContentIsNotCoveredBySystemBars() throws Throwable {
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        int[] position = new int[2];
+        findText(root, "Floodlight offline replay and sensor checks").getLocationInWindow(position);
+        int bar = root.getRootWindowInsets().getSystemWindowInsetTop();
+        assertTrue("emulator must show a status bar", bar > 0);
+        assertTrue("title is under the status bar", position[1] >= bar);
+    }
 }

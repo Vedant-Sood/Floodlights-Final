@@ -1,0 +1,48 @@
+"""Offline protections must be in place before the native runtime is imported."""
+
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+import pytest
+
+import floodlight
+
+PROBE = """
+import sys
+
+import floodlight.cli as cli
+
+events = []
+cli.protect_offline_process = lambda: events.append("hook")
+
+
+class Finder:
+    def find_spec(self, name, path=None, target=None):
+        if name == "onnxruntime":
+            import os
+
+            events.append("runtime:" + os.environ.get("ORT_DISABLE_TELEMETRY", ""))
+            raise ImportError("stop before the native runtime")
+
+
+sys.meta_path.insert(0, Finder())
+from typer.testing import CliRunner
+
+CliRunner().invoke(cli.app, sys.argv[1:])
+print(events)
+"""
+
+
+@pytest.mark.parametrize("command", [["run", "--no-mic"], ["inspect-view"], ["doctor"]])
+def test_hook_and_opt_out_precede_runtime_import(command):
+    result = subprocess.run(
+        [sys.executable, "-c", PROBE, *command], capture_output=True, text=True, timeout=25
+    )
+    assert result.stdout.strip() == "['hook', 'runtime:1']", result.stderr
+
+
+def test_version_matches_project_metadata():
+    data = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+    assert floodlight.__version__ == data["project"]["version"]
