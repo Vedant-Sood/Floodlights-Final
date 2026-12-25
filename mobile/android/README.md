@@ -47,12 +47,21 @@ stationary and supervised.
 - Pictures and sound stay in memory and are discarded. The app has no network
   permission.
 - **Speak alerts** is off until you turn it on, and the choice is remembered. Speech uses the phone's
-  own speech engine with an installed on-device voice. That engine is a separate app.
+  own speech engine with an installed on-device voice. That engine is a separate app, so the
+  app asks once before it sends any words, including answers and route cues. Until you allow
+  it, results are only on the screen. Turning on **Speak alerts** asks again after a refusal.
   **Play example alert** lets you hear one.
 - Named objects include people, chairs, tables, sofas, beds, bags and plants. A stool has
   no name in the detector, so it may be called a chair. A separate check looks for
   anything rising from the floor and says only "Obstacle". It missed about half of the
   rendered test objects, mostly low ones and those beyond about two meters.
+- The app cannot listen for warning sounds while it speaks. With the microphone on, long
+  answers are split into short parts with 2.5 seconds of quiet between them. A sound that
+  happens only during a part is still missed. Camera warnings can interrupt an answer.
+- **Camera only, no sounds** runs Assist without the microphone, for example to compare it
+  with camera and sound together. Spoken commands still use the microphone when pressed.
+- Floor and obstacle warnings need an object result from about the same moment. If object
+  detection stalls, they stop instead of using old boxes.
 - Leaving the app stops everything. Nothing restarts by itself.
 - **Run AI model check** compares the phone with stored desktop results for one
   generated picture and tone. It is not an accuracy test.
@@ -95,7 +104,8 @@ longer run, set `adb shell setprop debug.floodlight.minutes 6` before running
 Choose an OpenStreetMap export (`.osm`) of your area, search for a place and start. The
 app plans a walk on the phone, draws it and speaks each step with street names. It says
 when you leave the route and which way it is, plans again if needed, and says when you
-are back or walking the wrong way. A GPX route or track works too. No internet is used
+are back or walking the wrong way. A GPX route or track works too, unless it has a gap of over 10 meters
+between recorded pieces, because nothing is known about the ground there. No internet is used
 while planning or walking.
 
 Maps can be old and list only some crossings. GPS can be many meters wrong, so cues are

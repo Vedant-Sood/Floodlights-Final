@@ -14,6 +14,7 @@ import org.xml.sax.helpers.DefaultHandler
 object RouteFile {
     private const val MAX_BYTES = 5_000_000
     private const val MAX_POINTS = 10_000
+    private const val MAX_GAP_M = 10.0
 
     fun read(input: InputStream): Route {
         val data = java.io.ByteArrayOutputStream()
@@ -30,15 +31,21 @@ object RouteFile {
     fun parse(bytes: ByteArray): Route {
         require(bytes.isNotEmpty() && bytes.size <= MAX_BYTES && 0.toByte() !in bytes &&
             !String(bytes, Charsets.ISO_8859_1).contains("<!DOCTYPE", ignoreCase = true)) { "This is not a supported GPX file." }
-        val planned = mutableListOf<Pair<Point, String?>>(); val walked = mutableListOf<Pair<Point, String?>>()
+        // One list for each separate piece of a route or track.
+        val planned = mutableListOf(mutableListOf<Pair<Point, String?>>()); val walked = mutableListOf(mutableListOf<Pair<Point, String?>>())
         SAXParserFactory.newInstance().newSAXParser().parse(ByteArrayInputStream(bytes), object : DefaultHandler() {
             private var list: MutableList<Pair<Point, String?>>? = null
             private var point: Point? = null
             private var type: String? = null
             private val text = StringBuilder()
+            private var count = 0
             override fun startElement(uri: String?, local: String?, name: String, at: Attributes) {
                 text.setLength(0)
-                list = when (name.substringAfter(':')) { "rtept" -> planned; "trkpt" -> walked; else -> return }
+                list = when (name.substringAfter(':')) {
+                    "rte" -> { planned.add(mutableListOf()); return }
+                    "trkseg" -> { walked.add(mutableListOf()); return }
+                    "rtept" -> planned.last(); "trkpt" -> walked.last(); else -> return
+                }
                 point = Point(at.getValue("lat").toDouble(), at.getValue("lon").toDouble()); type = null
             }
             override fun characters(ch: CharArray, start: Int, length: Int) { if (text.length < 100) text.append(ch, start, length) }
@@ -47,14 +54,17 @@ object RouteFile {
                     "type" -> if (point != null) type = text.toString().trim().lowercase().takeIf { it in Guidance.ACTIONS && it != "arrive" }
                     "rtept", "trkpt" -> {
                         list?.add(checkNotNull(point) to type); point = null
-                        require(planned.size <= MAX_POINTS && walked.size <= MAX_POINTS) { "The route has too many points." }
+                        require(++count <= MAX_POINTS) { "The route has too many points." }
                     }
                 }
             }
         })
         // A route is preferred over a recorded track. Repeated positions carry no length.
         val chosen = mutableListOf<Pair<Point, String?>>()
-        for (item in if (planned.size >= 2) planned else walked)
+        val pieces = (if (planned.sumOf { it.size } >= 2) planned else walked).filter { it.isNotEmpty() }
+        // Nobody recorded what lies between two pieces, so a straight line there may not be walkable.
+        require(pieces.zipWithNext().all { (a, b) -> Geo.distance(a.last().first, b.first().first) <= MAX_GAP_M }) { "This route has a gap. Choose one without gaps." }
+        for (item in pieces.flatten())
             if (chosen.isEmpty() || Geo.distance(chosen.last().first, item.first) >= 0.5) chosen.add(item)
         require(chosen.size >= 2) { "The file has no route or track." }
         val points = chosen.map { it.first }

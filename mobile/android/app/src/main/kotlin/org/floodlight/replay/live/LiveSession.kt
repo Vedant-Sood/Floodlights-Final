@@ -275,19 +275,20 @@ class LiveSession(
         // are needed for a warning, and a gap of 750 ms starts the count again.
         nextDepthMs = now + (now - started).coerceIn(50, 250)
         val plane = result.evidence?.copyRelativeDepth()
-        val near = synchronized(lock) { if (boxesMs >= 0 && kotlin.math.abs(captureMs - boxesMs) <= VISION_AGE_MS) boxes else emptyList() }
-        val seen = if (plane == null) terrain.missing(terrain.generation, now)
+        // Without boxes from about the same moment, a person cannot be told from an obstacle.
+        val near = synchronized(lock) { boxes.takeIf { vision == Status.READY && boxesMs >= 0 && kotlin.math.abs(captureMs - boxesMs) <= VISION_AGE_MS } }
+        val seen = if (plane == null || near == null) terrain.missing(terrain.generation, now)
             else terrain.observe(terrain.generation, captureMs, now, 54, 96, plane, near)
-        if (plane == null) standing.restart()
-        val thing = plane?.let { standing.observe(54, 96, it, near, captureMs) }?.takeIf { seen.persistent.isEmpty() }
+        if (plane == null || near == null) standing.restart()
+        val thing = plane?.takeIf { near != null }?.let { standing.observe(54, 96, it, near.orEmpty(), captureMs) }?.takeIf { seen.persistent.isEmpty() }
         synchronized(lock) {
             if (source != cameraGeneration) return
             depthStatus = result.status; depthTook = now - started
             if (plane == null) { terrainText = emptyList(); return }
             depthAt = captureMs
+            if (near == null) { depthStatus = if (boxesMs < 0) Status.PENDING else Status.STALE; terrainText = emptyList(); return }
             terrainText = seen.persistent.map(::terrainPhrase) +
                 listOfNotNull(thing?.let { "Something on the floor, ${side(it.center)}" })
-            // Without the detector, terrain rules cannot tell a person from a head-height obstacle.
             if (vision != Status.READY || issue != null) return
             for (kind in seen.persistent) arbiter.submit(LiveAlert("${terrainPhrase(kind)}, ${clockHour(0.0)} o'clock.",
                 AlertSeverity.WARNING, "${kind.name.lowercase()}:12", captureMs, captureMs + 3000), now)
@@ -387,6 +388,8 @@ class LiveSession(
     }
 
     fun announce(alert: LiveAlert) = synchronized(lock) { arbiter.submit(alert, clockMs()) }
+    fun cancel(prefix: String) = synchronized(lock) { arbiter.cancel(prefix) }
+    fun missed(alert: LiveAlert) = synchronized(lock) { arbiter.missed(alert, clockMs()) }
     fun nextAlert(playing: AlertSeverity?): LiveAlert? = synchronized(lock) { arbiter.pop(clockMs(), playing) }
 
     /** Microphone windows that overlap the app's own sounds are ignored. */
@@ -402,7 +405,7 @@ class LiveSession(
         val v = live(vision, visionAge, 2 * VISION_AGE_MS); val d = live(depthStatus, depthAge, 2 * DEPTH_AGE_MS)
         val a = live(audioStatus, audioAge, 2 * AUDIO_AGE_MS)
         LiveSnapshot(v, visionAge, if (v == Status.READY) objects else emptyList(), visionTook,
-            if (span > 0) (completions.size - 1) * 1000.0 / span else 0.0, issue, steady,
+            if (span > 0 && v == Status.READY) (completions.size - 1) * 1000.0 / span else 0.0, issue, steady,
             d, depthAge, depthTook, if (d == Status.READY) terrainText else emptyList(),
             a, audioAge, audioTook, if (a == Status.READY) sounds else emptyList(), audioRestarts)
     }
@@ -434,7 +437,8 @@ class LiveSession(
         }
         fun idle() = waiting.get() == 0
         fun shutdown() = executor.shutdown()
-        fun await() { executor.awaitTermination(30, TimeUnit.SECONDS) }
+        /** Freeing a model that is still running would crash, so a stuck one is kept in memory instead. */
+        fun await() { while (!executor.awaitTermination(30, TimeUnit.SECONDS)) Unit }
     }
 
     companion object {

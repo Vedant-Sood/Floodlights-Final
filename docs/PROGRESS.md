@@ -261,3 +261,10 @@ job is not yet exercised on Windows and its hard-crash gap remains open.
 - Offline checks: `tools/offline_checks/run.py` covers lint, types, unit tests and
   Android parity fixtures without ONNX Runtime. The one test that must execute a
   real model stays held under B-006.
+
+- Android fixes after an outside review of `b2d9c2a`: floor warnings need fresh object
+  results; stuck models are not freed while running; an alert that could not be played is
+  tried again after a second; alerts that expire during their tone are not spoken; long
+  answers pause to listen; GPX gaps are refused; stopping guidance drops waiting cues; old
+  speed is not shown; speech asks for consent; camera-only mode. Generated inputs and one
+  phone; no trial with users.

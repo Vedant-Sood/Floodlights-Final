@@ -88,10 +88,12 @@ is already using it. The words are recognized on the phone by a model inside the
 command is shown on screen; neither sound nor words are stored, logged or sent.
 
 The app saves these settings on the phone and nothing else: speech and vibration choices, pace
-length, phone height, whether pace setup was skipped, and whether a spoken command has worked. Step counting uses the motion sensor
+length, phone height, camera-only mode, whether speech was allowed, whether pace setup was skipped, and whether a spoken command has worked. Step counting uses the motion sensor
 only during pace setup, and the tilt sensor runs only with Assist.
 
 Spoken alerts are off by default. Answers from tools and route cues are spoken when requested.
+The app asks once before sending any words to be spoken. Before that, only the fixed question itself is spoken.
 For all speech,
 the alert text goes to the phone's own speech engine, a separate app whose network
 behavior Floodlight does not control. Only voices marked as installed and offline are used.
+That mark comes from the engine itself and was not verified. The text can include pages that were read and what the app heard you say.

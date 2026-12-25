@@ -1,6 +1,7 @@
 package org.floodlight.replay.live
 
 import java.util.Random
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import org.floodlight.replay.perception.PerceptionWorker.Status
@@ -15,6 +16,10 @@ class LiveSessionTest {
     private val closes = AtomicLong()
     private val fail = AtomicBoolean()
     @Volatile private var hornScore = 0f
+    @Volatile private var chairScore = 0.9f
+    @Volatile private var stool = false
+    @Volatile private var stall: CountDownLatch? = null
+    private val depthRuns = AtomicLong()
 
     private inner class Fake(val body: (LongArray, FloatArray) -> ModelOutput) : LiveModel {
         override fun run(shape: LongArray, input: FloatArray): ModelOutput { check(!fail.get()); return body(shape, input) }
@@ -22,15 +27,23 @@ class LiveSessionTest {
     }
     /** One centered chair box, 200 by 260 pixels on the 416 canvas, for a 640 by 480 frame. */
     private val detector = Fake { _, _ ->
+        stall?.await()
         val out = FloatArray(3549 * 85)
         val row = 3380 + 7 * 13 + 6
         out[row * 85] = 0.5f; out[row * 85 + 1] = -0.75f
         out[row * 85 + 2] = Math.log(200 / 32.0).toFloat(); out[row * 85 + 3] = Math.log(170 / 32.0).toFloat()
-        out[row * 85 + 4] = 1f; out[row * 85 + 5 + 56] = 0.9f
+        out[row * 85 + 4] = 1f; out[row * 85 + 5 + 56] = chairScore
         ModelOutput(longArrayOf(1, 3549, 85), out)
     }
     private val depth = Fake { shape, _ ->
-        ModelOutput(longArrayOf(1, shape[2], shape[3]), FloatArray((shape[2] * shape[3]).toInt()) { it.toFloat() })
+        val rows = shape[2].toInt(); val columns = shape[3].toInt()
+        // With a stool: a level floor and one upright shape in the middle, inside the chair's box.
+        val plane = FloatArray(rows * columns) { i ->
+            val row = i / columns * 54 / rows; val column = i % columns * 96 / columns
+            if (!stool) i.toFloat() else if (row in 20..44 && column in 40..55) 44f else maxOf(row, 12).toFloat()
+        }
+        depthRuns.incrementAndGet()
+        ModelOutput(longArrayOf(1, shape[2], shape[3]), plane)
     }
     private val audio = Fake { _, _ -> ModelOutput(longArrayOf(1, 521), FloatArray(521).also { it[302] = hornScore }) }
     private val inference = LiveInference(LiveModelSet(detector, depth, audio), listOf(ClassSpec(56, "chair", 0.45f)))
@@ -43,6 +56,7 @@ class LiveSessionTest {
             for (j in 0 until 8) for (i in 0 until 8) for (c in 0..2) data[((y + j) * 640 + x + i) * 3 + c] = v.toByte()
         }
     }
+    private companion object { val STUCK_MS = 300L }
     private fun eventually(what: String, test: () -> Boolean) {
         val until = System.nanoTime() + 5_000_000_000
         while (!test()) { assertTrue(what, System.nanoTime() < until); Thread.sleep(2) }
@@ -109,12 +123,63 @@ class LiveSessionTest {
             assertEquals(Status.READY, s.snapshot().vision)
         }
     }
+    /** Depth keeps running while the detector is stuck, so its last boxes grow old. */
+    private fun depthOnly(s: LiveSession, frames: Int): List<LiveAlert> {
+        val alerts = mutableListOf<LiveAlert>()
+        repeat(frames) {
+            val before = depthRuns.get()
+            val capture = now.addAndGet(300_000_000)
+            now.addAndGet(20_000_000)
+            s.frame(1, capture, 0, 640, 480, noise)
+            eventually("depth ran") { depthRuns.get() > before }
+            Thread.sleep(40)
+            s.nextAlert(null)?.let(alerts::add)
+        }
+        return alerts
+    }
+    @Test fun floorWarningsNeedAFreshObjectResult() {
+        stool = true; chairScore = 0f
+        session().use { s ->
+            s.cameraStart(1, 70.0, 55.0)
+            assertEquals("the scene can warn", listOf("Obstacle, 12 o'clock."), show(s, 1, 16).map { it.text }.distinct())
+        }
+        chairScore = 0.9f
+        val stuck = CountDownLatch(1)
+        session().use { s ->
+            s.cameraStart(1, 70.0, 55.0)
+            assertFalse(show(s, 1, 8).any { it.key == "obstacle:floor" })
+            stall = stuck
+            try {
+                val alerts = depthOnly(s, 8)
+                assertTrue("warned from old boxes: $alerts", alerts.none { it.key == "obstacle:floor" })
+                assertTrue(s.snapshot().terrain.isEmpty())
+            } finally { stall = null; stuck.countDown() }
+        }
+    }
+    @Test fun speedIsNotShownForOldResults() {
+        session().use { s ->
+            s.cameraStart(1, 70.0, 55.0); show(s, 1, 5)
+            assertTrue(s.snapshot().visionFps > 1)
+            now.addAndGet(3_000_000_000)
+            assertEquals(0.0, s.snapshot().visionFps, 0.0)
+        }
+    }
     @Test fun modelsCloseOnlyAfterRunningWork() {
         val s = session(); val done = AtomicBoolean()
         s.close { done.set(true) }
         eventually("cleanup") { done.get() }
         s.frame(1, now.get(), 0, 640, 480, noise)
         assertNull(s.snapshot().vision)
+    }
+    @Test fun aStuckModelIsNotFreedWhileItRuns() {
+        val stuck = CountDownLatch(1); stall = stuck
+        val s = session(); val done = AtomicBoolean()
+        s.cameraStart(1, 70.0, 55.0); s.frame(1, now.get() - 1, 0, 640, 480, noise)
+        s.close { done.set(true) }
+        Thread.sleep(STUCK_MS)
+        assertFalse(done.get())
+        stall = null; stuck.countDown()
+        eventually("freed afterwards") { done.get() }
     }
 
     private var frames = 0L
@@ -139,6 +204,41 @@ class LiveSessionTest {
             assertEquals(listOf("Horn."), hear(s, 5, 20).map { it.text }.distinct())
             assertEquals(0, s.snapshot().audioRestarts)
         }
+    }
+    @Test fun aHornIsHeardInTheGapBetweenTwoParts() {
+        session().use { s ->
+            s.audioStart(5); hornScore = 0.9f
+            s.outputActive(true)
+            assertTrue(hear(s, 5, 40).isEmpty())
+            s.outputActive(false)
+            val alerts = hear(s, 5, (LongAnswer.LISTEN_MS / 100).toInt())
+            assertEquals(listOf("Horn."), alerts.map { it.text }.distinct())
+        }
+    }
+    @Test fun longAnswersPauseAndResume() {
+        val text = (1..30).joinToString(" ") { "This is sentence number $it." } + " " + "x".repeat(300)
+        val parts = LongAnswer.split(text)
+        assertTrue(parts.all { it.length <= LongAnswer.PART })
+        assertEquals("no text is lost", text.filter { it != ' ' }, parts.joinToString("").filter { it != ' ' })
+        val answer = LongAnswer("One. ".repeat(60), 2500)
+        val first = answer.next(0, false)
+        assertNotNull("the first part starts at once", first)
+        assertNull(answer.next(100, true)); assertNull(answer.next(5000, false)); assertNull(answer.next(7400, false))
+        assertNotNull(answer.next(7500, false))
+        val again = LongAnswer("Two words. ".repeat(40), 2500)
+        val cut = again.next(0, false); again.interrupted()
+        assertEquals("a cut-off part is repeated", cut, again.next(3000, false))
+    }
+    @Test fun anUnplayedAlertIsTriedAgainSoon() {
+        val a = AlertArbiter()
+        a.submit(alert("w", AlertSeverity.WARNING), 0)
+        val lost = a.pop(0, null)!!; a.missed(lost, 0)
+        a.submit(alert("w", AlertSeverity.WARNING), 500); assertNull("not many times a second", a.pop(500, null))
+        a.submit(alert("w", AlertSeverity.WARNING), 1000); assertNotNull(a.pop(1000, null))
+        a.submit(alert("w", AlertSeverity.WARNING), 2100); assertNull("a played one keeps its cooldown", a.pop(2100, null))
+        a.submit(alert("answer:route:1", AlertSeverity.INFO), 3000); a.submit(alert("answer::2", AlertSeverity.INFO), 3001)
+        a.cancel("answer:route:")
+        assertEquals("answer::2", a.pop(3002, null)!!.key); assertNull(a.pop(3003, null))
     }
     @Test fun ownSoundLostSamplesAndMissingClockAreNotEvidence() {
         session().use { s ->

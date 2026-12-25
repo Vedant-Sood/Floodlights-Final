@@ -33,6 +33,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
 
     public MainActivityTest() { super(MainActivity.class); }
 
+    private Object speechBefore;
+    private boolean cameraOnlyBefore;
     private boolean speakBefore, skippedBefore, knownBefore;
     private float paceBefore, heightBefore;
     private android.content.SharedPreferences settings() {
@@ -45,16 +47,18 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         DiagnosticApplication app = (DiagnosticApplication) getInstrumentation().getTargetContext().getApplicationContext();
         for (int i = 0; i < 100 && app.microphone.isBusy(); i++) SystemClock.sleep(50);
         speakBefore = settings().getBoolean("speak-alerts", false);
+        speechBefore = settings().getAll().get("speech-ok"); cameraOnlyBefore = settings().getBoolean("camera-only", false);
         paceBefore = settings().getFloat("pace-m", 0); heightBefore = settings().getFloat("phone-height-m", 0);
         skippedBefore = settings().getBoolean("pace-skipped", false); knownBefore = settings().getBoolean("voice-known", false);
-        settings().edit().putBoolean("speak-alerts", false).remove("pace-m").remove("phone-height-m").putBoolean("pace-skipped", true).putBoolean("voice-known", true).commit();
+        settings().edit().putBoolean("speech-ok", true).putBoolean("camera-only", false).putBoolean("speak-alerts", false).remove("pace-m").remove("phone-height-m").putBoolean("pace-skipped", true).putBoolean("voice-known", true).commit();
         app.videoSource = null;
     }
     @Override protected void tearDown() throws Exception {
         super.tearDown();
-        android.content.SharedPreferences.Editor edit = settings().edit().putBoolean("speak-alerts", speakBefore).putBoolean("pace-skipped", skippedBefore).putBoolean("voice-known", knownBefore);
+        android.content.SharedPreferences.Editor edit = settings().edit().putBoolean("speak-alerts", speakBefore).putBoolean("camera-only", cameraOnlyBefore).putBoolean("pace-skipped", skippedBefore).putBoolean("voice-known", knownBefore);
         if (paceBefore > 0) edit.putFloat("pace-m", paceBefore); else edit.remove("pace-m");
         if (heightBefore > 0) edit.putFloat("phone-height-m", heightBefore); else edit.remove("phone-height-m");
+        if (speechBefore == null) edit.remove("speech-ok"); else edit.putBoolean("speech-ok", (Boolean) speechBefore);
         edit.commit();
         ((DiagnosticApplication) getInstrumentation().getTargetContext().getApplicationContext()).videoSource = null;
     }
@@ -585,6 +589,99 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         click(root, "Speak alerts");
         assertNotNull(findText(root, "Spoken alerts: off."));
         assertNotNull(findText(root, "Camera: not started."));
+    }
+
+    private boolean tapDialog(String text) {
+        long until = SystemClock.uptimeMillis() + WAIT_MS;
+        while (SystemClock.uptimeMillis() < until) {
+            android.view.accessibility.AccessibilityNodeInfo window = getInstrumentation().getUiAutomation().getRootInActiveWindow();
+            if (window != null) for (android.view.accessibility.AccessibilityNodeInfo node : window.findAccessibilityNodeInfosByText(text))
+                if (node.isClickable() && node.getText() != null && text.equalsIgnoreCase(node.getText().toString()))
+                    return node.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
+            SystemClock.sleep(100);
+        }
+        return false;
+    }
+
+    public void testSpeechWaitsForConsent() throws Throwable {
+        settings().edit().remove("speech-ok").commit();
+        View root = getActivity().getWindow().getDecorView();
+        android.widget.Switch speak = (android.widget.Switch) findText(root, "Speak alerts");
+        click(root, "Speak alerts");
+        assertTrue("no question", tapDialog("Do not allow"));
+        long until = SystemClock.uptimeMillis() + WAIT_MS;
+        while (!settings().contains("speech-ok") && SystemClock.uptimeMillis() < until) SystemClock.sleep(50);
+        assertFalse(settings().getBoolean("speech-ok", true));
+        getInstrumentation().waitForIdleSync();
+        assertFalse("still on after a refusal", speak.isChecked());
+        assertNotNull(findText(root, "Spoken alerts: off."));
+        // Only the switch asks again; answers stay on the screen.
+        click(root, "Start guidance");
+        assertNotNull(findText(root, "Choose where to go first."));
+        assertNotNull(findText(root, "Spoken alerts: off."));
+        click(root, "Speak alerts");
+        assertTrue("the switch did not ask again", tapDialog("Allow"));
+        waitForStart(root, "Spoken alerts: ready", "Spoken alerts: unavailable");
+        assertTrue(settings().getBoolean("speech-ok", false));
+        assertTrue(speak.isChecked());
+        click(root, "Speak alerts");
+    }
+
+    /** A silent stand-in for the tone; no hazard words are spoken. */
+    public void testAlertThatExpiresDuringItsToneIsNotSpoken() throws Throwable {
+        android.content.Context context = getActivity();
+        android.media.AudioManager audio = (android.media.AudioManager) context.getSystemService(android.content.Context.AUDIO_SERVICE);
+        int volume = audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
+        java.util.concurrent.atomic.AtomicReference<String> said = new java.util.concurrent.atomic.AtomicReference<>("");
+        java.util.concurrent.atomic.AtomicReference<org.floodlight.replay.live.AlertVoice> made = new java.util.concurrent.atomic.AtomicReference<>();
+        java.util.concurrent.atomic.AtomicBoolean played = new java.util.concurrent.atomic.AtomicBoolean();
+        try {
+            audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, 0, 0);
+            runTestOnUiThread(() -> made.set(new org.floodlight.replay.live.AlertVoice(context, new android.os.Handler(android.os.Looper.getMainLooper()),
+                    earcon -> new org.floodlight.replay.live.AlertVoice.Tone() {
+                        @Override public boolean start() { return true; }
+                        @Override public void stop() { }
+                        @Override public void release() { }
+                    }, active -> kotlin.Unit.INSTANCE, status -> { said.set(status); return kotlin.Unit.INSTANCE; })));
+            runTestOnUiThread(() -> played.set(made.get().play(soon())));
+            assertFalse("a muted alert was reported as played", played.get());
+            assertNull(made.get().getPlaying());
+            audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, 1, 0);
+            runTestOnUiThread(() -> played.set(made.get().play(soon())));
+            assertTrue(said.get(), played.get());
+            long until = SystemClock.uptimeMillis() + 5000;
+            while (!said.get().startsWith("alert was too old") && SystemClock.uptimeMillis() < until) SystemClock.sleep(20);
+            assertEquals("alert was too old to speak after its tone.", said.get());
+            runTestOnUiThread(() -> assertNull(made.get().getPlaying()));
+        } finally {
+            audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, volume, 0);
+            runTestOnUiThread(() -> { if (made.get() != null) made.get().close(); });
+        }
+    }
+    private static org.floodlight.replay.live.LiveAlert soon() {
+        return new org.floodlight.replay.live.LiveAlert("Test only.", org.floodlight.replay.live.AlertSeverity.WARNING, "test", 0,
+                SystemClock.elapsedRealtime() + 20, null, org.floodlight.replay.live.AlertSeverity.WARNING.getEarcon());
+    }
+
+    public void testCameraOnlyModeLeavesTheMicrophoneOff() throws Throwable {
+        shell("pm grant org.floodlight.replay android.permission.CAMERA");
+        shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        if (!modelsPackaged(activity)) return;
+        click(root, "Camera only, no sounds");
+        click(root, "Start");
+        waitForText(root, "Watching, not listening");
+        SystemClock.sleep(6000);
+        String results = waitForStart(root, "Objects: ");
+        report("camera_only", results);
+        assertFalse(results, results.contains("Objects: unavailable") || results.contains("Objects: waiting"));
+        assertTrue(results, results.contains("Sounds: off, camera only."));
+        assertNotNull("the microphone was used", findText(root, "Microphone: not started."));
+        assertFalse(findText(root, "Camera only, no sounds").isEnabled());
+        click(root, "Stop");
+        waitForText(root, "Stopped");
+        assertTrue(findText(root, "Camera only, no sounds").isEnabled());
     }
 
     public void testLiveAiRunsAndStopsWithTheForeground() throws Throwable {

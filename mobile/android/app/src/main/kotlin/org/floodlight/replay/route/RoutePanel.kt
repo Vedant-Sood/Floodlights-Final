@@ -28,6 +28,8 @@ class RoutePanel(private val context: Context, private val ui: Ui, page: LinearL
         /** Runs the action if precise location is allowed, asking first when needed. */
         fun withLocation(action: (Boolean) -> Unit)
         fun say(text: String)
+        /** Drops route directions that are waiting or being spoken. */
+        fun hush()
         fun buzz()
         fun active(on: Boolean)
         fun paceM(): Double?
@@ -186,7 +188,7 @@ class RoutePanel(private val context: Context, private val ui: Ui, page: LinearL
         if (!on) return
         manager.removeUpdates(listener)
         on = false; run++; guide = null; deviation = null; practice = null; planning = false
-        host.active(false)
+        host.active(false); host.hush()
         cue.text = message; position.text = "Location is off."
         paint()
     }
@@ -216,7 +218,7 @@ class RoutePanel(private val context: Context, private val ui: Ui, page: LinearL
             handler.post {
                 planning = false
                 if (mine != run || !on) return@post
-                if (planned == null) { if (!again) stop("No walking route to ${target.name} is known from here."); return@post }
+                if (planned == null) { if (!again) { stop("No walking route to ${target.name} is known from here."); host.say(cue.text.toString()) }; return@post }
                 route = planned; guideAlong(planned, source)
                 tell((if (again) "New route planned: about " else "Route to ${target.name}: about ") + "${distance(planned.totalM)}. ${Guidance.CAUTION}")
             }
@@ -237,7 +239,8 @@ class RoutePanel(private val context: Context, private val ui: Ui, page: LinearL
             else -> show(current.next)
         }
         if (message == "Off route. Guidance paused." && destination != null) plan(fix.at, true)
-        if (current.arrived) stop(cue.text.toString())
+        // Stopping drops older directions, so the last one is said afterwards.
+        if (current.arrived) { stop(cue.text.toString()); host.say(cue.text.toString()) }
     }
 
     /** Called several times a second while the screen is visible. */

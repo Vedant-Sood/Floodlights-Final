@@ -166,7 +166,7 @@ public final class MainActivity extends ComponentActivity {
         });
         ui.text(layout, "Replays and sensor checks for testers. They use made-up data unless they name the camera or microphone.", 17f, Ui.SOFT, false, 4);
         livePanel = new LivePanel(this, ui, assist, settings, liveCapture, handler, new LivePanel.Host() {
-            @Override public void startSensors() { startLiveSensors(); }
+            @Override public void startSensors(boolean sound) { startLiveSensors(sound); }
             @Override public void stopSensors() { MainActivity.this.stopSensors(); }
             @Override public void keepScreenOn(boolean on) {
                 assistOn = on;
@@ -193,7 +193,8 @@ public final class MainActivity extends ComponentActivity {
                 startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), ROUTE_FILE);
             }
             @Override public void withLocation(Function1<? super Boolean, Unit> action) { askLocation(action); }
-            @Override public void say(String text) { livePanel.tell(text); }
+            @Override public void say(String text) { livePanel.tell(text, 8000, "route"); }
+            @Override public void hush() { livePanel.cancel("route"); }
             @Override public void buzz() { buzz.warn(); }
             @Override public Double paceM() { return pacePanel.getPaceM(); }
             @Override public void active(boolean on) { routeOn = on; keepAwake(); }
@@ -201,7 +202,7 @@ public final class MainActivity extends ComponentActivity {
         ui.text(assist, "Use it only while standing or sitting still, with someone beside you and away from traffic. It gives no crossing advice. Keep using your cane or guide dog.", 16f, Ui.SOFT, false, 20);
         voicePanel = new VoicePanel(this, ui, shell.getDock(), handler, buzz, livePanel, toolsPanel, routePanel, pacePanel, new VoicePanel.Host() {
             @Override public void microphone(Function1<? super Boolean, Unit> ready) { askMicrophone(ready); }
-            @Override public void done() { if (voiceMicrophone) { voiceMicrophone = false; if (!livePanel.isOn()) stopAudio(); } }
+            @Override public void done() { if (voiceMicrophone) { voiceMicrophone = false; if (!livePanel.isOn() || livePanel.getCameraOnly()) stopAudio(); } }
             @Override public void show(String page) { shell.show(page); }
         });
         if (state == null) handler.postDelayed(() -> { if (resumed) voicePanel.welcome(); }, 1200);
@@ -210,7 +211,7 @@ public final class MainActivity extends ComponentActivity {
         addPractice(settings);
         addCommands(settings);
         ui.heading(settings, "Privacy", 22f, 24);
-        ui.text(ui.card(settings, 12, Ui.SURFACE), "Pictures and sound stay in this phone's memory and are discarded right away. Nothing seen or heard is saved, and the app has no internet permission. Location is used only while route guidance or an outdoor pace measurement runs. Your settings, pace length and phone height are saved on this phone.", 17f, Ui.SOFT, false, 0);
+        ui.text(ui.card(settings, 12, Ui.SURFACE), "Pictures and sound stay in this phone's memory and are discarded right away. Nothing seen or heard is saved, and the app has no internet permission. If you allow speech, words to be spoken go to this phone's separate speech app, including text read from pages. Location is used only while route guidance or an outdoor pace measurement runs. Your settings, pace length and phone height are saved on this phone.", 17f, Ui.SOFT, false, 0);
         Button run = button(layout, "Run offline replay");
         status = statusView(layout);
         status.setText("Ready to run synthetic replay.");
@@ -546,8 +547,11 @@ public final class MainActivity extends ComponentActivity {
         return ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED;
     }
 
-    private void startLiveSensors() {
-        if (granted(Manifest.permission.CAMERA) && granted(Manifest.permission.RECORD_AUDIO)) startGrantedSensors();
+    private void startLiveSensors(boolean sound) {
+        if (!sound) {
+            if (granted(Manifest.permission.CAMERA)) startGrantedSensors();
+            else requestPermissions(new String[]{Manifest.permission.CAMERA}, LIVE_REQUEST);
+        } else if (granted(Manifest.permission.CAMERA) && granted(Manifest.permission.RECORD_AUDIO)) startGrantedSensors();
         else requestPermissions(new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO}, LIVE_REQUEST);
     }
 
@@ -555,6 +559,7 @@ public final class MainActivity extends ComponentActivity {
     private void startGrantedSensors() {
         if (granted(Manifest.permission.CAMERA)) startSensor(CAMERA_REQUEST);
         else cameraStatus.setText("Camera: permission denied; check unavailable.");
+        if (livePanel.getCameraOnly()) return;
         if (granted(Manifest.permission.RECORD_AUDIO)) startSensor(AUDIO_REQUEST);
         else audioStatus.setText("Microphone: permission denied; check unavailable.");
     }

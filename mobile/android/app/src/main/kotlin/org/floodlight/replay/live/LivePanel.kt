@@ -1,5 +1,7 @@
 package org.floodlight.replay.live
 
+import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.os.Build
@@ -41,7 +43,7 @@ class LivePanel(
 ) {
     interface Host {
         /** Starts permitted sensors or asks for permission; the panel only consumes their data. */
-        fun startSensors()
+        fun startSensors(sound: Boolean)
         fun stopSensors()
         fun keepScreenOn(on: Boolean)
         fun paceM(): Double?
@@ -68,6 +70,9 @@ class LivePanel(
     private val settingsStore = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val toggle: Button
     private val speak: Switch
+    private val quiet: Switch
+    /** True when Assist must not listen for sounds. Spoken commands still use the microphone. */
+    val cameraOnly: Boolean get() = quiet.isChecked
     private val status: TextView
     private val note: TextView
     private val speechStatus: TextView
@@ -92,15 +97,19 @@ class LivePanel(
                 if (this@LivePanel.state == State.OFF) start() else stop(STOPPED)
             }
         }
-        paintToggle()
         val how = ui.card(assist)
         speak = ui.switch(how, "Speak alerts")
         ui.switch(how, "Vibrate with alerts").apply { isChecked = buzz.on; setOnCheckedChangeListener { _, on -> buzz.on = on; if (on) buzz.warn() } }
+        quiet = ui.switch(how, "Camera only, no sounds").apply {
+            isChecked = settingsStore.getBoolean(CAMERA_ONLY, false)
+            setOnCheckedChangeListener { _, on -> settingsStore.edit().putBoolean(CAMERA_ONLY, on).apply() }
+        }
 
         alertCard = ui.card(assist)
         alertLabel = ui.text(alertCard, "Latest alert", 16f, Ui.SOFT)
         alertText = ui.text(alertCard, NO_ALERT, 28f, bold = true)
 
+        paintToggle()
         val around = ui.card(assist)
         ui.heading(around, "Around you")
         objectsText = row(around, "Objects")
@@ -111,7 +120,7 @@ class LivePanel(
         ui.heading(settings, "Spoken alerts", top = 20)
         val speech = ui.card(settings, 12)
         ui.text(speech, "Alerts are a short tone and a phrase such as “Chair, 12 o'clock.” The words go to this phone's " +
-            "own speech engine, which is a separate app. Only voices that work without the internet are used.", 17f, Ui.SOFT)
+            "own speech engine, which is a separate app. Floodlight picks only voices that say they work without the internet, but it cannot check what that app does.", 17f, Ui.SOFT)
         ui.button(speech, "Play example alert").setOnClickListener { playExample() }
         speechStatus = ui.status(speech, "Spoken alerts: off.")
 
@@ -125,7 +134,7 @@ class LivePanel(
             settingsStore.edit().putBoolean(SPEAK, on).apply()
             // A voice opened for an answer is replaced, so its status is shown.
             closeVoice()
-            if (on) openVoice()
+            if (on) { if (allowed) openVoice() else handler.post { ask(null) } }
         }
         speak.isChecked = settingsStore.getBoolean(SPEAK, false)
     }
@@ -138,6 +147,7 @@ class LivePanel(
     private fun paintToggle() {
         val off = state == State.OFF
         toggle.text = if (off) START else STOP
+        quiet.isEnabled = off // Applies from the next start.
         ui.paint(toggle, true, if (off) Ui.ACCENT else Ui.DANGER, 26f, 28)
     }
     private fun say(title: String, detail: String) { status.text = title; note.text = detail }
@@ -192,7 +202,7 @@ class LivePanel(
         opened.lookForSmall(wantSmall)
         updateRanger()
         if (cameraGeneration >= 0) opened.cameraStart(cameraGeneration, fov.first, fov.second)
-        if (audioGeneration >= 0) opened.audioStart(audioGeneration)
+        if (audioGeneration >= 0 && !cameraOnly) opened.audioStart(audioGeneration)
         capture.setSink(object : LiveCapturePipeline.Sink {
             override fun wantsFrame() = opened.wantsFrame()
             override fun camera(generation: Long, captureNs: Long, rotation: Int, width: Int, height: Int, bgr: ByteArray) {
@@ -204,8 +214,8 @@ class LivePanel(
         })
         capture.setEnabled(true)
         host.keepScreenOn(true)
-        say(RUNNING, "Experimental. It can miss hazards. Silence never means the way is clear.")
-        host.startSensors()
+        say(if (cameraOnly) WATCHING else RUNNING, "Experimental. It can miss hazards. Silence never means the way is clear.")
+        host.startSensors(!cameraOnly)
     }
 
     /** Safe to call in any state. Loaded models are freed after running work returns. */
@@ -216,7 +226,7 @@ class LivePanel(
         state = State.OFF; borrowed = false
         posture.stop()
         capture.setSink(null)
-        voice?.stop()
+        voice?.stop(); long = null
         session?.let { ended -> val weights = active; ended.close { weights?.close() } }
         // A spoken command may have started the microphone before the models loaded.
         host.stopSensors()
@@ -235,19 +245,19 @@ class LivePanel(
         if (cameraGeneration >= 0) session?.cameraStart(cameraGeneration, horizontal, vertical)
     }
     fun cameraStarted(generation: Long) { cameraGeneration = generation; session?.cameraStart(generation, fov.first, fov.second) }
-    fun audioStarted(generation: Long) { audioGeneration = generation; session?.audioStart(generation) }
+    fun audioStarted(generation: Long) { audioGeneration = generation; if (!cameraOnly) session?.audioStart(generation) }
     fun cameraStopped() { cameraGeneration = -1; session?.cameraStop() }
     fun audioStopped() { audioGeneration = -1; session?.audioStop() }
 
     /** Stops a spoken alert. Returns false when none was playing. */
-    fun silence(): Boolean { val speaking = voice?.playing != null; waiting = null; voice?.stop(); return speaking }
+    fun silence(): Boolean { val speaking = voice?.playing != null; waiting = null; long = null; voice?.stop(); return speaking }
     /** While the app listens for a command, only hazard warnings are spoken. */
     var listening = false
 
     private fun openVoice() {
         if (voice == null) voice = AlertVoice(context, handler, toneFactory, { session?.outputActive(it) },
-            { if (speak.isChecked) speechStatus.text = "Spoken alerts: $it" })
-        if (speak.isChecked) speechStatus.text = "Spoken alerts: starting the speech engine."
+            { if (speak.isChecked && allowed) speechStatus.text = "Spoken alerts: $it" })
+        if (speak.isChecked) speechStatus.text = if (allowed) "Spoken alerts: starting the speech engine." else "Spoken alerts: waiting for your permission."
     }
     private fun closeVoice() { voice?.close(); voice = null; speechStatus.text = "Spoken alerts: off." }
 
@@ -266,6 +276,36 @@ class LivePanel(
 
     fun turnOn() { if (state == State.OFF) start() }
     fun speakAlerts(on: Boolean) { speak.isChecked = on }
+
+    private val allowed: Boolean get() = settingsStore.getBoolean(SPEECH_OK, false)
+    private var question: AlertDialog? = null
+    /** Dismissed without an answer; asked again the next time the app opens. */
+    private var putOff = false
+    /**
+     * Asks once before any words from the camera, microphone or route go to the phone's speech
+     * engine. Only this fixed question is spoken before the answer, for people who cannot see it.
+     */
+    private fun ask(then: String?) {
+        if (question != null || (context as? Activity)?.let { it.isFinishing || it.isDestroyed } == true) return
+        val dialog = AlertDialog.Builder(context).setTitle("Let Floodlight speak?").setMessage(QUESTION)
+            .setPositiveButton("Allow") { _, _ -> answered(true, then) }
+            .setNegativeButton("Do not allow") { _, _ -> answered(false, null) }
+            .setOnCancelListener { question = null; putOff = true; speak.isChecked = false; closeVoice() }.create()
+        question = dialog
+        dialog.show()
+        if (!screenReader()) { openVoice(); voice?.play(LiveAlert(QUESTION, AlertSeverity.INFO, AlertVoice.ANSWER + "ask", 0, Long.MAX_VALUE)) }
+    }
+    private fun answered(yes: Boolean, then: String?) {
+        question = null
+        settingsStore.edit().putBoolean(SPEECH_OK, yes).apply()
+        // A fresh voice reports its status again.
+        closeVoice()
+        if (!yes) { speak.isChecked = false; return }
+        openVoice()
+        then?.let { tell(it) }
+    }
+    private fun screenReader() = (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager).isTouchExplorationEnabled
+
     /** Copies pictures for a tool. Camera thread; the bytes may be used only during the call. */
     @Volatile var peek: ((turn: Int, width: Int, height: Int, bgr: ByteArray) -> Unit)? = null
 
@@ -282,20 +322,38 @@ class LivePanel(
     fun findable(): List<String> = try { (labels("coco-labels.csv") + labels("findable-labels.csv")).map { it.label }.filter { it !in ROAD }.sorted() } catch (_: java.io.IOException) { emptyList() }
 
     /** Speaks an answer the user asked for. Hazard warnings go first. A running screen reader reads the page itself. */
-    @JvmOverloads fun tell(text: String, forMs: Long = 8000) {
-        last = text
-        if (listening) return
-        val reader = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
-        if (reader.isTouchExplorationEnabled) return
+    @JvmOverloads fun tell(text: String, forMs: Long = 8000, topic: String = "") {
+        last = text; lastTopic = topic
+        if (listening || screenReader()) return
+        if (!allowed) { if (!settingsStore.contains(SPEECH_OK) && !putOff) ask(text); return }
         if (voice == null) openVoice()
+        // Without the microphone there is nothing to miss, so no gaps are needed.
+        val gaps = session != null && audioGeneration >= 0 && !cameraOnly
+        if (gaps && text.length > LongAnswer.PART) { long = LongAnswer(text.take(3500), LongAnswer.LISTEN_MS); return }
+        send(text.take(3500), forMs, topic)
+    }
+    private fun send(text: String, forMs: Long, topic: String) {
         val now = SystemClock.elapsedRealtime()
-        val cue = LiveAlert(text.take(3500), AlertSeverity.INFO, AlertVoice.ANSWER + ++answers, now, now + forMs)
+        val cue = LiveAlert(text, AlertSeverity.INFO, "${AlertVoice.ANSWER}$topic:${++answers}", now, now + forMs)
         session?.announce(cue) ?: run { waiting = cue }
     }
+    /** Drops answers about [topic] that are waiting or being spoken. */
+    fun cancel(topic: String) {
+        val prefix = "${AlertVoice.ANSWER}$topic:"
+        session?.cancel(prefix)
+        if (waiting?.key?.startsWith(prefix) == true) waiting = null
+        if (voice?.key?.startsWith(prefix) == true) voice?.stop()
+        if (lastTopic == topic) { last = "Nothing to repeat."; lastTopic = "" }
+    }
+    private var long: LongAnswer? = null
+    private var lastTopic = ""
     private var last = "Nothing to repeat."
     fun again() { silence(); tell(last) }
     private var answers = 0L
     private var waiting: LiveAlert? = null
+
+    private var missed: String? = null
+    private var missedMs = 0L
 
     /** Called several times a second while the screen is visible. */
     fun tick() {
@@ -305,11 +363,25 @@ class LivePanel(
             else if (output.playing == null) { waiting = null; output.play(cue) }
         }
         val current = session ?: return
+        long?.next(SystemClock.elapsedRealtime(), voice?.key != null)?.let { send(it, 30_000, LONG) }
+        val before = voice?.key
         val alert = current.nextAlert(voice?.playing)
         if (alert != null) {
             val answer = alert.key.startsWith(AlertVoice.ANSWER)
-            if (!answer) { showAlert(alert); if (alert.severity == AlertSeverity.CRITICAL) buzz.stop() else buzz.warn() }
-            if (if (answer) !listening else speak.isChecked) voice?.play(alert)
+            if (!answer) {
+                showAlert(alert)
+                // A repeat only because the last one was not played does not vibrate again so soon.
+                val id = "${alert.key} ${alert.severity}"; val at = SystemClock.elapsedRealtime()
+                if (id != missed || at - missedMs >= alert.severity.cooldownMs) {
+                    missed = null; if (alert.severity == AlertSeverity.CRITICAL) buzz.stop() else buzz.warn()
+                }
+                val output = voice
+                if (speak.isChecked && allowed && output != null) {
+                    if (before?.startsWith("${AlertVoice.ANSWER}$LONG:") == true) long?.interrupted()
+                    if (output.play(alert)) missed = null
+                    else { current.missed(alert); if (missed == null) { missed = id; missedMs = at } }
+                }
+            } else if (!listening && voice?.play(alert) == false) long = null
         }
         val now = SystemClock.elapsedRealtime()
         if (now - lastRender < 500) return
@@ -340,6 +412,7 @@ class LivePanel(
             else -> "Depth: " + s.terrain.joinToString("; ") + "."
         }
         lines += when {
+            cameraOnly -> "Sounds: off, camera only."
             s.audio == null -> "Sounds: waiting for the microphone."
             s.audio == Status.BUSY -> "Sounds: paused during the app's own sound."
             s.audio != Status.READY -> "Sounds: unavailable (${s.audio.name.lowercase(Locale.ROOT)})."
@@ -381,7 +454,7 @@ class LivePanel(
         }
         put(objectsText, s.issue?.text ?: line(s.vision, s.objects.map { it.replace(PERCENT, "") }, "Nothing recognized"))
         put(floorText, if (heat >= 3) "Paused; the phone is hot" else line(s.depth, s.terrain, "Nothing recognized"))
-        put(soundsText, line(s.audio, s.sounds, "No warning sounds recognized"))
+        put(soundsText, if (cameraOnly) "Off, camera only" else line(s.audio, s.sounds, "No warning sounds recognized"))
     }
 
     private fun runCheck() {
@@ -406,16 +479,23 @@ class LivePanel(
         }
     }
 
-    fun destroy() { stop(); closeVoice(); loader.shutdown() }
+    fun destroy() { question?.dismiss(); question = null; stop(); closeVoice(); loader.shutdown() }
 
     private companion object {
         const val START = "Start"
         const val STOP = "Stop"
         const val OFF = "Off"
+        const val WATCHING = "Watching, not listening"
         const val RUNNING = "Watching and listening"
         const val STOPPED = "Stopped"
         const val NO_ALERT = "No alerts yet"
         const val SPEAK = "speak-alerts"
+        const val CAMERA_ONLY = "camera-only"
+        const val SPEECH_OK = "speech-ok"
+        const val LONG = "long"
+        const val QUESTION = "To speak, Floodlight sends words to this phone's speech app, which is made by another company. " +
+            "They include text it reads from pages and signs, and what it heard you say. Floodlight has no internet access, but it cannot check what the speech app does. " +
+            "Choose Allow or Do not allow. You can change this later with the Speak alerts switch."
         private val ROAD = setOf("traffic light", "car", "bus", "truck", "train", "motorcycle")
         val PERCENT = Regex(" [0-9]+ percent")
     }

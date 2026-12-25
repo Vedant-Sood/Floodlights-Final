@@ -5,6 +5,24 @@ supplements a cane or guide dog and is never a route-safety or crossing
 authority. Test only in a supervised, stationary setting away from traffic.
 Silence and synthetic replay success are not evidence of a clear path.
 
+## Current state, December 2026
+
+The app now runs real object, depth, sound, reading, room and speech models on a phone.
+See the [Android README](../mobile/android/README.md) for what it does and
+[PERFORMANCE](PERFORMANCE.md) for phone timings. No milestone below is complete. In particular:
+
+- Phone checks were run on one phone by the developers. The test log does not record the app
+  file's hash, so results are tied to a commit only by the written notes.
+- The emulator tests on GitHub have no model files, so tests that need models end early there.
+- The one microphone trial of spoken commands understood 0 of 3. They are not reliable.
+- The room rule was tuned on the same photos used to check it. No separate test exists.
+- Object speed was below the goal of 10 results per second.
+- Distances in paces use the latest tilt of the phone and assume a level floor. They have not
+  been compared with a tape measure.
+- B-006 is open. The phone's speech engine and Windows have no network evidence.
+
+The sections below are older and describe the revisions they name.
+
 ## Status and source of evidence
 
 - **Implemented and exercised:** the `0ff3a9a` Android branch implements only

@@ -22,6 +22,15 @@ class AlertArbiter {
 
     fun clear() { queue.clear(); played.clear() }
 
+    /** Forgets waiting alerts whose key starts with [prefix]. */
+    fun cancel(prefix: String) { queue.removeAll { it.alert.key.startsWith(prefix) } }
+
+    /** The alert could not be played, so a repeat may be tried after [RETRY_MS] instead of the full cooldown. */
+    fun missed(alert: LiveAlert, nowMs: Long) {
+        val item = played[alert.key]?.takeIf { it.alert === alert } ?: return
+        played[alert.key] = Item(alert, minOf(item.atMs, nowMs - alert.severity.cooldownMs + RETRY_MS), item.order)
+    }
+
     fun submit(alert: LiveAlert, nowMs: Long) {
         queue.add(Item(alert, nowMs, sequence++))
         if (queue.size > 64) queue.remove(queue.maxWith(ORDER))
@@ -47,7 +56,8 @@ class AlertArbiter {
             return alert
         }
     }
-    private companion object {
-        val ORDER = compareByDescending<Item> { it.alert.severity }.thenBy { it.atMs }.thenBy { it.order }
+    companion object {
+        const val RETRY_MS = 1000L
+        private val ORDER = compareByDescending<Item> { it.alert.severity }.thenBy { it.atMs }.thenBy { it.order }
     }
 }

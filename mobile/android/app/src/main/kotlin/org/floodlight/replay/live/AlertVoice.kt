@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
@@ -43,6 +44,9 @@ class AlertVoice(
     /** Severity now playing, or null. */
     var playing: AlertSeverity? = null
         private set
+    /** Key now playing or waiting for the speech engine, or null. */
+    var key: String? = null
+        private set
 
     init {
         engine = TextToSpeech(context.applicationContext) { status -> handler.post { ready(status) } }
@@ -77,27 +81,34 @@ class AlertVoice(
         held?.let { held = null; play(it) }
     }
 
-    fun play(alert: LiveAlert) {
-        if (closed) return
+    /** Returns false when nothing was played, such as with the volume muted. */
+    fun play(alert: LiveAlert): Boolean {
+        if (closed) return false
         stop()
         // Answers the user asked for wait for the engine and need no tone.
         val quiet = alert.key.startsWith(ANSWER)
-        if (quiet && !settled) { held = alert; return }
+        if (quiet && !settled) { held = alert; key = alert.key; return true }
         if (manager.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 || manager.isStreamMute(AudioManager.STREAM_MUSIC)) {
-            onStatus("media volume is muted. Alert not played."); return
+            onStatus("media volume is muted. Alert not played."); return false
         }
-        if (!takeFocus()) { onStatus("audio is in use by another app. Alert not played."); return }
+        if (!takeFocus()) { onStatus("audio is in use by another app. Alert not played."); return false }
         val mine = ++token
-        playing = alert.severity
+        playing = alert.severity; key = alert.key
         onActive(true)
         val sound = if (quiet) null else try { tone.create(alert.earcon) } catch (_: RuntimeException) { null }
         current = sound
         val started = try { sound?.start() == true } catch (_: RuntimeException) { false }
         if (!started && !quiet) onStatus("alert tones unavailable. Check the audio output.")
         val pause = if (started) alert.earcon.pcm16().size * 1000L / Earcon.RATE + 60 else 0
-        handler.postDelayed({ if (mine == token) speak(alert.text, mine) }, pause)
+        handler.postDelayed({
+            if (mine != token) return@postDelayed
+            // The tone takes time; what it announces may be over by now.
+            if (!quiet && SystemClock.elapsedRealtime() >= alert.expiresMs) { onStatus("alert was too old to speak after its tone."); stop() }
+            else speak(alert.text, mine)
+        }, pause)
         // A silent engine must not block later alerts.
         handler.postDelayed({ if (mine == token) stop() }, pause + 5000 + 90L * alert.text.length)
+        return true
     }
 
     private fun speak(text: String, mine: Long) {
@@ -111,7 +122,7 @@ class AlertVoice(
     private fun finish(id: String?) { if (id == token.toString()) stop() }
 
     fun stop() {
-        held = null
+        held = null; key = null
         if (playing == null) return
         token++; playing = null
         try { engine?.stop() } catch (_: RuntimeException) { }
