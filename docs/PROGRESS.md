@@ -272,3 +272,8 @@ job is not yet exercised on Windows and its hard-crash gap remains open.
 - Android spoken commands use Whisper base.en with Vosk limited to the app's own phrases.
   Commands that start or stop something need both to agree or a spoken yes. Distances use
   the tilt at the moment of the picture. Phone test logs name the app and model files.
+
+- Android says aloud when the camera, floor checks or microphone stop being useful, reminds
+  the user while it lasts and says when they work again. Failed starts and heat stops are
+  spoken too. Checked with fakes and by stopping the microphone results on one phone; the
+  real camera was not covered and no user has tried it.

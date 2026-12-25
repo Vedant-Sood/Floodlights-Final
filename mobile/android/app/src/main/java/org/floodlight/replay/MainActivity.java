@@ -95,7 +95,7 @@ public final class MainActivity extends ComponentActivity {
     private ImageAnalysis imageAnalysis;
     private AudioProbe audioProbe;
     private ToneProbe toneProbe;
-    private LivePanel livePanel;
+    LivePanel livePanel; // Also read by the phone tests.
     private RoutePanel routePanel;
     private PacePanel pacePanel;
     private ToolsPanel toolsPanel;

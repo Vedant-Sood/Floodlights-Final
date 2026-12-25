@@ -62,6 +62,11 @@ stationary and supervised.
   with camera and sound together. Spoken commands still use the microphone when pressed.
 - Floor and obstacle warnings need an object result from about the same moment. If object
   detection stalls, they stop instead of using old boxes.
+- When the camera is dark, blocked or gives no results, when floor checks stop, or when the
+  microphone gives nothing, the app says so after about four seconds, with its own tone and
+  one long pulse. It reminds you every minute and says when it works again. It also says when
+  Assist could not start or stopped because the phone was too hot. These checks can miss
+  problems: a smeared lens or a covered microphone may still look usable.
 - Leaving the app stops everything. Nothing restarts by itself.
 - **Run AI model check** compares the phone with stored desktop results for one
   generated picture and tone. It is not an accuracy test.
@@ -81,7 +86,7 @@ longer run, set `adb shell setprop debug.floodlight.minutes 6` before running
   counts, measure the distance and enter it. Alerts then say, for example, "Chair, 12
   o'clock, about 4 paces." This assumes a flat floor and a known phone height, and can be
   wrong by several paces. Nothing is said about paces until this is done.
-- **Spoken commands** are an early version on every page. They often mishear and do not
+- **Spoken commands** are an early version on every page. They often mishear and
   may not understand Indian accents. Hold the volume-up button, press a headset button
   or select **Speak a command**. The phone ticks, listens until you stop talking, and ticks
   again. Say "help" for the list. Examples: "read text", "find my cup", "find the bathroom",
@@ -96,7 +101,8 @@ longer run, set `adb shell setprop debug.floodlight.minutes 6` before running
   restaurants and shops when they are in view. It cannot find doors. Answers can be wrong. Do not use them for medicine, money or
   road signs. Reading, spoken commands and rooms need more model files; see MODELS.md. In the dark a picture can
   take several seconds because of the flash.
-- Alerts also vibrate: two short pulses for a warning and three long ones for stop.
+- Alerts also vibrate: two short pulses for a warning, three long ones for stop and one long
+  one when sensing is limited.
 - Another camera can be added by implementing `capture/VideoSource.kt` and setting
   `DiagnosticApplication.videoSource`. The source supplies JPEG pictures and how old each
   one is. `JpegStream` splits pictures out of a Bluetooth, USB or network stream. No such

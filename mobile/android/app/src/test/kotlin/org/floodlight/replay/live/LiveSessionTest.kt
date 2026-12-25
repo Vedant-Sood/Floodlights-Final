@@ -185,6 +185,18 @@ class LiveSessionTest {
         eventually("freed afterwards") { done.get() }
     }
 
+    @Volatile private var level: Short = 1000
+    @Test fun aBlockedMicrophoneIsNotTakenForQuiet() {
+        session().use { s ->
+            s.audioStart(5); hear(s, 5, 20)
+            assertFalse(s.snapshot().silent)
+            level = 0; hear(s, 5, 20)
+            assertTrue(s.snapshot().silent)
+            level = 1; hear(s, 5, 20)
+            assertFalse("very quiet is not blocked", s.snapshot().silent)
+        }
+    }
+
     private var frames = 0L
     private fun hear(s: LiveSession, generation: Long, blocks: Int, skip: Int = 0, anchored: Boolean = true): List<LiveAlert> {
         val alerts = mutableListOf<LiveAlert>()
@@ -192,7 +204,7 @@ class LiveSessionTest {
         repeat(blocks) {
             now.addAndGet(100_000_000)
             val start = frames; frames += 1600
-            s.audio(generation, ShortArray(1600) { 1000 }, 1600, start, if (anchored) frames else -1, if (anchored) now.get() else -1)
+            s.audio(generation, ShortArray(1600) { level }, 1600, start, if (anchored) frames else -1, if (anchored) now.get() else -1)
             eventually("block processed") { s.idle() }
             s.nextAlert(null)?.let(alerts::add)
         }

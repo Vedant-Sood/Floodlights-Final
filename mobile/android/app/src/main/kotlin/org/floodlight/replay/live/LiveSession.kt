@@ -45,6 +45,8 @@ data class LiveSnapshot(
     val issue: FrameIssue?, val cameraStable: Boolean,
     val depth: Status?, val depthAgeMs: Long, val depthMs: Long, val terrain: List<String>,
     val audio: Status?, val audioAgeMs: Long, val audioMs: Long, val sounds: List<String>, val audioRestarts: Int,
+    /** Every sample was exactly zero, as Android delivers while the microphone is blocked. */
+    val silent: Boolean = false,
 )
 
 /**
@@ -125,6 +127,7 @@ class LiveSession(
     private var audioTook = 0L
     private var sounds: List<String> = emptyList()
     private var audioRestarts = 0
+    private var silent = false
     private var outputUntilNs = 0L
 
     fun cameraStart(generation: Long, landscapeHfovDeg: Double, landscapeVfovDeg: Double) {
@@ -144,7 +147,7 @@ class LiveSession(
     }
     fun audioStop() {
         audioGeneration = -1
-        synchronized(lock) { audioStatus = null; audioAt = -1; sounds = emptyList(); arbiter.clear() }
+        synchronized(lock) { audioStatus = null; audioAt = -1; sounds = emptyList(); silent = false; arbiter.clear() }
     }
 
     fun wantsFrame() = visionThread.idle()
@@ -371,6 +374,7 @@ class LiveSession(
             if (source != audioGeneration) return
             audioStatus = if (own) Status.BUSY else Status.READY
             audioTook = tookMs; audioAt = end
+            silent = !own && windowDb <= -120
             sounds = if (own) emptyList() else labels.filter { it.score >= 0.2 }.sortedByDescending { it.score }.take(3)
                 .map { "${it.label} ${(it.score * 100).roundToInt()} percent" }
             for (event in seen?.snapshot?.events.orEmpty()) arbiter.submit(LiveAlert(soundPhrase(event.category),
@@ -407,7 +411,7 @@ class LiveSession(
         LiveSnapshot(v, visionAge, if (v == Status.READY) objects else emptyList(), visionTook,
             if (span > 0 && v == Status.READY) (completions.size - 1) * 1000.0 / span else 0.0, issue, steady,
             d, depthAge, depthTook, if (d == Status.READY) terrainText else emptyList(),
-            a, audioAge, audioTook, if (a == Status.READY) sounds else emptyList(), audioRestarts)
+            a, audioAge, audioTook, if (a == Status.READY) sounds else emptyList(), audioRestarts, silent && a == Status.READY)
     }
 
     /** Runs [afterwards] once every running inference has returned, so sessions can be freed. */

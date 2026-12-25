@@ -25,6 +25,7 @@ import org.floodlight.replay.capture.LiveCapturePipeline
 import org.floodlight.replay.pace.Posture
 import org.floodlight.replay.pace.Ranger
 import org.floodlight.replay.perception.PerceptionWorker.Status
+import org.floodlight.replay.earcons.Earcon
 import org.floodlight.replay.tools.Buzz
 import org.floodlight.replay.ui.Ui
 import org.floodlight.replay.yolox.YoloXFixtureAdapter.ClassSpec
@@ -189,7 +190,13 @@ class LivePanel(
             val weights = set
             handler.post {
                 if (mine != run || state != State.LOADING) { opened?.close { weights?.close() } ?: weights?.close(); return@post }
-                if (opened == null) { this.failure = failure ?: "Assist is not available."; stop("Not available", failure ?: ""); return@post }
+                if (opened == null) {
+                    val asked = !borrowed // A tool that turned Assist on reports the problem itself.
+                    this.failure = failure ?: "Assist is not available."
+                    stop("Not available", failure ?: "")
+                    if (asked) { buzz.limited(); tell("Assist did not start. ${this.failure}") }
+                    return@post
+                }
                 begin(opened, weights!!)
             }
         }
@@ -199,6 +206,7 @@ class LivePanel(
 
     private fun begin(opened: LiveSession, weights: LiveModelSet) {
         session = opened; active = weights; state = State.ON
+        sensing.reset(); nextNoticeMs = 0
         opened.lookForSmall(wantSmall)
         updateRanger()
         if (cameraGeneration >= 0) opened.cameraStart(cameraGeneration, fov.first, fov.second)
@@ -389,11 +397,38 @@ class LivePanel(
         val heat = if (Build.VERSION.SDK_INT >= 29)
             (context.getSystemService(Context.POWER_SERVICE) as PowerManager).currentThermalStatus else 0
         current.depthEnabled = heat < 3 // THERMAL_STATUS_SEVERE
-        if (heat >= 4) { stop("Stopped", "The phone is too hot. Let it cool down."); return }
+        if (heat >= 4) {
+            stop("Stopped", "The phone is too hot. Let it cool down.")
+            buzz.limited(); tell("Assist stopped because the phone is too hot. Hazards are no longer checked.", 30_000)
+            return
+        }
         val shown = current.snapshot()
         put(results, render(shown, heat))
         renderRows(shown, heat)
+        checkSensing(shown, heat, now)
     }
+
+    private val sensing = SensingWatch()
+    private var nextNoticeMs = 0L
+
+    /** Says when the camera, floor checks or microphone stop being useful. Hazard warnings go first. */
+    private fun checkSensing(s: LiveSnapshot, heat: Int, now: Long) {
+        val notice = sensing.observe(now, SensingWatch.sources(s, heat, cameraOnly)) ?: return
+        if (listening || voice?.key != null || waiting != null || now < nextNoticeMs) return
+        lastNotice = notice.text
+        if (notice.limited) buzz.limited()
+        val output = voice
+        if (speak.isChecked && allowed && output != null) {
+            val cue = LiveAlert(notice.text, AlertSeverity.INFO, SENSING, now, now + 10_000,
+                earcon = if (notice.limited) Earcon.DEGRADED else Earcon.ACK)
+            // Muted or busy output is tried again later.
+            if (!output.play(cue)) { nextNoticeMs = now + 15_000; return }
+        } else if (screenReader()) @Suppress("DEPRECATION") status.announceForAccessibility(notice.text)
+        sensing.said(notice, now)
+    }
+    /** The latest message about limited or recovered sensing; for tests. */
+    var lastNotice: String? = null
+        private set
 
     private fun render(s: LiveSnapshot, heat: Int): String {
         val lines = mutableListOf<String>()
@@ -454,7 +489,7 @@ class LivePanel(
         }
         put(objectsText, s.issue?.text ?: line(s.vision, s.objects.map { it.replace(PERCENT, "") }, "Nothing recognized"))
         put(floorText, if (heat >= 3) "Paused; the phone is hot" else line(s.depth, s.terrain, "Nothing recognized"))
-        put(soundsText, if (cameraOnly) "Off, camera only" else line(s.audio, s.sounds, "No warning sounds recognized"))
+        put(soundsText, if (cameraOnly) "Off, camera only" else if (s.silent) "The microphone hears nothing at all" else line(s.audio, s.sounds, "No warning sounds recognized"))
     }
 
     private fun runCheck() {
@@ -493,6 +528,7 @@ class LivePanel(
         const val CAMERA_ONLY = "camera-only"
         const val SPEECH_OK = "speech-ok"
         const val LONG = "long"
+        const val SENSING = "sensing"
         const val QUESTION = "To speak, Floodlight sends words to this phone's speech app, which is made by another company. " +
             "They include text it reads from pages and signs, and what it heard you say. Floodlight has no internet access, but it cannot check what the speech app does. " +
             "Choose Allow or Do not allow. You can change this later with the Speak alerts switch."

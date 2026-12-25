@@ -6,7 +6,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 
-/** Short vibration patterns: three long for stop, two short for a warning, one tick for a hit. */
+/** Short vibration patterns: three long for stop, two short for a warning, one long for limited sensing, one tick for a hit. */
 class Buzz(context: Context) {
     private val settings = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val motor: Vibrator? = if (Build.VERSION.SDK_INT >= 31)
@@ -19,6 +19,7 @@ class Buzz(context: Context) {
 
     fun stop() = play(0, 350, 120, 350, 120, 350)
     fun warn() = play(0, 120, 100, 120)
+    fun limited() = play(0, 700)
     /** [always] is for confirming a press, even with alert vibration off. */
     fun tick(always: Boolean = false) = play(0, 60, always = always)
     private fun play(vararg pattern: Long, always: Boolean = false) {

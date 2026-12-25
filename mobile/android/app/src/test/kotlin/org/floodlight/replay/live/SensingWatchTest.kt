@@ -1,0 +1,65 @@
+package org.floodlight.replay.live
+
+import org.floodlight.replay.live.SensingWatch.Companion.HOLD
+import org.floodlight.replay.perception.PerceptionWorker.Status
+import org.junit.Assert.*
+import org.junit.Test
+
+class SensingWatchTest {
+    private val watch = SensingWatch()
+    private var now = 1000L
+    /** Runs for [ms] in half-second steps and returns what was said. */
+    private fun run(ms: Long, problem: (Int) -> String?): List<String> {
+        val out = mutableListOf<String>()
+        repeat((ms / 500).toInt()) { i ->
+            now += 500
+            watch.observe(now, listOf(SensingWatch.Source(problem(i), "back")))?.let { out += it.text; watch.said(it, now) }
+        }
+        return out
+    }
+
+    @Test fun lastingProblemsAreSaidRepeatedAndClosed() {
+        assertEquals(emptyList<String>(), run(10_000) { null })
+        assertEquals("a short one is ignored", emptyList<String>(), run(3000) { "dark" })
+        run(5000) { null }
+        assertEquals(listOf("dark"), run(30_000) { "dark" })
+        assertEquals("a reminder", listOf("dark"), run(40_000) { "dark" })
+        assertEquals("not back at once", emptyList<String>(), run(3000) { null })
+        assertEquals(listOf("back"), run(30_000) { null })
+    }
+    @Test fun aProblemThatComesAndGoesIsStillReported() {
+        assertEquals("bad two thirds of the time", listOf("dark"), run(30_000) { if (it % 3 == 0) null else "dark" })
+        assertEquals("good a third of the time is not back", emptyList<String>(), run(20_000) { if (it % 3 == 0) null else "dark" })
+    }
+    @Test fun nothingIsDecidedWhileHeld() {
+        run(6000) { "dark" }
+        assertEquals(emptyList<String>(), run(30_000) { HOLD })
+        assertEquals(listOf("back"), run(6000) { null })
+    }
+    @Test fun anUnplayedNoticeIsOfferedAgain() {
+        repeat(10) { now += 500; watch.observe(now, listOf(SensingWatch.Source("dark", "back"))) }
+        assertNotNull(watch.observe(now, listOf(SensingWatch.Source("dark", "back"))))
+        watch.reset()
+        assertNull("a new start forgets", watch.observe(now + 500, listOf(SensingWatch.Source("dark", "back"))))
+    }
+
+    private fun shot(vision: Status? = Status.READY, issue: FrameIssue? = null, depth: Status? = Status.READY,
+                     audio: Status? = Status.READY, silent: Boolean = false) =
+        LiveSnapshot(vision, 0, emptyList(), 0, 0.0, issue, true, depth, 0, 0, emptyList(), audio, 0, 0, emptyList(), 0, silent)
+    private fun problems(s: LiveSnapshot, heat: Int = 0, only: Boolean = false) = SensingWatch.sources(s, heat, only).map { it.problem }
+
+    @Test fun eachKindOfTroubleHasOneMessage() {
+        assertEquals(listOf(null, null, null), problems(shot()))
+        assertEquals(listOf(FrameIssue.DARK.text, HOLD, null), problems(shot(issue = FrameIssue.DARK)))
+        for (bad in listOf(null, Status.STALE, Status.FAILED, Status.UNAVAILABLE)) {
+            assertTrue(problems(shot(vision = bad))[0]!!.startsWith("The camera is not"))
+            assertEquals("the camera explains it", HOLD, problems(shot(vision = bad))[1])
+            assertTrue(problems(shot(depth = bad))[1]!!.startsWith("Floor checks are not"))
+            assertTrue(problems(shot(audio = bad))[2]!!.startsWith("The microphone is not"))
+            assertNull("sounds are off on purpose", problems(shot(audio = bad), only = true)[2])
+        }
+        assertTrue(problems(shot(), heat = 3)[1]!!.startsWith("The phone is hot"))
+        assertEquals("the app's own sound", HOLD, problems(shot(audio = Status.BUSY))[2])
+        assertTrue(problems(shot(silent = true))[2]!!.startsWith("The microphone hears nothing"))
+    }
+}

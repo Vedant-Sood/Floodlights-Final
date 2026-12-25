@@ -556,8 +556,15 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         return null;
     }
 
+    /** Uses the lowest volume if the phone is muted, and puts the owner's setting back. */
     public void testEveryPracticeSoundReportsAnOutcome() throws Throwable {
         MainActivity activity = getActivity();
+        android.media.AudioManager audio = (android.media.AudioManager) activity.getSystemService(android.content.Context.AUDIO_SERVICE);
+        int volume = audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
+        if (volume == 0) audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, 1, 0);
+        try { playEverySound(activity); } finally { audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, volume, 0); }
+    }
+    private void playEverySound(MainActivity activity) throws Throwable {
         View root = activity.getWindow().getDecorView();
         Spinner choice = find(root, Spinner.class);
         for (Earcon earcon : Earcon.values()) {
@@ -736,6 +743,35 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         click(root, "Stop");
         waitForText(root, "Stopped");
         assertTrue(findText(root, "Camera only, no sounds").isEnabled());
+    }
+
+    /** The microphone is stopped behind the app's back, as another app could do. */
+    public void testLimitedSensingIsAnnounced() throws Throwable {
+        shell("pm grant org.floodlight.replay android.permission.CAMERA");
+        shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        if (!modelsPackaged(activity)) return;
+        click(root, "Start");
+        waitForText(root, "Watching and listening");
+        SystemClock.sleep(3000);
+        runTestOnUiThread(() -> activity.livePanel.audioStopped());
+        String said = waitForNotice(activity, "The microphone is not giving results.");
+        assertNotNull("nothing was said about the microphone", said);
+        assertNotNull(findText(root, "Watching and listening"));
+        report("limited_sensing", said);
+        click(root, "Stop");
+        waitForText(root, "Stopped");
+    }
+    private String waitForNotice(MainActivity activity, String start) throws Throwable {
+        long until = SystemClock.uptimeMillis() + 25_000;
+        String[] shown = {null};
+        while (SystemClock.uptimeMillis() < until) {
+            runTestOnUiThread(() -> shown[0] = activity.livePanel.getLastNotice());
+            if (shown[0] != null && shown[0].startsWith(start)) return shown[0];
+            SystemClock.sleep(200);
+        }
+        return null;
     }
 
     public void testLiveAiRunsAndStopsWithTheForeground() throws Throwable {
