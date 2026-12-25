@@ -29,6 +29,10 @@ apostrophe in "Don’t allow" (the test now accepts both forms), then because th
 emulator's own not-responding dialog covered the prompt. No phone has run this
 version.
 
+B-006 is narrowed, not closed: the runtime's import-time uploader is the probable
+cause, and the opt-out stopped it in network-blocked Linux checks of import and one
+generated identity graph. Real models stay held. See "Import check" in RUNTIME_PRIVACY_STATIC_REVIEW.md.
+
 Next, in order: decide the runtime privacy gate (B-006), which blocks Android M3
 to M6; choose a vetted local speech path (M2); then run the supervised phone
 record in `mobile/android/README.md` with TalkBack. Unblocked meanwhile: terrain

@@ -8,11 +8,11 @@ from time import perf_counter_ns
 
 import cv2
 import numpy as np
-import onnxruntime as ort
 
 from floodlight.demo import chair
 from floodlight.io.offline import protect_offline_process
 from floodlight.models.adapters.vlm import _generate, model_files, noun, prepare
+from floodlight.models.runtime import ort
 
 
 def cases():

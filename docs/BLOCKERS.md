@@ -64,6 +64,16 @@ and signing review before wider distribution. See HUMAN_TODO.md.
   Python socket audit hooks in `io/offline.py`, neither of which attributes the
   prior connection or proves native-library egress is blocked. This environment
   did not permit creating a network namespace for an OS-level offline check.
+  Update 2026-12-25: static review of the tagged ONNX Runtime 1.32.0 source found
+  the likely cause. Importing the runtime starts a built-in Microsoft uploader
+  unless `ORT_DISABLE_TELEMETRY` is set first, and the original snapshot did not
+  set it. The opt-out now precedes every import in this repository.
+  An owner-approved, network-blocked, import-only check of the pinned Linux
+  CPython 3.12 wheel then saw no network calls with the opt-out and repeated DNS
+  attempts without it. A generated identity graph then ran the same way with the
+  opt-out and no network calls. See "Import check" in
+  RUNTIME_PRIVACY_STATIC_REVIEW.md. Still held: real model execution, full Nox and CI, Windows, GPU, DirectML and
+  Android runtimes, and independent review.
 - B-007 [open] The proposed Windows process-tree containment has only simulated
   API tests on Linux. It requires Windows child/grandchild, timeout, normal exit,
   nested-job, wheel and frozen executable tests. The hard-crash interval between

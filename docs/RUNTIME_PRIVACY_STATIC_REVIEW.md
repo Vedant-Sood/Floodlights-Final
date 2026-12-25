@@ -1,7 +1,7 @@
 # Runtime privacy: static review and held gates
 
-Status: **not cleared for model-backed testing**. This review used source,
-lockfiles and official documentation only. It did not import a native runtime,
+Status: **not cleared for model-backed testing**. Except for the import check recorded
+below, this review used source, lockfiles and official documentation only. That part did not import a native runtime,
 execute a model, recreate the rejected check, contact a telemetry endpoint, or
 inspect or disclose payloads. A prior automatic approval review blocked the
 snapshot/full-check path after an unexpected Microsoft telemetry connection;
@@ -44,6 +44,76 @@ audit hook does not constrain native network calls and the variable does not
 control Windows TraceLogging. Neither change was tested against a real runtime,
 so native egress remains unresolved and this gate stays closed.
 Do not treat `open_session`'s API call as a process-start privacy guarantee.
+
+## Likely cause (static source review, 2026-12-25)
+
+Source read at tag v1.32.0, ref `fab30a46491a40f5e4c968b80e8a59acbbb91b53`. No runtime
+was installed, imported or executed for this part.
+
+- `import onnxruntime` creates the runtime environment (`onnxruntime_pybind_module.cc`),
+  which starts the 1DS provider and logs a `ProcessInfo` event. A later
+  `disable_telemetry_events()` call cannot prevent that event.
+- `core/platform/telemetry_1ds.cc` hard-codes the collector
+  `https://mobile.events.data.microsoft.com/OneCollector/1.0`.
+- `ProcessInfo` holds runtime version, OS, architecture, CPU model, memory, processor
+  count, container or VM type and a hashed persistent device ID. If events stay enabled,
+  sampled session events can add model file and graph names, hashes and providers. The
+  event code reviewed has no fields for model inputs or outputs, so no camera or audio.
+- Setting `ORT_DISABLE_TELEMETRY=1` before import makes `Initialize()` return before it
+  creates an uploader, event or device ID. A truthy `CI` or `GITHUB_ACTIONS` does too.
+- Upstream documents the uploader for Linux from 1.29.0; 1.28.0 documents Windows only.
+  For 1.32.0 it says official Windows releases also use 1DS, so the variable should apply
+  to those wheels. `onnxruntime-directml` 1.24.4 predates this and uses Windows
+  TraceLogging, which the variable does not control.
+
+The original snapshot (`baaade9`) pinned 1.32.0 and did not set the variable. That
+matches the recorded Microsoft connection, but is an inference: the original process,
+destination and payload were not retained.
+
+`floodlight/__init__.py` sets the variable. Three scripts in `examples/` imported the
+runtime before `floodlight` and so bypassed it; they no longer do, and
+`tests/test_import_order.py` rejects a module-level runtime import in `examples/`,
+`scripts/` or `tests/`.
+
+The upstream Android telemetry manifest adds INTERNET, ACCESS_NETWORK_STATE and a
+`TelemetryInitializer` startup provider. An official AAR could therefore add network
+access to the app. Use a `--no_telemetry` build, or remove all three during manifest
+merging, and verify the final APK.
+
+## Import check (executed 2026-12-25, target: Linux x86-64 under WSL2)
+
+The repository owner approved this check in the session. No independent reviewer
+took part. It used no model, inference, sensors or user data.
+
+- Artifact: the locked CPython 3.12 manylinux wheel; digest matched `uv.lock`. Its native
+  libraries contain the collector address and the `ORT_DISABLE_TELEMETRY` name.
+- Boundary: new user, network and mount namespaces with loopback down, no routes, and
+  `/run` hidden so local resolver services were unreachable. CI variables were absent.
+- Observer: a ptrace logger for socket, connect, bind, send and io_uring setup calls in
+  all threads and children. Control IPv4, IPv6, DNS, thread and child attempts were all
+  blocked and all logged.
+- Each run imported the runtime once and stayed alive for 45 seconds.
+
+| Run | Network calls | Files created in the empty home folder |
+| --- | --- | --- |
+| `import floodlight`, then the runtime | none | none |
+| Runtime alone, no opt-out | 16 DNS connection attempts, all blocked | telemetry database and device ID |
+
+So importing this wheel starts the uploader, and the package's opt-out stops it. The
+looked-up name was not captured, because the blocked lookups never sent a query. This
+makes the runtime the probable source of the earlier event, but does not prove it.
+
+A second owner-approved run used the same wheel, boundary and observer, after the
+controls passed again. `open_session` fell back from an injected CUDA failure to the
+CPU provider, and a generated 72-byte identity graph (SHA-256
+`64b5ad0495540956ba0f46995112ffa1f08332855f962de72405aa9e21c93190`) returned 7 for 7.
+With the opt-out set by the package there were no network calls and no telemetry files
+from import through 45 seconds after inference and a normal exit. This repeats the
+logic of the held `test_cpu_provider_fallback_executes_tiny_model` as a script, not
+under pytest. There was no matching session run without the opt-out.
+
+Not covered: real models, sustained load, crashes, other Python versions,
+Windows, GPU, DirectML, Android, other native libraries and full Nox or CI.
 
 ## Android scope
 

@@ -1,5 +1,6 @@
 """Offline protections must be in place before the native runtime is imported."""
 
+import ast
 import subprocess
 import sys
 import tomllib
@@ -41,6 +42,23 @@ def test_hook_and_opt_out_precede_runtime_import(command):
         [sys.executable, "-c", PROBE, *command], capture_output=True, text=True, timeout=25
     )
     assert result.stdout.strip() == "['hook', 'runtime:1']", result.stderr
+
+
+def test_scripts_do_not_import_runtime_before_opt_out():
+    """Importing ONNX Runtime starts its uploader, so floodlight must be imported first."""
+    early = []
+    for folder in ("examples", "scripts", "tests"):
+        for path in sorted(Path(folder).rglob("*.py")):
+            for node in ast.parse(path.read_text(encoding="utf-8")).body:
+                if isinstance(node, ast.Import):
+                    names = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom):
+                    names = [node.module or ""]
+                else:
+                    continue
+                if any(name.split(".")[0] == "onnxruntime" for name in names):
+                    early.append(f"{path}:{node.lineno}")
+    assert early == []
 
 
 def test_version_matches_project_metadata():

@@ -11,7 +11,6 @@ from time import perf_counter_ns
 
 import cv2
 import numpy as np
-import onnxruntime as ort
 import yaml
 
 from floodlight.config import Scores
@@ -23,7 +22,7 @@ from floodlight.io.offline import protect_offline_process
 from floodlight.models.adapters.detector import YoloX
 from floodlight.models.download import verified
 from floodlight.models.registry import MODEL_DIR, model_cache, registry
-from floodlight.models.runtime import open_session
+from floodlight.models.runtime import open_session, ort
 
 
 def generated():

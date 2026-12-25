@@ -12,9 +12,7 @@ from typing import Any
 
 import numpy as np
 import onnx
-import onnxruntime as ort
 import yaml
-from onnxruntime.quantization import QuantType, quantize_dynamic
 
 from floodlight.core.types import Frame
 from floodlight.demo import chair
@@ -24,7 +22,7 @@ from floodlight.models.adapters.audio_cls import YamNet
 from floodlight.models.adapters.detector import YoloX
 from floodlight.models.download import verified
 from floodlight.models.registry import MODEL_DIR, model_cache, registry
-from floodlight.models.runtime import open_session
+from floodlight.models.runtime import open_session, ort
 
 
 def fixtures(name: str) -> list[np.ndarray]:
@@ -92,6 +90,9 @@ def probe(
 
 def compare(name: str, directory: Path, repeat: int) -> dict[str, Any]:
     """Quantize a verified file to a new directory, never the model registry."""
+    # Imported here so floodlight has already set the telemetry opt-out.
+    from onnxruntime.quantization import QuantType, quantize_dynamic
+
     if name not in {"detector", "audio"}:
         raise ValueError("Select detector or audio.")
     spec = registry()[name]
