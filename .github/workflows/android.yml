@@ -52,6 +52,22 @@ jobs:
       - name: Exercise the installed app on the emulator
         working-directory: mobile/android
         run: ./gradlew --no-daemon connectedDebugAndroidTest
+      - name: Show failed emulator tests as annotations
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+          files = glob.glob("mobile/android/app/build/outputs/androidTest-results/**/*.xml", recursive=True)
+          print(f"::notice::{len(files)} result files")
+          for path in files:
+              for case in ET.parse(path).iter("testcase"):
+                  for kind in ("failure", "error"):
+                      for item in case.findall(kind):
+                          text = (item.text or item.get("message") or "")[:1500]
+                          text = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+                          print(f"::error::{case.get('name')}: {text}")
+          PY
       - name: Report emulator startup failure
         if: failure()
         run: |

@@ -104,5 +104,6 @@ models. It sampled every 15 seconds:
 
 Object speed misses the goal of 10 per second. The shown age includes the wait for
 the next result; alerts use a result only within its age limit when it arrives.
-Battery temperature was 36.5 °C before and 36.1 °C after. Battery use was not measured because the phone was charging. Time from a real event
-to an audible warning was not measured.
+Battery temperature was 36.5 °C before and 36.1 °C after. Battery use was not
+measured because the phone was charging. Time from a real event to an audible
+warning was not measured.

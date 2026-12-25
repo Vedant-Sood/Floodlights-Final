@@ -78,7 +78,7 @@ and signing review before wider distribution. See HUMAN_TODO.md.
   ran on Linux with networking blocked and no outside connection attempts, and
   the models also made none with the opt-out off. The owner keeps this open and
   has allowed model runs and CI. Not observed: Windows, GPU and DirectML
-  runtimes, network calls on a phone, and an independent review.
+  runtimes, and an independent review.
 - B-007 [open] The proposed Windows process-tree containment has only simulated
   API tests on Linux. It requires Windows child/grandchild, timeout, normal exit,
   nested-job, wheel and frozen executable tests. The hard-crash interval between

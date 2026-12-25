@@ -137,8 +137,10 @@ For Android, the 1.28.0 source manifest declares no permissions or startup provi
 1.32.0. The published AAR (SHA-256
 `f351a0638696f54b35184290dbc001d66daae17281ad0b548d2c70347d53b8a9`) matches: no permissions,
 no provider, and no telemetry endpoint strings in its native libraries or classes. The build
-rejects any other digest, and the built app has neither network permission. Network activity
-was not traced on a phone.
+rejects any other digest, and the built app has neither network permission. On one
+Android 15 phone, a command run under the app's identity could not open a socket
+("Operation not permitted"), and Android's network statistics listed no traffic for the app
+after live AI runs. This does not cover the separate system speech engine.
 
 ## Android scope
 
