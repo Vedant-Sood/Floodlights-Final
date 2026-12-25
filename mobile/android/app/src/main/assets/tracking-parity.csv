@@ -1,0 +1,8 @@
+# capture_ms,category,left,top,right,bottom,expected; X means no observed detections
+0,a,0.1,0.1,0.3,0.3,N1
+100,a,0.1,0.1,0.3,0.3,M1
+200,X,0.0,0.0,1.0,1.0,-
+800,a,0.1,0.1,0.3,0.3,M1
+1501,a,0.1,0.1,0.3,0.3,N2
+1600,b,0.1,0.1,0.3,0.3,N3
+1700,b,0.1,0.1,0.3,0.3,M3

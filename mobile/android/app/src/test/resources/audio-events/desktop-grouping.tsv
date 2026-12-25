@@ -1,0 +1,26 @@
+# score:ascii_label|...,expected_groups
+0.6:prefix vehicle horn suffix	HORN:0.6
+0.6:prefix car alarm suffix	HORN:0.6
+0.6:prefix truck horn suffix	HORN:0.6
+0.6:prefix honk suffix	HORN:0.6
+0.6:prefix siren suffix	SIREN:0.6
+0.6:prefix ambulance suffix	SIREN:0.6
+0.6:prefix fire truck suffix	SIREN:0.6
+0.6:prefix emergency vehicle suffix	SIREN:0.6
+0.6:prefix alarm suffix	ALARM:0.6
+0.6:prefix smoke detector suffix	ALARM:0.6
+0.6:prefix buzzer suffix	ALARM:0.6
+0.6:prefix shout suffix	SHOUT:0.6
+0.6:prefix yell suffix	SHOUT:0.6
+0.6:prefix scream suffix	SHOUT:0.6
+0.6:prefix glass suffix	GLASS_BREAK:0.6
+0.6:prefix shatter suffix	GLASS_BREAK:0.6
+0.6:prefix engine suffix	ENGINE_INTENSIFYING:0.6
+0.6:prefix motor vehicle suffix	ENGINE_INTENSIFYING:0.6
+0.7:CAR ALARM	HORN:0.7
+0.9:fire truck alarm	SIREN:0.9
+0.4:car alarm|0.8:honk|0.6:honk	HORN:0.8
+0.7:Alarm|0.9:unknown|0.6:engine	ALARM:0.7|ENGINE_INTENSIFYING:0.6
+0.9:rain	-
+0.75:motor vehicle horn	HORN:0.75
+0.0:alarm	ALARM:0.0

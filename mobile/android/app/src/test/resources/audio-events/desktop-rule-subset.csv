@@ -1,0 +1,14 @@
+# group,sequence,end_ms,scores,expected
+two_of_three,0,960,SIREN:0.6,-
+two_of_three,1,1440,-,-
+two_of_three,2,1920,SIREN:0.7,SIREN:0.7
+two_of_three,3,2400,-,-
+strong_horn,0,960,HORN:0.8,HORN:0.8
+strong_horn,1,1440,HORN:0.79,HORN:0.8
+strong_horn,2,1920,HORN:0.0,-
+gap_boundary,0,960,SHOUT:0.7,-
+gap_boundary,1,1960,SHOUT:0.8,SHOUT:0.8
+gap_boundary,2,2961,SHOUT:0.9,-
+independent_groups,0,960,ALARM:0.6|GLASS_BREAK:0.2,-
+independent_groups,1,1440,ALARM:0.7|GLASS_BREAK:0.8,ALARM:0.7
+independent_groups,2,1920,GLASS_BREAK:0.7,GLASS_BREAK:0.8

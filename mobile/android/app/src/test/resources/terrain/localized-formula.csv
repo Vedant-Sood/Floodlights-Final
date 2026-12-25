@@ -1,0 +1,9 @@
+# kind,rows,columns,occupied,expected
+middle,60,100,false,CANDIDATE_PENDING
+middle,60,100,true,OCCLUDED
+middle,61,101,false,CANDIDATE_PENDING
+flat,60,100,false,UNUSABLE
+side_high,60,100,false,INDETERMINATE
+floor_high,60,100,false,INDETERMINATE
+weak,60,100,false,UNUSABLE
+middle,12,10,false,CANDIDATE_PENDING
