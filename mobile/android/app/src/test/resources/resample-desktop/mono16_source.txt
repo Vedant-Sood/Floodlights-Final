@@ -1,0 +1,18 @@
+def _mono16(blocks: Iterable[NDArray[np.float32]], rate: int) -> Iterator[NDArray[np.float32]]:
+    """Convert 100 ms blocks, retaining filter history across reads."""
+    if rate == SAMPLE_RATE:
+        yield from blocks
+        return
+    # Low-pass before decimation. A 2 ms group delay leaves the watchdog
+    # cadence unchanged. Each read spans an integral number of output samples.
+    half = rate // 500
+    taps = np.sinc(np.arange(-half, half + 1) * 14400 / rate) * np.hamming(2 * half + 1)
+    kernel = (taps / taps.sum()).astype(np.float32)
+    history = np.zeros(2 * half, dtype=np.float32)
+    positions = np.arange(SAMPLE_RATE // 10) * rate / SAMPLE_RATE
+    grid = np.arange(rate // 10)
+    for block in blocks:
+        data = np.concatenate((history, block))
+        history = data[-2 * half :].copy()
+        filtered = np.convolve(data, kernel, mode="valid")
+        yield np.interp(positions, grid, filtered).astype(np.float32)

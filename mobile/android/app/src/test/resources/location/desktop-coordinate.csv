@@ -1,0 +1,11 @@
+# latitude,longitude,desktop_valid
+-90,-180,true
+90,180,true
+0,0,true
+-90.0001,0,false
+90.0001,0,false
+0,-180.0001,false
+0,180.0001,false
+NaN,0,false
+0,Infinity,false
+-0.0,180,true

@@ -1,0 +1,16 @@
+# generated plane,synthetic cover,desktop persistent candidates
+flat,none,-
+wall,none,-
+drop,none,DROP_OFF
+stairs_up,none,STAIRS_UP
+stairs_down,none,STAIRS_DOWN
+head,none,HEAD_HEIGHT
+blob,none,OBSTACLE
+head_blob,none,HEAD_HEIGHT
+head_stairs,none,HEAD_HEIGHT|STAIRS_DOWN
+two_edges,none,-
+irregular,none,-
+head_blob,head,OBSTACLE
+head_blob,middle,DROP_OFF|HEAD_HEIGHT
+head_blob,both,DROP_OFF
+head,head,-

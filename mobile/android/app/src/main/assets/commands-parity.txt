@@ -1,0 +1,31 @@
+# generated safe-subset phrases|desktop action
+status|status
+  SYSTEM   STATUS!  |status
+health|status
+check status|status
+how are my sensors|status
+please status|status
+help|help
+help me|help
+commands|help
+what can I say|help
+list commands|help
+please help|help
+more help|more_help
+all commands|more_help
+more commands|more_help
+repeat|repeat
+say that again|repeat
+repeat that|repeat
+again|repeat
+repeat last message|repeat
+please repeat|repeat
+cancel|cancel
+cancel speech|cancel
+stop talking|cancel
+stop speaking|cancel
+never mind|cancel
+cancel that|cancel
+cáncel|cancel
+please cancel|unknown
+completely unrelated|unknown

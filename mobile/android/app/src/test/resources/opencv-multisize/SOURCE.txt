@@ -1,0 +1,10 @@
+Synthetic multi-size OpenCV reference, offline only
+
+The repository uv.lock pins opencv-python 5.1.0.95; the preinstalled Python distribution is 5.1.0.95 and cv2.__version__ reports 5.1.0. NumPy 2.5.5. The script reuses the prior Linux seccomp boundary: socket, connect and send syscalls are denied before importing OpenCV or NumPy; socket denial is checked. It imports no Floodlight package or ONNX and downloads nothing.
+
+Cases use exact generated BGR inputs of 5x3, 6x4, 3x5, 4x7, 5x1 and 1x6 (width x height), including extreme colored corners. Detector vectors use production 416 canvas and desktop linear resize/top-left padding. Depth vectors use production 224 long side, Python ties-to-even multiple-of-14 dimensions, uint8 cubic resize then RGB conversion and float32 normalization. Linear depth output uses an explicitly given synthetic plane and production 96x54 output. JSON includes input arrays, target shapes, selected corners/edge/center values and hashes of complete output arrays; float hashes are little-endian float32 in HWC/row-major order. Hashes detect exact differences and do not explain numerical error; selected samples are not exhaustive outputs.
+
+Compare integer pixel samples exactly, report full-array hash agreement and, when different, measure maximum and distribution of per-element errors in an independently produced full candidate array. For float samples report absolute and relative error, including near zero; these fixtures do not establish a justified acceptance tolerance across OpenCV/Kotlin/platform builds. Do not infer production parity or accuracy from matching a subset. No Android comparison or real model inference was run. Two executions yielded byte-identical JSON on this host.
+
+Generator SHA-256 7206aac1a1b676c33f34ca6f6a9dfe70044ba3d77641aaacf4a34f221414db48
+JSON SHA-256 99825ab35841cb1c6363d8e1e18f9cdd938bff8517aacb9a48d9b358b84b9bc3

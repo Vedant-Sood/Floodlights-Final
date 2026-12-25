@@ -1,0 +1,4 @@
+# sequence,start_ms,end_ms (desktop 16 kHz, 15360 sample window, 7680 hop)
+0,0,960
+1,480,1440
+2,960,1920

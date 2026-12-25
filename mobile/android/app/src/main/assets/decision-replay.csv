@@ -1,0 +1,26 @@
+# Generated synthetic operations: D,now,capture,key,severity,expiry,interrupt; S,now,state; P,now,playing; R,now.
+S,0,UNAVAILABLE
+P,0,-
+D,10,10,chair,WARNING,500,true
+D,20,20,horn,CRITICAL,500,true
+P,20,WARNING
+P,21,-
+D,30,30,chair,WARNING,500,true
+P,30,-
+D,40,40,chair,CRITICAL,500,true
+P,40,-
+S,50,UNCERTAIN
+D,100,50,future,WARNING,90,true
+D,250,1,stale,WARNING,600,true
+P,250,-
+D,260,260,delay,WARNING,800,true
+P,461,-
+S,470,UNAVAILABLE
+R,480
+D,1,1,chair,WARNING,201,true
+P,1,-
+D,10,10,narration,WARNING,100,false
+P,10,WARNING
+P,11,INFO
+R,500
+D,9223372036854775807,-9223372036854775808,overflow,WARNING,9223372036854775807,true
