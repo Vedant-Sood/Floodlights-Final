@@ -17,12 +17,16 @@ import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
 import java.io.FileInputStream;
+import java.util.ArrayList;
 import java.util.List;
 import org.floodlight.replay.earcons.Earcon;
 
 /** Exercises the actual launcher activity and OS permissions on Android. */
 @SuppressWarnings("deprecation")
 public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActivity> {
+    /** Generous because software-emulated devices take over ten seconds to show a system prompt. */
+    private static final long WAIT_MS = 60000;
+
     public MainActivityTest() { super(MainActivity.class); }
 
     private TextView findText(View view, String text) {
@@ -53,7 +57,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
     }
 
     private void waitForText(View root, String text) {
-        long until = SystemClock.uptimeMillis() + 15000;
+        long until = SystemClock.uptimeMillis() + WAIT_MS;
         while (SystemClock.uptimeMillis() < until && findText(root, text) == null) {
             SystemClock.sleep(100);
         }
@@ -63,11 +67,13 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
     private void selectPermissionChoice(String label) {
         UiAutomation automation = getInstrumentation().getUiAutomation();
         boolean selected = false;
-        long until = SystemClock.uptimeMillis() + 15000;
+        long until = SystemClock.uptimeMillis() + WAIT_MS;
         while (SystemClock.uptimeMillis() < until && !selected) {
             AccessibilityNodeInfo window = automation.getRootInActiveWindow();
             if (window != null) {
-                List<AccessibilityNodeInfo> choices = window.findAccessibilityNodeInfosByText(label);
+                // Android versions differ in the apostrophe used by "Don't allow".
+                List<AccessibilityNodeInfo> choices = new ArrayList<>(window.findAccessibilityNodeInfosByText(label));
+                choices.addAll(window.findAccessibilityNodeInfosByText(label.replace('\'', '\u2019')));
                 for (AccessibilityNodeInfo choice : choices) {
                     AccessibilityNodeInfo node = choice;
                     while (node != null) {
@@ -210,7 +216,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         click(activity.getWindow().getDecorView(), "Check microphone");
         Instrumentation.ActivityMonitor monitor = getInstrumentation().addMonitor(MainActivity.class.getName(), null, false);
         runTestOnUiThread(activity::recreate);
-        MainActivity replacement = (MainActivity) getInstrumentation().waitForMonitorWithTimeout(monitor, 20000);
+        MainActivity replacement = (MainActivity) getInstrumentation().waitForMonitorWithTimeout(monitor, WAIT_MS);
         assertNotNull("activity was not recreated", replacement);
         getInstrumentation().waitForIdleSync();
         View root = replacement.getWindow().getDecorView();

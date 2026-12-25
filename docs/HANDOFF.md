@@ -1,5 +1,45 @@
 # Current handoff
 
+This branch starts from the held `version-1` snapshot. The restrictions in
+AGENTS.md, ROADMAP.md and BLOCKERS.md (B-006, B-008) still apply: no full Nox or
+model run, no active CI, no release, and no road or unsupervised test.
+
+Permitted check, which replaces ONNX Runtime with an inert stub:
+
+```sh
+python tools/offline_checks/run.py
+cd mobile/android && ./gradlew testDebugUnitTest assembleDebug lintDebug
+```
+
+Changed here:
+
+- Lint, format, type and unit checks pass again, apart from the one held test
+  that must execute a real model. In-process CLI tests no longer leave the
+  permanent network hook installed for later tests.
+- The network hook and the runtime's telemetry opt-out now come before the
+  runtime import. This does not clear the privacy gate.
+- Android 0.2-diagnostic: ported vision hazard rules and wording, seven practice
+  earcons, typed commands, padding for system bars, an icon and backup exclusions.
+  Three contract checks that Gradle never ran are now unit tests.
+
+Installed-app evidence is incomplete. The APK installs and the launcher opens on
+an Android 14 emulator without hardware acceleration, but no instrumentation
+test has passed there yet. The permission test first failed on the curly
+apostrophe in "Don’t allow" (the test now accepts both forms), then because the
+emulator's own not-responding dialog covered the prompt. No phone has run this
+version.
+
+Next, in order: decide the runtime privacy gate (B-006), which blocks Android M3
+to M6; choose a vetted local speech path (M2); then run the supervised phone
+record in `mobile/android/README.md` with TalkBack. Unblocked meanwhile: terrain
+and fusion rule ports with the same generated parity method.
+
+---
+
+# Historical handoff (Wave 3, M13)
+
+Superseded. The commands below include held checks; do not run them.
+
 Wave 3, M13 desktop packaging. Last verified main before this branch
 [5466aca](https://github.com/Vedant-Sood/floodlights/actions/runs/50771582839).
 M12 generated reports and rejected 8-bit candidates are in PERFORMANCE.md.

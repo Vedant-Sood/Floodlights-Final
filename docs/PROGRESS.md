@@ -253,3 +253,11 @@ job is not yet exercised on Windows and its hard-crash gap remains open.
   supplied OpenCV toy comparison differs at 31/1,176 values by at most one;
   bit-exact preprocessing, native model integration and device validation
   remain open.
+
+- Android 0.2-diagnostic: vision hazard rules and wording match the desktop on 900
+  generated tracks; seven practice earcons match sampled desktop values; typed
+  status, help, repeat and cancel are available in the launcher. Generated data
+  only. No sensor feeds the rules and no hazard output exists.
+- Offline checks: `tools/offline_checks/run.py` covers lint, types, unit tests and
+  Android parity fixtures without ONNX Runtime. The one test that must execute a
+  real model stays held under B-006.

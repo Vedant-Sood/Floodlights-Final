@@ -32,3 +32,6 @@
 
 - D-025. Build a console wheel plus an unsigned one-file Windows test artifact. Keep PyInstaller and pipx in the separate locked packaging group. Use the same CLI and fixed speech and snapshot worker roles, with private data on pipes. Provision weights independently.
 - D-026. Exercise the installed program on generated inputs using the same pinned models as the source replay. Limit CI uploads to explicit distribution files and notices, on project pushes only. Keep hardware acceptance independent.
+
+- D-027. Keep an offline check path that substitutes an inert runtime stub, separate from the held Nox and model checks. A pass covers software logic only.
+- D-028. Port Android hazard rules for the uncalibrated camera only. Compare them with desktop outputs on generated tracks, and keep them out of the capture path until the runtime and output gates are reviewed.
