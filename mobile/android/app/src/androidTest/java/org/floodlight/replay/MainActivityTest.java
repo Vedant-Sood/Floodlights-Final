@@ -6,15 +6,19 @@ import android.app.UiAutomation;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Insets;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
 import android.test.ActivityInstrumentationTestCase2;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import java.io.FileInputStream;
@@ -412,7 +416,16 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int[] position = new int[2];
         findText(root, "Floodlight offline replay and sensor checks").getLocationInWindow(position);
         int bar = root.getRootWindowInsets().getSystemWindowInsetTop();
-        assertTrue("emulator must show a status bar", bar > 0);
         assertTrue("title is under the status bar", position[1] >= bar);
+        // Test images may have no system bars, so also apply known sizes.
+        if (Build.VERSION.SDK_INT >= 30) {
+            ScrollView content = find(root, ScrollView.class);
+            WindowInsets bars = new WindowInsets.Builder()
+                    .setInsets(WindowInsets.Type.statusBars(), Insets.of(0, 81, 0, 0))
+                    .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, 47)).build();
+            runTestOnUiThread(() -> content.dispatchApplyWindowInsets(bars));
+            assertEquals("status bar padding", 81, content.getPaddingTop());
+            assertEquals("navigation bar padding", 47, content.getPaddingBottom());
+        }
     }
 }

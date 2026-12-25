@@ -23,6 +23,12 @@ Model files are not in Git. To build live AI, copy the three registry files to
 `mobile/android/live-models/models/{detector,depth,audio}.onnx`. Their digests are
 checked at load. A build without them reports live AI as unavailable.
 
+The installed-app tests pass on one Android 15 phone, with and without model files;
+the speed and endurance tests skip themselves when models or the request are missing.
+Version 0.2 also passed on an Android 14 emulator without a status bar, so bar padding
+is checked with supplied sizes. Name the test class when running tests by hand; the
+legacy runner otherwise scans the whole APK first.
+
 Measured results are in PERFORMANCE.md. Open: hazard accuracy, false and missed
 alerts, acoustic latency, TalkBack, camera and microphone blocking from Quick
 Settings, a person's view of the new sounds, and any use while walking.
