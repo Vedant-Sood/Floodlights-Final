@@ -17,7 +17,7 @@ from floodlight.messages import messages  # noqa: E402
 
 FIXTURE = Path(__file__).parent / "app/src/test/resources/hazards/desktop-vision-rules.csv"
 HEIGHTS = yaml.safe_load((ROOT / "floodlight/core/data/object_sizes.yaml").read_text())
-LABELS = [*HEIGHTS, "backpack", "traffic light"]
+LABELS = [*HEIGHTS, "backpack", "traffic light", "dining table", "couch", "refrigerator", "cat"]
 SIZES = ((640, 360), (640, 480), (360, 640))
 
 

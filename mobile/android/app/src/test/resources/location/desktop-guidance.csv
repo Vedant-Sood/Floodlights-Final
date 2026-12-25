@@ -1,0 +1,441 @@
+# route|lat:lon:action;..  then  fix|lat|lon|accuracy|heading|time|now|cue|next
+route|0.0:0.0:;0.000518:0.000797:;0.000817:0.001152:;0.000422:0.001453:right;-8.3e-05:0.002004:straight;7.2e-05:0.002457:
+fix|0.0004|0.0|5.0|90.0|7000|7000||Location uncertain. Guidance paused.
+fix|6.48e-05|9.96e-05|45.0||7500|13000||Location uncertain. Guidance paused.
+fix|0.0001295|0.0001992|5.0|90.0|13600|14000||In about 185 meters. Route bends right. Waypoint roughly ahead
+fix|0.0001943|0.0002989|12.0||15000|15000||In about 175 meters. Route bends right. Waypoint roughly east
+fix|0.000259|0.0003985|5.0||17500|17500||In about 160 meters. Route bends right. Waypoint roughly ahead
+fix|0.0007238|0.0004981|5.0||19600|20000||Location uncertain. Guidance paused.
+fix|0.0003885|0.0005977|5.0||26000|26000||In about 135 meters. Route bends right. Waypoint roughly left
+fix|0.0008533|0.0006974|45.0|0.0|26900|26900|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.000518|0.000797|45.0|200.0|29000|29400||GPS weak. Guidance paused.
+fix|0.0005554|0.0008414|5.0||30400|30400||In about 100 meters. Route bends right. Waypoint roughly right
+fix|0.0005927|0.0008858|5.0||31300|31300||In about 95 meters. Route bends right. Waypoint roughly east
+fix|0.0006301|0.0009301|5.0|200.0|31800|37300||In about 95 meters. Route bends right. Waypoint roughly east
+fix|0.0006675|0.0009745|5.0||38200|38200||In about 80 meters. Route bends right. Waypoint roughly right
+fix|0.0011049|0.0010189|5.0|0.0|39100|39100||Location uncertain. Guidance paused.
+fix|0.0011423|0.0010632|12.0||40100|40100||Location uncertain. Guidance paused.
+fix|0.0007796|0.0011076|5.0|0.0|37100|42600||Location uncertain. Guidance paused.
+fix|0.000817|0.001152|45.0||43600|43600|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.0007676|0.0011896|5.0|200.0|49200|49600|In about 50 meters. Route bends right. Waypoint roughly left|In about 50 meters. Route bends right. Waypoint roughly left
+fix|0.0007183|0.0012273|12.0|90.0|55600|55600||In about 40 meters. Route bends right. Waypoint roughly right
+fix|0.0006689|0.0012649|5.0||61600|61600||In about 35 meters. Route bends right. Waypoint roughly ahead
+fix|0.0006195|0.0013025|5.0|0.0|67600|67600||In about 30 meters. Route bends right. Waypoint roughly behind
+fix|0.0005701|0.0013401|3.0|90.0|68100|68500||In about 20 meters. Route bends right. Waypoint roughly right
+fix|0.0005207|0.0013778|45.0|90.0|74500|74500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.0004714|0.0014154|5.0|200.0|75500|75500|In about 5 meters. Route bends right|In about 5 meters. Route bends right
+fix|0.000422|0.001453|45.0|90.0|70900|76400||In about 5 meters. Route bends right
+fix|0.0007589|0.0015219|45.0|0.0|71900|77400||In about 5 meters. Route bends right
+fix|0.0002958|0.0015908|45.0|200.0|79900|79900|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.0002326|0.0016596|12.0|90.0|80800|80800||In about 50 meters. Route continues straight. Waypoint roughly right
+fix|0.0005695|0.0017285|12.0||83300|83300||Location uncertain. Guidance paused.
+fix|0.0001064|0.0017974|12.0|90.0|84200|84200|In about 30 meters. Route continues straight. Waypoint roughly right|In about 30 meters. Route continues straight. Waypoint roughly right
+fix|0.0004433|0.0018663|5.0||85100|85100||Location uncertain. Guidance paused.
+fix|0.0003801|0.0019351|12.0|200.0|82100|87600||Location uncertain. Guidance paused.
+fix|0.000317|0.002004|5.0|0.0|93600|93600|Off route. Guidance paused.|Location uncertain. Guidance paused.
+fix|-6.36e-05|0.0020606|5.0|90.0|94500|94500|In about 45 meters. Destination waypoint. Waypoint roughly ahead|In about 45 meters. Destination waypoint. Waypoint roughly ahead
+fix|0.0003558|0.0021173|45.0||95500|95500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-2.49e-05|0.0021739|5.0|0.0|101500|101500||In about 35 meters. Destination waypoint. Waypoint roughly right
+fix|0.0003945|0.0022305|45.0|90.0|107500|107500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|1.39e-05|0.0022871|12.0|0.0|113500|113500|In about 20 meters. Destination waypoint. Waypoint roughly right|In about 20 meters. Destination waypoint. Waypoint roughly right
+fix|3.33e-05|0.0023437|12.0|0.0|114500|114500||In about 15 meters. Destination waypoint
+fix|5.26e-05|0.0024004|12.0||115100|115500||In about 5 meters. Destination waypoint
+fix|7.2e-05|0.002457|5.0||116500|116500|Destination nearby. Verify independently.|Destination nearby. Verify independently.
+route|0.0:0.0:;0.000554:0.000501:;0.001103:0.001124:
+fix|0.0|0.0|5.0|200.0|3100|3500||In about 175 meters. Destination waypoint. Waypoint roughly behind
+fix|6.93e-05|6.26e-05|12.0|90.0|4000|9500||In about 175 meters. Destination waypoint. Waypoint roughly behind
+fix|0.0001385|0.0001253|5.0|200.0|10400|10400||In about 155 meters. Destination waypoint. Waypoint roughly behind
+fix|0.0006078|0.0001879|5.0|90.0|5900|11400||In about 155 meters. Destination waypoint. Waypoint roughly behind
+fix|0.000277|0.0002505|5.0|90.0|6800|12300||In about 155 meters. Destination waypoint. Waypoint roughly behind
+fix|0.0003462|0.0003131|3.0||14400|14800||In about 125 meters. Destination waypoint. Waypoint roughly ahead
+fix|0.0004155|0.0003757|3.0||15800|15800||In about 115 meters. Destination waypoint. Waypoint roughly ahead
+fix|0.0004848|0.0004384|5.0|200.0|16300|21800||In about 115 meters. Destination waypoint. Waypoint roughly ahead
+fix|0.000554|0.000501|5.0|200.0|27400|27800||In about 90 meters. Destination waypoint. Waypoint roughly behind
+fix|0.0006226|0.0005789|5.0|200.0|28300|28700||In about 80 meters. Destination waypoint. Waypoint roughly behind
+fix|0.0006913|0.0006567|5.0|0.0|24200|29700||In about 80 meters. Destination waypoint. Waypoint roughly behind
+fix|0.0011599|0.0007346|5.0|90.0|30700|30700||Location uncertain. Guidance paused.
+fix|0.0008285|0.0008125|3.0|0.0|32800|33200|In about 45 meters. Destination waypoint. Waypoint roughly right|In about 45 meters. Destination waypoint. Waypoint roughly right
+fix|0.0008971|0.0008904|12.0||30200|35700||In about 45 meters. Destination waypoint. Waypoint roughly right
+fix|0.0013657|0.0009683|3.0||37800|38200||Location uncertain. Guidance paused.
+fix|0.0010344|0.0010461|3.0|200.0|44200|44200|In about 10 meters. Destination waypoint|In about 10 meters. Destination waypoint
+fix|0.001103|0.001124|5.0||45200|45200|Destination nearby. Verify independently.|Destination nearby. Verify independently.
+route|0.0:0.0:;-8.6e-05:0.000774:crossing;-0.000643:0.001342:turn;-0.001109:0.001793:
+fix|0.0|0.0|45.0|200.0|3500|3500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-1.08e-05|9.67e-05|12.0|90.0|4400|4400||In about 75 meters. Possible crossing nearby. Pause and assess independently.
+fix|-2.15e-05|0.0001935|12.0||5300|5300||In about 65 meters. Possible crossing nearby. Pause and assess independently.
+fix|-3.22e-05|0.0002902|3.0||5900|6300||In about 55 meters. Possible crossing nearby. Pause and assess independently.
+fix|-4.3e-05|0.000387|5.0|90.0|7200|7200|In about 45 meters. Possible crossing nearby. Pause and assess independently.|In about 45 meters. Possible crossing nearby. Pause and assess independently.
+fix|-5.38e-05|0.0004837|3.0||7800|8200||In about 30 meters. Possible crossing nearby. Pause and assess independently.
+fix|-6.45e-05|0.0005805|3.0||8700|14200||In about 30 meters. Possible crossing nearby. Pause and assess independently.
+fix|-7.52e-05|0.0006772|5.0|90.0|9600|15100||In about 30 meters. Possible crossing nearby. Pause and assess independently.
+fix|-8.6e-05|0.000774|12.0|90.0|21100|21100|In about 5 meters. Possible crossing nearby. Pause and assess independently.|In about 5 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.0001556|0.000845|5.0|0.0|22000|22000||In about 75 meters. Route changes direction. Waypoint roughly behind
+fix|-0.0002252|0.000916|5.0|90.0|27600|28000||In about 65 meters. Route changes direction. Waypoint roughly right
+fix|-0.0002949|0.000987|3.0|0.0|28500|28900||In about 55 meters. Route changes direction. Waypoint roughly behind
+fix|-0.0003645|0.001058|45.0||29900|29900|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-3.41e-05|0.001129|45.0|90.0|35900|35900||GPS weak. Guidance paused.
+fix|-0.0005037|0.0012|12.0|90.0|41900|41900|In about 20 meters. Route changes direction. Waypoint roughly right|In about 20 meters. Route changes direction. Waypoint roughly right
+fix|-0.0005734|0.001271|3.0||44000|44400|In about 10 meters. Route changes direction|In about 10 meters. Route changes direction
+fix|-0.000643|0.001342|5.0|90.0|46900|46900|In about 5 meters. Route changes direction|In about 5 meters. Route changes direction
+fix|-0.0007013|0.0013984|5.0||49000|49400||In about 65 meters. Destination waypoint. Waypoint roughly south
+fix|-0.0007595|0.0014548|45.0||51900|51900|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.0004177|0.0015111|3.0|0.0|54400|54400||Location uncertain. Guidance paused.
+fix|-0.000476|0.0015675|5.0||56900|56900||Location uncertain. Guidance paused.
+fix|-0.0009342|0.0016239|5.0|0.0|53900|59400||Location uncertain. Guidance paused.
+fix|-0.0009925|0.0016803|45.0|0.0|60300|60300|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.0010508|0.0017366|12.0||55800|61300||GPS weak. Guidance paused.
+fix|-0.001109|0.001793|5.0||62300|62300|Destination nearby. Verify independently.|Destination nearby. Verify independently.
+route|0.0:0.0:;-9.3e-05:0.000744:;-6.9e-05:0.001417:;-0.000312:0.002108:;-0.000472:0.002515:left;-0.000862:0.002937:
+fix|0.0|0.0|5.0|0.0|1500|7000||Waiting for location.
+fix|-1.16e-05|9.3e-05|3.0|200.0|7600|8000||In about 280 meters. Route bends left. Waypoint roughly left
+fix|-2.32e-05|0.000186|3.0||8600|9000||In about 265 meters. Route bends left. Waypoint roughly ahead
+fix|-3.49e-05|0.000279|5.0||9500|15000||In about 265 meters. Route bends left. Waypoint roughly ahead
+fix|-4.65e-05|0.000372|45.0||17100|17500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-5.81e-05|0.000465|3.0||19600|20000||In about 235 meters. Route bends left. Waypoint roughly ahead
+fix|-6.98e-05|0.000558|5.0|90.0|15400|20900||In about 235 meters. Route bends left. Waypoint roughly ahead
+fix|-8.14e-05|0.000651|5.0||26900|26900||In about 215 meters. Route bends left. Waypoint roughly ahead
+fix|0.000307|0.000744|45.0|0.0|27900|27900|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.00031|0.0008281|3.0|90.0|33500|33900||Location uncertain. Guidance paused.
+fix|0.000313|0.0009122|12.0||36400|36400||Location uncertain. Guidance paused.
+fix|-8.4e-05|0.0009964|5.0|200.0|37300|37300||In about 175 meters. Route bends left. Waypoint roughly left
+fix|-8.1e-05|0.0010805|3.0|200.0|39800|39800||In about 170 meters. Route bends left. Waypoint roughly left
+fix|-7.8e-05|0.0011646|12.0|90.0|45800|45800||In about 160 meters. Route bends left. Waypoint roughly ahead
+fix|-7.5e-05|0.0012488|3.0|0.0|46300|46700||In about 150 meters. Route bends left. Waypoint roughly right
+fix|-7.2e-05|0.0013329|45.0||47600|47600|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.000331|0.001417|5.0|90.0|48500|48500||Location uncertain. Guidance paused.
+fix|-9.94e-05|0.0015034|12.0|0.0|49400|49400||In about 120 meters. Route bends left. Waypoint roughly right
+fix|-0.0001297|0.0015898|45.0||44900|50400||In about 120 meters. Route bends left. Waypoint roughly right
+fix|-0.0001601|0.0016761|3.0|200.0|47400|52900||In about 120 meters. Route bends left. Waypoint roughly right
+fix|-0.0001905|0.0017625|45.0|0.0|58900|58900|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.0002209|0.0018489|3.0||64900|64900||In about 80 meters. Route bends left. Waypoint roughly ahead
+fix|-0.0002513|0.0019353|5.0||65400|70900||In about 80 meters. Route bends left. Waypoint roughly ahead
+fix|-0.0002816|0.0020216|3.0|90.0|71800|71800||In about 60 meters. Route bends left. Waypoint roughly ahead
+fix|-0.000312|0.002108|12.0||67200|72700||In about 60 meters. Route bends left. Waypoint roughly ahead
+fix|-0.000332|0.0021589|5.0|0.0|73700|73700|In about 45 meters. Route bends left. Waypoint roughly right|In about 45 meters. Route bends left. Waypoint roughly right
+fix|4.8e-05|0.0022097|3.0|0.0|79700|79700||Location uncertain. Guidance paused.
+fix|-0.000372|0.0022606|45.0||85700|85700|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.000392|0.0023115|12.0|0.0|87800|88200||In about 25 meters. Route bends left. Waypoint roughly right
+fix|-0.000412|0.0023624|5.0|90.0|89200|89200|In about 20 meters. Route bends left. Waypoint roughly ahead|In about 20 meters. Route bends left. Waypoint roughly ahead
+fix|-0.000432|0.0024133|5.0||90200|90200||In about 10 meters. Route bends left
+fix|-0.000452|0.0024641|12.0|200.0|91200|91200||In about 5 meters. Route bends left
+fix|-0.000472|0.002515|3.0|0.0|93300|93700|In about 5 meters. Route bends left|In about 5 meters. Route bends left
+fix|-0.0005207|0.0025677|45.0|200.0|94700|94700|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.0005695|0.0026205|45.0||95600|95600||GPS weak. Guidance paused.
+fix|-0.0006182|0.0026732|12.0||98100|98100|In about 40 meters. Destination waypoint. Waypoint roughly ahead|In about 40 meters. Destination waypoint. Waypoint roughly ahead
+fix|-0.000267|0.002726|5.0|0.0|98700|99100||Location uncertain. Guidance paused.
+fix|-0.0007158|0.0027787|5.0||99600|105100||Location uncertain. Guidance paused.
+fix|-0.0007645|0.0028315|5.0|90.0|102100|107600||Location uncertain. Guidance paused.
+fix|-0.0008132|0.0028843|5.0|200.0|103100|108600||Location uncertain. Guidance paused.
+fix|-0.000862|0.002937|5.0||109600|109600|Destination nearby. Verify independently.|Destination nearby. Verify independently.
+route|0.0:0.0:;0.000348:0.000234:turn;0.000164:0.000814:
+fix|0.0|0.0|3.0||2000|2000|In about 45 meters. Route changes direction. Waypoint roughly north|In about 45 meters. Route changes direction. Waypoint roughly north
+fix|4.35e-05|2.92e-05|45.0||4500|4500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.000487|5.85e-05|12.0|200.0|-100|5400||GPS weak. Guidance paused.
+fix|0.0001305|8.77e-05|45.0||6000|6400||GPS weak. Guidance paused.
+fix|0.000574|0.000117|5.0||12400|12400||Location uncertain. Guidance paused.
+fix|0.0002175|0.0001463|5.0|0.0|13300|13300|In about 15 meters. Route changes direction. Waypoint roughly right|In about 15 meters. Route changes direction. Waypoint roughly right
+fix|0.000261|0.0001755|12.0||8700|14200||In about 15 meters. Route changes direction. Waypoint roughly right
+fix|0.0003045|0.0002047|5.0|200.0|16300|16700||In about 5 meters. Route changes direction
+fix|0.000348|0.000234|12.0||12100|17600||In about 5 meters. Route changes direction
+fix|0.000325|0.0003065|5.0|200.0|13100|18600||In about 5 meters. Route changes direction
+fix|0.000302|0.000379|5.0|0.0|20700|21100||In about 50 meters. Destination waypoint. Waypoint roughly right
+fix|0.000679|0.0004515|5.0|200.0|22000|22000||Location uncertain. Guidance paused.
+fix|0.000656|0.000524|5.0||28000|28000|Off route. Guidance paused.|Location uncertain. Guidance paused.
+fix|0.000233|0.0005965|5.0|0.0|30500|30500|In about 25 meters. Destination waypoint. Waypoint roughly right|In about 25 meters. Destination waypoint. Waypoint roughly right
+fix|0.00061|0.000669|45.0|200.0|31000|36500||In about 25 meters. Destination waypoint. Waypoint roughly right
+fix|0.000187|0.0007415|12.0|0.0|39000|39000|In about 10 meters. Destination waypoint|In about 10 meters. Destination waypoint
+fix|0.000164|0.000814|5.0||40000|40000|Destination nearby. Verify independently.|Destination nearby. Verify independently.
+route|0.0:0.0:;0.000447:0.000639:right;-0.00013:0.000882:;-0.000526:0.001361:crossing;-0.000721:0.002077:;-0.000365:0.002291:;-0.000342:0.002847:
+fix|0.0|0.0|5.0||1900|1900||In about 85 meters. Route bends right. Waypoint roughly east
+fix|5.59e-05|7.99e-05|5.0|0.0|7900|7900||In about 75 meters. Route bends right. Waypoint roughly right
+fix|0.0001118|0.0001598|45.0|0.0|8800|8800|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.0001676|0.0002396|45.0||9700|9700||GPS weak. Guidance paused.
+fix|0.0002235|0.0003195|5.0|200.0|10200|10600|In about 45 meters. Route bends right. Waypoint roughly behind|In about 45 meters. Route bends right. Waypoint roughly behind
+fix|0.0006794|0.0003994|45.0||7600|13100||In about 45 meters. Route bends right. Waypoint roughly behind
+fix|0.0003353|0.0004793|3.0||14100|14100||In about 20 meters. Route bends right. Waypoint roughly ahead
+fix|0.0003911|0.0005591|45.0|0.0|9600|15100||In about 20 meters. Route bends right. Waypoint roughly ahead
+fix|0.000847|0.000639|5.0|200.0|16100|16100||Location uncertain. Guidance paused.
+fix|0.0003749|0.0006694|45.0||11500|17000||Location uncertain. Guidance paused.
+fix|0.0003028|0.0006998|12.0|90.0|12400|17900||Location uncertain. Guidance paused.
+fix|0.0006306|0.0007301|3.0||23900|23900|In about 5 meters. Route bends right|In about 5 meters. Route bends right
+fix|0.0001585|0.0007605|3.0|0.0|26400|26400||In about 105 meters. Possible crossing nearby. Pause and assess independently.
+fix|0.0004864|0.0007909|5.0|90.0|27300|27300||In about 135 meters. Possible crossing nearby. Pause and assess independently.
+fix|1.42e-05|0.0008212|45.0|200.0|28300|28300|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.0003421|0.0008516|5.0|90.0|30400|30800||In about 120 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.00013|0.000882|12.0||31300|36800||In about 120 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.0001795|0.0009419|12.0|200.0|42800|42800||In about 60 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.000229|0.0010018|5.0||43800|43800||In about 50 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.0002785|0.0010616|5.0|0.0|44800|44800|In about 45 meters. Possible crossing nearby. Pause and assess independently.|In about 45 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.000328|0.0011215|5.0||47300|47300||In about 35 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.0003775|0.0011814|3.0||42700|48200||In about 35 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.000427|0.0012412|5.0|200.0|45200|50700||In about 35 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.0004765|0.0013011|3.0|0.0|46100|51600||In about 35 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.000526|0.001361|12.0||52100|57600||In about 35 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.0005504|0.0014505|45.0|200.0|58500|58500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.0001747|0.00154|12.0||59400|59400||Location uncertain. Guidance paused.
+fix|-0.0005991|0.0016295|5.0|200.0|60000|60400||In about 160 meters. Destination waypoint. Waypoint roughly behind
+fix|-0.0002235|0.001719|5.0|0.0|62900|62900||Location uncertain. Guidance paused.
+fix|-0.0006479|0.0018085|12.0||58300|63800||Location uncertain. Guidance paused.
+fix|-0.0006722|0.001898|3.0||59300|64800||Location uncertain. Guidance paused.
+fix|-0.0006966|0.0019875|12.0|0.0|65700|65700||In about 120 meters. Destination waypoint. Waypoint roughly right
+fix|-0.000721|0.002077|12.0|0.0|66300|66700||In about 110 meters. Destination waypoint. Waypoint roughly right
+fix|-0.0006765|0.0021037|45.0|0.0|69200|69200|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.000632|0.0021305|12.0|200.0|71700|71700||In about 95 meters. Destination waypoint. Waypoint roughly behind
+fix|-0.0005875|0.0021572|5.0|0.0|67200|72700||In about 95 meters. Destination waypoint. Waypoint roughly behind
+fix|-0.000543|0.002184|3.0|200.0|68200|73700||In about 95 meters. Destination waypoint. Waypoint roughly behind
+fix|-0.0004985|0.0022108|3.0|0.0|74200|79700||In about 95 meters. Destination waypoint. Waypoint roughly behind
+fix|-0.000454|0.0022375|3.0|0.0|80200|85700||In about 95 meters. Destination waypoint. Waypoint roughly behind
+fix|-0.0004095|0.0022643|3.0|200.0|86200|86600||In about 70 meters. Destination waypoint. Waypoint roughly left
+fix|-0.000365|0.002291|5.0|90.0|92600|92600||In about 60 meters. Destination waypoint. Waypoint roughly ahead
+fix|-0.0003621|0.0023605|3.0|0.0|94700|95100||In about 55 meters. Destination waypoint. Waypoint roughly right
+fix|-0.0003592|0.00243|3.0|0.0|90500|96000||In about 55 meters. Destination waypoint. Waypoint roughly right
+fix|-0.0003564|0.0024995|45.0||91400|96900||In about 55 meters. Destination waypoint. Waypoint roughly right
+fix|-0.0003535|0.002569|3.0||102900|102900|In about 30 meters. Destination waypoint. Waypoint roughly ahead|In about 30 meters. Destination waypoint. Waypoint roughly ahead
+fix|-0.0003506|0.0026385|45.0|200.0|105400|105400|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.0003478|0.002708|45.0||111400|111400||GPS weak. Guidance paused.
+fix|-0.0003449|0.0027775|12.0||117400|117400|In about 10 meters. Destination waypoint|In about 10 meters. Destination waypoint
+fix|-0.000342|0.002847|5.0||118400|118400|Destination nearby. Verify independently.|Destination nearby. Verify independently.
+route|0.0:0.0:;-0.000581:0.000783:;-0.000783:0.00137:;-0.001255:0.002102:;-0.000741:0.002325:
+fix|0.0|0.0|3.0|90.0|-2000|3500||Waiting for location.
+fix|-7.26e-05|9.79e-05|3.0|90.0|500|6000||Waiting for location.
+fix|-0.0001453|0.0001957|45.0||8500|8500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.0002179|0.0002936|12.0|90.0|3900|9400||GPS weak. Guidance paused.
+fix|-0.0002905|0.0003915|12.0||4800|10300||GPS weak. Guidance paused.
+fix|-0.0003631|0.0004894|5.0||5700|11200||GPS weak. Guidance paused.
+fix|-0.0004358|0.0005872|5.0||11700|17200||GPS weak. Guidance paused.
+fix|-0.0005084|0.0006851|3.0||19300|19700||In about 240 meters. Destination waypoint. Waypoint roughly east
+fix|-0.000581|0.000783|3.0|90.0|20300|20700||In about 230 meters. Destination waypoint. Waypoint roughly ahead
+fix|-0.0006063|0.0008564|3.0|200.0|21200|26700||In about 230 meters. Destination waypoint. Waypoint roughly ahead
+fix|-0.0006315|0.0009297|45.0||27700|27700|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.0006567|0.0010031|12.0||28700|28700||In about 200 meters. Destination waypoint. Waypoint roughly ahead
+fix|-0.000682|0.0010765|5.0||29300|29700||In about 195 meters. Destination waypoint. Waypoint roughly east
+fix|-0.0003072|0.0011499|3.0|90.0|25200|30700||In about 195 meters. Destination waypoint. Waypoint roughly east
+fix|-0.0003325|0.0012232|12.0||26200|31700||In about 195 meters. Destination waypoint. Waypoint roughly east
+fix|-0.0007577|0.0012966|45.0|0.0|34200|34200|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.000783|0.00137|5.0||29700|35200||GPS weak. Guidance paused.
+fix|-0.000842|0.0014615|12.0|200.0|37300|37700||In about 145 meters. Destination waypoint. Waypoint roughly left
+fix|-0.000501|0.001553|5.0|0.0|38600|38600||Location uncertain. Guidance paused.
+fix|-0.00096|0.0016445|5.0|200.0|39600|39600||In about 125 meters. Destination waypoint. Waypoint roughly behind
+fix|-0.001019|0.001736|3.0||36600|42100||In about 125 meters. Destination waypoint. Waypoint roughly behind
+fix|-0.001078|0.0018275|45.0||43000|43000|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.001137|0.001919|12.0|0.0|45500|45500||In about 85 meters. Destination waypoint. Waypoint roughly right
+fix|-0.001196|0.0020105|45.0|200.0|41000|46500||In about 85 meters. Destination waypoint. Waypoint roughly right
+fix|-0.001255|0.002102|5.0|200.0|42000|47500||In about 85 meters. Destination waypoint. Waypoint roughly right
+fix|-0.0011907|0.0021299|12.0||48100|48500||In about 55 meters. Destination waypoint. Waypoint roughly left
+fix|-0.0007265|0.0021577|12.0|90.0|43900|49400||In about 55 meters. Destination waypoint. Waypoint roughly left
+fix|-0.0010623|0.0021856|5.0|200.0|51900|51900|In about 40 meters. Destination waypoint. Waypoint roughly behind|In about 40 meters. Destination waypoint. Waypoint roughly behind
+fix|-0.000998|0.0022135|5.0||57500|57900||In about 30 meters. Destination waypoint. Waypoint roughly ahead
+fix|-0.0009338|0.0022414|5.0||63900|63900||In about 25 meters. Destination waypoint. Waypoint roughly north
+fix|-0.0004695|0.0022692|12.0||66000|66400||Location uncertain. Guidance paused.
+fix|-0.0004052|0.0022971|45.0|200.0|67000|67400|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.000741|0.002325|5.0||68400|68400|Destination nearby. Verify independently.|Destination nearby. Verify independently.
+route|0.0:0.0:;0.00051:0.000642:straight;-1.5e-05:0.000872:turn;-0.000139:0.001343:;0.00031:0.001734:
+fix|0.0|0.0|45.0|90.0|2000|2000|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|6.38e-05|8.02e-05|5.0||2500|8000||GPS weak. Guidance paused.
+fix|0.0001275|0.0001605|45.0||9000|9000||GPS weak. Guidance paused.
+fix|0.0001913|0.0002407|12.0||10000|10000||In about 55 meters. Route continues straight. Waypoint roughly east
+fix|0.000255|0.000321|45.0||10500|16000||In about 55 meters. Route continues straight. Waypoint roughly east
+fix|0.0003188|0.0004013|45.0|90.0|18500|18500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.0003825|0.0004815|5.0||21000|21000|In about 25 meters. Route continues straight. Waypoint roughly ahead|In about 25 meters. Route continues straight. Waypoint roughly ahead
+fix|0.0004463|0.0005617|45.0|200.0|23500|23500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.00051|0.000642|3.0||29500|29500|In about 5 meters. Route continues straight|In about 5 meters. Route continues straight
+fix|0.0004444|0.0006708|12.0||26500|32000||In about 5 meters. Route continues straight
+fix|0.0007788|0.0006995|5.0|200.0|34500|34500||Location uncertain. Guidance paused.
+fix|0.0003131|0.0007283|5.0|90.0|35500|35500|In about 40 meters. Route changes direction. Waypoint roughly right|In about 40 meters. Route changes direction. Waypoint roughly right
+fix|0.0006475|0.000757|12.0|0.0|36500|36500||In about 65 meters. Route changes direction. Waypoint roughly behind
+fix|0.0001819|0.0007857|45.0||37500|37500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.0001162|0.0008145|45.0||38400|38400||GPS weak. Guidance paused.
+fix|5.06e-05|0.0008433|5.0|200.0|33900|39400||GPS weak. Guidance paused.
+fix|-1.5e-05|0.000872|45.0|90.0|40000|40400||GPS weak. Guidance paused.
+fix|-3.05e-05|0.0009309|5.0||41300|41300||In about 115 meters. Destination waypoint. Waypoint roughly left
+fix|-4.6e-05|0.0009897|12.0|200.0|42200|42200||In about 105 meters. Destination waypoint. Waypoint roughly behind
+fix|0.0003385|0.0010486|5.0|0.0|43200|43200||Location uncertain. Guidance paused.
+fix|-7.7e-05|0.0011075|12.0|200.0|48800|49200||In about 95 meters. Destination waypoint. Waypoint roughly behind
+fix|-9.25e-05|0.0011664|5.0||51700|51700||In about 85 meters. Destination waypoint. Waypoint roughly east
+fix|-0.000108|0.0012252|12.0|0.0|52300|52700||In about 80 meters. Destination waypoint. Waypoint roughly right
+fix|-0.0001235|0.0012841|5.0|200.0|49700|55200||In about 80 meters. Destination waypoint. Waypoint roughly right
+fix|-0.000139|0.001343|5.0||57700|57700||In about 65 meters. Destination waypoint. Waypoint roughly left
+fix|-8.29e-05|0.0013919|12.0||58600|58600||In about 60 meters. Destination waypoint. Waypoint roughly north
+fix|-2.67e-05|0.0014407|5.0|200.0|59100|59500|In about 50 meters. Destination waypoint. Waypoint roughly behind|In about 50 meters. Destination waypoint. Waypoint roughly behind
+fix|0.0004294|0.0014896|5.0|200.0|65500|65500||Location uncertain. Guidance paused.
+fix|8.55e-05|0.0015385|45.0|200.0|71100|71500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.0001416|0.0015874|12.0||68500|74000||GPS weak. Guidance paused.
+fix|0.0001977|0.0016363|45.0||76500|76500||GPS weak. Guidance paused.
+fix|0.0002539|0.0016851|5.0||71900|77400||GPS weak. Guidance paused.
+fix|0.00031|0.001734|5.0||78400|78400|Destination nearby. Verify independently.|Destination nearby. Verify independently.
+route|0.0:0.0:;-8.4e-05:0.000597:;-0.000213:0.000968:crossing;-5.8e-05:0.001521:;4.7e-05:0.001866:turn;-0.000481:0.002096:;-0.000446:0.002637:
+fix|0.0|0.0|5.0|90.0|7000|7000||In about 110 meters. Possible crossing nearby. Pause and assess independently.
+fix|-1.05e-05|7.46e-05|5.0|0.0|7600|8000||In about 100 meters. Possible crossing nearby. Pause and assess independently.
+fix|0.000379|0.0001492|12.0|90.0|8500|8900||Location uncertain. Guidance paused.
+fix|-3.15e-05|0.0002239|5.0||11400|11400||In about 85 meters. Possible crossing nearby. Pause and assess independently.
+fix|-4.2e-05|0.0002985|5.0||17000|17400||In about 75 meters. Possible crossing nearby. Pause and assess independently.
+fix|0.0003475|0.0003731|3.0|0.0|17900|18300||Location uncertain. Guidance paused.
+fix|-6.3e-05|0.0004478|5.0|200.0|13800|19300||Location uncertain. Guidance paused.
+fix|-7.35e-05|0.0005224|3.0||16300|21800||Location uncertain. Guidance paused.
+fix|0.000316|0.000597|3.0|90.0|24300|24300|Off route. Guidance paused.|Location uncertain. Guidance paused.
+fix|-0.0001001|0.0006434|5.0||19700|25200||Location uncertain. Guidance paused.
+fix|-0.0001162|0.0006898|45.0|0.0|20600|26100||Location uncertain. Guidance paused.
+fix|-0.0001324|0.0007361|45.0||21600|27100||Location uncertain. Guidance paused.
+fix|-0.0001485|0.0007825|5.0||27700|28100|In about 20 meters. Possible crossing nearby. Pause and assess independently.|In about 20 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.0001646|0.0008289|5.0|200.0|28600|29000|In about 15 meters. Possible crossing nearby. Pause and assess independently.|In about 15 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.0001807|0.0008752|45.0|0.0|29900|29900|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.0001969|0.0009216|3.0||30400|30800||In about 5 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.000213|0.000968|12.0||33300|33300|In about 5 meters. Possible crossing nearby. Pause and assess independently.|In about 5 meters. Possible crossing nearby. Pause and assess independently.
+fix|-0.0001936|0.0010371|5.0|90.0|35800|35800||In about 95 meters. Route changes direction. Waypoint roughly ahead
+fix|0.0002258|0.0011063|5.0|200.0|37900|38300||Location uncertain. Guidance paused.
+fix|0.0002451|0.0011754|3.0|0.0|38800|39200||Location uncertain. Guidance paused.
+fix|-0.0001355|0.0012445|12.0|90.0|36200|41700||Location uncertain. Guidance paused.
+fix|-0.0001161|0.0013136|5.0|90.0|47700|47700||In about 65 meters. Route changes direction. Waypoint roughly ahead
+fix|0.0003033|0.0013827|12.0||48700|48700||Location uncertain. Guidance paused.
+fix|-7.74e-05|0.0014519|3.0|0.0|51200|51200|In about 50 meters. Route changes direction. Waypoint roughly right|In about 50 meters. Route changes direction. Waypoint roughly right
+fix|-5.8e-05|0.001521|3.0|0.0|52200|52200||In about 40 meters. Route changes direction. Waypoint roughly right
+fix|0.0003551|0.0015641|5.0|200.0|58200|58200||Location uncertain. Guidance paused.
+fix|-3.17e-05|0.0016072|3.0|200.0|60700|60700||In about 30 meters. Route changes direction. Waypoint roughly behind
+fix|-1.86e-05|0.0016504|12.0|200.0|61600|61600||In about 25 meters. Route changes direction. Waypoint roughly behind
+fix|-5.5e-06|0.0016935|12.0|90.0|67200|67600||In about 20 meters. Route changes direction. Waypoint roughly ahead
+fix|7.6e-06|0.0017366|12.0|90.0|73200|73600|In about 15 meters. Route changes direction. Waypoint roughly ahead|In about 15 meters. Route changes direction. Waypoint roughly ahead
+fix|2.08e-05|0.0017798|45.0|0.0|79600|79600|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|3.39e-05|0.0018229|45.0||75100|80600||GPS weak. Guidance paused.
+fix|4.7e-05|0.001866|3.0|90.0|81100|81500|In about 5 meters. Route changes direction|In about 5 meters. Route changes direction
+fix|-1.9e-05|0.0018948|3.0||82400|82400||In about 115 meters. Destination waypoint. Waypoint roughly left
+fix|-8.5e-05|0.0019235|5.0|200.0|77900|83400||In about 115 meters. Destination waypoint. Waypoint roughly left
+fix|-0.000151|0.0019522|5.0|90.0|85900|85900||In about 100 meters. Destination waypoint. Waypoint roughly ahead
+fix|-0.000217|0.001981|5.0|200.0|81400|86900||In about 100 meters. Destination waypoint. Waypoint roughly ahead
+fix|0.000117|0.0020098|12.0|90.0|82400|87900||In about 100 meters. Destination waypoint. Waypoint roughly ahead
+fix|-0.000349|0.0020385|5.0|200.0|90000|90400||In about 75 meters. Destination waypoint. Waypoint roughly left
+fix|-0.000415|0.0020673|5.0|0.0|91300|91300||In about 70 meters. Destination waypoint. Waypoint roughly right
+fix|-0.000481|0.002096|5.0||97300|97300||In about 60 meters. Destination waypoint. Waypoint roughly left
+fix|-0.0004766|0.0021636|5.0||102900|103300||In about 55 meters. Destination waypoint. Waypoint roughly east
+fix|-0.0004723|0.0022313|5.0||105800|105800|In about 45 meters. Destination waypoint. Waypoint roughly ahead|In about 45 meters. Destination waypoint. Waypoint roughly ahead
+fix|-6.79e-05|0.0022989|5.0||101300|106800||In about 45 meters. Destination waypoint. Waypoint roughly ahead
+fix|-0.0004635|0.0023665|5.0||108900|109300||In about 30 meters. Destination waypoint. Waypoint roughly ahead
+fix|-0.0004591|0.0024341|12.0||111800|111800||In about 25 meters. Destination waypoint. Waypoint roughly east
+fix|-0.0004547|0.0025018|5.0|0.0|112300|112700|In about 15 meters. Destination waypoint. Waypoint roughly right|In about 15 meters. Destination waypoint. Waypoint roughly right
+fix|-0.0004504|0.0025694|45.0|0.0|113600|113600|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.000446|0.002637|5.0||114600|114600|Destination nearby. Verify independently.|Destination nearby. Verify independently.
+route|0.0:0.0:;-0.000364:0.000747:;-0.000445:0.001202:left;6.2e-05:0.00156:left;0.000632:0.002039:
+fix|0.0004|0.0|12.0||2000|2000||Location uncertain. Guidance paused.
+fix|-4.55e-05|9.34e-05|5.0||3000|3000||In about 130 meters. Route bends left. Waypoint roughly left
+fix|0.000309|0.0001868|12.0||3500|9000||In about 130 meters. Route bends left. Waypoint roughly left
+fix|-0.0001365|0.0002801|3.0|0.0|9900|9900||In about 110 meters. Route bends left. Waypoint roughly right
+fix|-0.000182|0.0003735|12.0||10500|10900||In about 100 meters. Route bends left. Waypoint roughly east
+fix|-0.0002275|0.0004669|5.0||11800|11800||In about 85 meters. Route bends left. Waypoint roughly ahead
+fix|-0.000273|0.0005602|45.0|200.0|17800|17800|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.0003185|0.0006536|3.0|200.0|20300|20300||In about 65 meters. Route bends left. Waypoint roughly left
+fix|-0.000364|0.000747|5.0||20900|21300||In about 50 meters. Route bends left. Waypoint roughly ahead
+fix|-0.0003741|0.0008039|5.0|0.0|22200|22200|In about 45 meters. Route bends left. Waypoint roughly right|In about 45 meters. Route bends left. Waypoint roughly right
+fix|-0.0003842|0.0008607|12.0||23200|23200||In about 40 meters. Route bends left. Waypoint roughly east
+fix|-0.0003944|0.0009176|45.0||20200|25700||In about 40 meters. Route bends left. Waypoint roughly east
+fix|-0.0004045|0.0009745|5.0|90.0|26600|26600||In about 25 meters. Route bends left. Waypoint roughly ahead
+fix|-0.0004146|0.0010314|3.0||22000|27500||In about 25 meters. Route bends left. Waypoint roughly ahead
+fix|-0.0004247|0.0010883|5.0|90.0|33100|33500|In about 15 meters. Route bends left|In about 15 meters. Route bends left
+fix|-0.0004349|0.0011451|45.0||36000|36000|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.000445|0.001202|12.0|90.0|42000|42000|In about 5 meters. Route bends left|In about 5 meters. Route bends left
+fix|-0.0003816|0.0012468|3.0||37400|42900||In about 5 meters. Route bends left
+fix|-0.0003182|0.0012915|12.0||43500|43900||In about 50 meters. Route bends left. Waypoint roughly ahead
+fix|-0.0002549|0.0013362|45.0|90.0|44500|44900|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.0001915|0.001381|3.0|0.0|47400|47400|In about 35 meters. Route bends left. Waypoint roughly right|In about 35 meters. Route bends left. Waypoint roughly right
+fix|-0.0001281|0.0014257|5.0|0.0|48400|48400||In about 25 meters. Route bends left. Waypoint roughly right
+fix|-6.48e-05|0.0014705|5.0|90.0|49300|49300|In about 15 meters. Route bends left. Waypoint roughly left|In about 15 meters. Route bends left. Waypoint roughly left
+fix|-1.4e-06|0.0015153|5.0||50300|50300||In about 10 meters. Route bends left
+fix|6.2e-05|0.00156|5.0||45700|51200||In about 10 meters. Route bends left
+fix|0.0001333|0.0016199|45.0|0.0|53300|53700|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.0002045|0.0016798|12.0|200.0|49200|54700||GPS weak. Guidance paused.
+fix|0.0002758|0.0017396|5.0|90.0|57200|57200||In about 50 meters. Destination waypoint. Waypoint roughly left
+fix|0.000347|0.0017995|3.0|200.0|59300|59700|In about 40 meters. Destination waypoint. Waypoint roughly behind|In about 40 meters. Destination waypoint. Waypoint roughly behind
+fix|0.0004183|0.0018594|3.0|90.0|65700|65700||In about 30 meters. Destination waypoint. Waypoint roughly left
+fix|0.0004895|0.0019192|45.0|200.0|68200|68200|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.0005607|0.0019791|3.0|200.0|68700|74200||GPS weak. Guidance paused.
+fix|0.000632|0.002039|5.0||75200|75200|Destination nearby. Verify independently.|Destination nearby. Verify independently.
+route|0.0:0.0:;-0.00048:0.000268:;-0.000596:0.000836:;-0.000125:0.001153:;0.00028:0.001633:;0.000116:0.002084:
+fix|0.0|0.0|45.0|200.0|1500|7000||Waiting for location.
+fix|-6e-05|3.35e-05|5.0||4000|9500||Waiting for location.
+fix|-0.00012|6.7e-05|5.0||10000|10400||In about 295 meters. Destination waypoint. Waypoint roughly east
+fix|-0.00018|0.0001005|5.0|0.0|10900|16400||In about 295 meters. Destination waypoint. Waypoint roughly east
+fix|-0.00024|0.000134|12.0|200.0|11900|17400||In about 295 meters. Destination waypoint. Waypoint roughly east
+fix|-0.0003|0.0001675|5.0|200.0|19500|19900||In about 275 meters. Destination waypoint. Waypoint roughly behind
+fix|-0.00036|0.000201|45.0|0.0|20400|20800|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-2e-05|0.0002345|5.0|200.0|26800|26800||In about 295 meters. Destination waypoint. Waypoint roughly left
+fix|-0.00048|0.000268|5.0||32800|32800||In about 250 meters. Destination waypoint. Waypoint roughly left
+fix|-0.0004945|0.000339|5.0||38800|38800||In about 245 meters. Destination waypoint. Waypoint roughly east
+fix|-0.000509|0.00041|5.0|200.0|39700|39700||In about 235 meters. Destination waypoint. Waypoint roughly behind
+fix|-0.0005235|0.000481|3.0||35100|40600||In about 235 meters. Destination waypoint. Waypoint roughly behind
+fix|-0.000538|0.000552|12.0||46600|46600||In about 220 meters. Destination waypoint. Waypoint roughly east
+fix|-0.0005525|0.000623|5.0||47100|52600||In about 220 meters. Destination waypoint. Waypoint roughly east
+fix|-0.000567|0.000694|5.0|200.0|55100|55100||In about 200 meters. Destination waypoint. Waypoint roughly behind
+fix|-0.0005815|0.000765|5.0||56100|56100||In about 195 meters. Destination waypoint. Waypoint roughly east
+fix|-0.000596|0.000836|45.0|90.0|53100|58600||In about 195 meters. Destination waypoint. Waypoint roughly east
+fix|-0.0005371|0.0008756|5.0||61100|61100||In about 180 meters. Destination waypoint. Waypoint roughly ahead
+fix|-0.0004782|0.0009153|45.0|0.0|58100|63600||In about 180 meters. Destination waypoint. Waypoint roughly ahead
+fix|-0.0004194|0.0009549|12.0||69600|69600||In about 165 meters. Destination waypoint. Waypoint roughly east
+fix|-0.0003605|0.0009945|45.0|200.0|70100|70500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|9.84e-05|0.0010341|45.0|200.0|76100|76500||GPS weak. Guidance paused.
+fix|-0.0002428|0.0010738|5.0||79000|79000||In about 140 meters. Destination waypoint. Waypoint roughly right
+fix|-0.0001839|0.0011134|12.0||79900|79900||In about 130 meters. Destination waypoint. Waypoint roughly east
+fix|-0.000125|0.001153|12.0|0.0|80800|80800||In about 125 meters. Destination waypoint. Waypoint roughly right
+fix|-7.44e-05|0.001213|12.0|90.0|76300|81800||In about 125 meters. Destination waypoint. Waypoint roughly right
+fix|-2.38e-05|0.001273|5.0|200.0|77200|82700||In about 125 meters. Destination waypoint. Waypoint roughly right
+fix|2.69e-05|0.001333|5.0|0.0|83600|83600||In about 95 meters. Destination waypoint. Waypoint roughly right
+fix|7.75e-05|0.001393|12.0|90.0|89600|89600||In about 90 meters. Destination waypoint. Waypoint roughly ahead
+fix|0.0001281|0.001453|12.0|200.0|90100|95600||In about 90 meters. Destination waypoint. Waypoint roughly ahead
+fix|0.0001787|0.001513|45.0||96100|96500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.0006294|0.001573|3.0||98600|99000||Location uncertain. Guidance paused.
+fix|0.00028|0.001633|45.0||101100|101500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.0002595|0.0016894|3.0||98500|104000||GPS weak. Guidance paused.
+fix|0.000239|0.0017457|5.0|90.0|104900|104900|In about 40 meters. Destination waypoint. Waypoint roughly ahead|In about 40 meters. Destination waypoint. Waypoint roughly ahead
+fix|0.0006185|0.0018021|12.0|200.0|105400|110900||In about 40 meters. Destination waypoint. Waypoint roughly ahead
+fix|0.000598|0.0018585|5.0|90.0|116900|116900||Location uncertain. Guidance paused.
+fix|0.0005775|0.0019149|3.0|90.0|117800|117800||Location uncertain. Guidance paused.
+fix|0.000157|0.0019712|12.0|0.0|120300|120300|In about 15 meters. Destination waypoint|In about 15 meters. Destination waypoint
+fix|0.0001365|0.0020276|3.0||121300|121300|Destination nearby. Verify independently.|Destination nearby. Verify independently.
+fix|0.000116|0.002084|5.0||122300|122300||Destination nearby. Verify independently.
+route|0.0:0.0:;0.000159:0.000326:;0.000591:0.00053:left;-0.0:0.001233:straight;6.7e-05:0.001965:right;-9.3e-05:0.00265:;-0.000545:0.003244:
+fix|0.0|0.0|5.0|90.0|1500|1900||In about 95 meters. Route bends left. Waypoint roughly left
+fix|1.99e-05|4.08e-05|5.0|200.0|7500|7900||In about 90 meters. Route bends left. Waypoint roughly behind
+fix|3.97e-05|8.15e-05|5.0||13900|13900||In about 85 meters. Route bends left. Waypoint roughly ahead
+fix|5.96e-05|0.0001223|5.0||19500|19900||In about 80 meters. Route bends left. Waypoint roughly north
+fix|7.95e-05|0.000163|3.0|200.0|20500|20900||In about 75 meters. Route bends left. Waypoint roughly behind
+fix|9.94e-05|0.0002037|5.0|90.0|16400|21900||In about 75 meters. Route bends left. Waypoint roughly behind
+fix|0.0001192|0.0002445|5.0|90.0|22400|22800||In about 65 meters. Route bends left. Waypoint roughly left
+fix|0.0001391|0.0002853|45.0||25300|25300|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.000159|0.000326|12.0|200.0|25800|31300||GPS weak. Guidance paused.
+fix|0.000613|0.0003515|3.0||32300|32300|In about 5 meters. Route bends left|In about 5 meters. Route bends left
+fix|0.000267|0.000377|45.0|0.0|38300|38300|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.000321|0.0004025|5.0|200.0|39300|39300||In about 35 meters. Route bends left. Waypoint roughly behind
+fix|0.000375|0.000428|12.0|0.0|36300|41800||In about 35 meters. Route bends left. Waypoint roughly behind
+fix|0.000429|0.0004535|45.0|0.0|44300|44300|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.000483|0.000479|12.0|90.0|39700|45200||GPS weak. Guidance paused.
+fix|0.000937|0.0005045|45.0|0.0|42200|47700||GPS weak. Guidance paused.
+fix|0.000591|0.00053|5.0|200.0|44700|50200||GPS weak. Guidance paused.
+fix|0.0005171|0.0006179|5.0|200.0|45600|51100||GPS weak. Guidance paused.
+fix|0.0004433|0.0007057|5.0|90.0|52000|52000||In about 75 meters. Route continues straight. Waypoint roughly right
+fix|0.0003694|0.0007936|45.0|0.0|54100|54500|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|0.0002955|0.0008815|5.0|0.0|60500|60500||In about 50 meters. Route continues straight. Waypoint roughly behind
+fix|0.0002216|0.0009694|12.0|200.0|63000|63000|In about 40 meters. Route continues straight. Waypoint roughly left|In about 40 meters. Route continues straight. Waypoint roughly left
+fix|0.0001477|0.0010573|45.0||64000|64000|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|7.39e-05|0.0011451|5.0||70000|70000|In about 15 meters. Route continues straight|In about 15 meters. Route continues straight
+fix|0.0|0.001233|3.0||72500|72500|In about 5 meters. Route continues straight|In about 5 meters. Route continues straight
+fix|8.4e-06|0.0013245|12.0||78500|78500||In about 70 meters. Route bends right. Waypoint roughly east
+fix|0.0004168|0.001416|3.0|90.0|79400|79400||Location uncertain. Guidance paused.
+fix|0.0004251|0.0015075|12.0|200.0|80400|80400||Location uncertain. Guidance paused.
+fix|3.35e-05|0.001599|12.0|90.0|82500|82900|In about 40 meters. Route bends right. Waypoint roughly ahead|In about 40 meters. Route bends right. Waypoint roughly ahead
+fix|4.19e-05|0.0016905|5.0|200.0|85400|85400||In about 30 meters. Route bends right. Waypoint roughly left
+fix|5.03e-05|0.001782|45.0||82400|87900||In about 30 meters. Route bends right. Waypoint roughly left
+fix|5.86e-05|0.0018735|5.0||88500|88900|In about 10 meters. Route bends right|In about 10 meters. Route bends right
+fix|6.7e-05|0.001965|5.0||91400|91400|In about 5 meters. Route bends right|In about 5 meters. Route bends right
+fix|4.7e-05|0.0020506|45.0||86900|92400||In about 5 meters. Route bends right
+fix|0.000427|0.0021363|45.0||92900|93300|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|7e-06|0.0022219|5.0||88800|94300||GPS weak. Guidance paused.
+fix|-1.3e-05|0.0023075|5.0||95300|95300||In about 120 meters. Destination waypoint. Waypoint roughly ahead
+fix|-3.3e-05|0.0023931|12.0|200.0|90700|96200||In about 120 meters. Destination waypoint. Waypoint roughly ahead
+fix|0.000347|0.0024788|5.0|90.0|97200|97200||Location uncertain. Guidance paused.
+fix|-7.3e-05|0.0025644|12.0||99700|99700||In about 95 meters. Destination waypoint. Waypoint roughly left
+fix|-9.3e-05|0.00265|45.0||100600|100600|GPS weak. Guidance paused.|GPS weak. Guidance paused.
+fix|-0.0001495|0.0027243|5.0|0.0|101200|101600||In about 75 meters. Destination waypoint. Waypoint roughly behind
+fix|-0.000206|0.0027985|3.0||102200|102600||In about 60 meters. Destination waypoint. Waypoint roughly ahead
+fix|-0.0002625|0.0028727|12.0|200.0|103600|103600||In about 50 meters. Destination waypoint. Waypoint roughly left
+fix|-0.000319|0.002947|45.0||99100|104600||In about 50 meters. Destination waypoint. Waypoint roughly left
+fix|2.45e-05|0.0030213|5.0|0.0|105200|105600||Location uncertain. Guidance paused.
+fix|-0.000432|0.0030955|3.0|200.0|106500|106500|In about 20 meters. Destination waypoint. Waypoint roughly left|In about 20 meters. Destination waypoint. Waypoint roughly left
+fix|-0.0004885|0.0031697|5.0|90.0|107100|107500|In about 10 meters. Destination waypoint|In about 10 meters. Destination waypoint
+fix|-0.000545|0.003244|5.0||108500|108500|Destination nearby. Verify independently.|Destination nearby. Verify independently.

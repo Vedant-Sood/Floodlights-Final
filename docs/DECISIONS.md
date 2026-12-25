@@ -39,3 +39,7 @@
 - D-030. Pin ONNX Runtime 1.28.0 on desktop and Android. It predates the built-in uploader found in 1.32.0. Verify the Android library digest on every build and raise the minimum Android version to 7.0 (API 24), which the library needs.
 - D-031. Run live AI on Android only after an explicit start, in the foreground, with frames and sound kept in memory. Unknown capture time, lost audio or failed models are reported as unavailable. An empty result never means the way is clear.
 - D-032. Speak Android alerts through the phone's system speech engine, only when the user selects it and only with a voice installed on the device. That engine is a separate app, so its own network behavior is not controlled or verified here.
+- D-033. Flag unnamed objects by fitting a floor plane to relative inverse depth and looking for shapes that rise from it, on desktop and Android. Report a plain warning after three consistent depth pictures, never a distance or a critical stop. Without a visible floor the result is unknown.
+- D-034. Name more COCO classes, such as tables, sofas and bags. Leave out size estimates for furniture whose size varies widely, so it gives warnings and no distance.
+- D-035. Port saved-route guidance to Android with local GPX files and the phone's GPS, only after an explicit start and only in the foreground. Add no map service or network permission.
+- D-036. Run the Android detector with the XNNPACK provider and rest between depth pictures. Skip copying camera frames the detector cannot use.

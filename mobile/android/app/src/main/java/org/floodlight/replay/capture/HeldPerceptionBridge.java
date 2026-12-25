@@ -67,6 +67,31 @@ final class HeldPerceptionBridge {
         }
         return out;
     }
+    /** The two steps above in one pass over the crop, with the same output. */
+    static byte[] uprightBgr(byte[] y,byte[] u,byte[] v,int width,int height,int left,int top,int right,int bottom,int rotation) {
+        long pixels=(long)width*height; int chroma=(width+1)/2;
+        if (width<=0 || height<=0 || pixels>1920L*1080 || y==null || u==null || v==null ||
+                y.length!=pixels || u.length!=(long)chroma*((height+1)/2) || v.length!=u.length ||
+                left<0 || top<0 || right<=left || bottom<=top || right>width || bottom>height ||
+                !(rotation==0 || rotation==90 || rotation==180 || rotation==270)) throw new IllegalArgumentException("invalid image");
+        int w=right-left,h=bottom-top;
+        // Where the first pixel lands, and how far each source column and row moves in the output.
+        int start=rotation==90?h-1:rotation==180?w*h-1:rotation==270?(w-1)*h:0;
+        int across=rotation==90?h:rotation==180?-1:rotation==270?-h:1;
+        int down=rotation==90?-1:rotation==180?-w:rotation==270?1:w;
+        byte[] out=new byte[w*h*3];
+        for(int row=0;row<h;row++) {
+            int line=(top+row)*width+left, colors=((top+row)/2)*chroma, to=(start+row*down)*3;
+            for(int col=0;col<w;col++,to+=across*3) {
+                int yy=298*Math.max(0,(y[line+col]&255)-16)+128, uv=colors+(left+col)/2;
+                int uu=(u[uv]&255)-128, vv=(v[uv]&255)-128;
+                out[to]=(byte)clamp((yy+516*uu)>>8);
+                out[to+1]=(byte)clamp((yy-100*uu-208*vv)>>8);
+                out[to+2]=(byte)clamp((yy+409*vv)>>8);
+            }
+        }
+        return out;
+    }
     private static int clamp(int x) { return Math.max(0,Math.min(255,x)); }
     static float[] diagnosticPcm(short[] samples, int count) {
         if(samples==null || count<=0 || count>1600 || count>samples.length) throw new IllegalArgumentException("invalid PCM");

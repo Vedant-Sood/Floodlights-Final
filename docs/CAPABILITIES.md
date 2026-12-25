@@ -154,3 +154,4 @@ verified. This report does not establish acoustic delivery or accuracy.
 - Android synthetic replay: VERIFIED_SYNTHETIC at `0ff3a9a` on the Android 15 emulator; sensor diagnostics follow-up is not a hazard pipeline. iOS: NOT_STARTED. [Port mapping](MOBILE_PORT.md), [Android milestone gates](ANDROID_READINESS.md)
   documents proposed replacements, resource goals and test requirements.
   Android 0.3 live AI: runs on one Android 15 phone, matches desktop on one generated picture and tone. Accuracy and delivered warnings are unverified.
+  Android route guidance matches desktop on made-up routes; it has not been walked.

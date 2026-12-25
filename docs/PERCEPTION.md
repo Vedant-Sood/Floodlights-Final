@@ -39,3 +39,12 @@ background texture. A large projection can trigger without a true obstruction.
 Do not promote from generated examples alone. Measure false warnings and
 misses on consented, held-out recordings including seated people, crowds,
 chairs outside the path, head motion and overlapping objects.
+
+## Objects standing on the floor
+
+The floor rule in `core/hazards/ground.py` fits a plane to relative inverse depth in
+the lower half of the picture and flags shapes that rise from it. On 35 rendered rooms
+with the real depth model it found 9 of 20 objects and raised no alarm in the 15 empty
+or wall scenes. It found stools, tables and pillars, mostly within two meters. It
+missed low boxes and most objects beyond about two meters. These are simple drawings,
+used while choosing the settings, so they are not evidence of real accuracy.

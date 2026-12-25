@@ -107,3 +107,22 @@ the next result; alerts use a result only within its age limit when it arrives.
 Battery temperature was 36.5 °C before and 36.1 °C after. Battery use was not
 measured because the phone was charging. Time from a real event to an audible
 warning was not measured.
+
+### After the speed changes, same day
+
+Generated noise on the preview build, one five-second run per row:
+
+| Detector provider | Pause between depth pictures | Detector per second | Depth per second |
+| --- | ---: | ---: | ---: |
+| Default, 1 thread | 0 ms | 11.6 | 3.7 |
+| Default, 1 thread | 250 ms | 11.6 | 1.9 |
+| XNNPACK, 1 thread | 250 ms | 13.3 | 1.9 |
+| XNNPACK, 2 threads | 250 ms | 13.5 | 1.9 |
+
+The app now uses XNNPACK with one thread. In short live runs on the preview build it
+gave 8.5 to 9.6 object results per second in 81 to 104 ms each. Depth took about
+280 to 320 ms. The goal of 10 per second is close but not met. The last depth result
+shown was up to about a second old. Ten starts and stops, the camera app taking the
+camera, and turning the screen off all released the camera, with no crash and no
+memory growth. A ten-minute run was tried but the phone was locked, so the new build
+has no long-run, heat or battery result yet.

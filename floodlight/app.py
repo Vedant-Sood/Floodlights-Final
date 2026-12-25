@@ -24,12 +24,23 @@ from floodlight.config import Settings
 from floodlight.core.arbiter import AlertArbiter
 from floodlight.core.freshness import Freshness
 from floodlight.core.fusion import fuse
+from floodlight.core.geometry import bearing
 from floodlight.core.hazards.audio import AudioHazards, loudness_db
+from floodlight.core.hazards.ground import GroundHazards
 from floodlight.core.hazards.terrain import TerrainHazards, TerrainRules
 from floodlight.core.hazards.vision import VEHICLES, VisionHazards, VisionRules
 from floodlight.core.health import Health, HealthEvent
 from floodlight.core.phrasing import Phraser
-from floodlight.core.types import Announcement, AudioWindow, Box, Clock, Frame, Hazard, Severity
+from floodlight.core.types import (
+    Announcement,
+    AudioWindow,
+    Box,
+    Clock,
+    Frame,
+    Hazard,
+    HazardKind,
+    Severity,
+)
 from floodlight.io.audio_out import Playback
 from floodlight.io.audio_source import microphone, wav
 from floodlight.io.buffer import LatestBuffer
@@ -215,13 +226,30 @@ def model_processors(
             # Tolerate one dropped result at the throttled depth rate.
             max(750, 2.5 * 2000 / terrain.rate_hz),
         )
-        engine = TerrainHazards(rules)
+        engine, ground = TerrainHazards(rules), GroundHazards()
 
         def estimate(frame: Frame, boxes: tuple[Box, ...]) -> list[Hazard]:
             depth = model(frame)
             if not 0 <= clock() - frame.t_ms <= settings.runtime.depth_max_age_ms:
                 return []
-            return engine.evaluate(depth, boxes, frame.t_ms)
+            found = engine.evaluate(depth, boxes, frame.t_ms)
+            span = ground.evaluate(depth, boxes, frame.t_ms)
+            if span and not found:
+                angle = bearing(sum(span) / 2, settings.camera.hfov_deg)
+                found.append(
+                    Hazard(
+                        HazardKind.OBSTACLE,
+                        Severity.WARNING,
+                        angle,
+                        None,
+                        None,
+                        0.5,
+                        "vision",
+                        None,
+                        frame.t_ms,
+                    )
+                )
+            return found
 
         return estimate
 

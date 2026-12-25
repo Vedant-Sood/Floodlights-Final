@@ -299,6 +299,10 @@ Linux system services, eSpeak NG, PipeWire, PortAudio, Tesseract and optional
 Piper voices are outside the locked Python package set. See
 [the model inventory](MODELS.md) for the separately provisioned weights.
 
+## Android icons
+
+The tab icons are Material icons by Google, Apache License 2.0.
+
 ## Android diagnostic direct dependencies
 
 The local debug build uses the following direct AndroidX artifacts. Their Google

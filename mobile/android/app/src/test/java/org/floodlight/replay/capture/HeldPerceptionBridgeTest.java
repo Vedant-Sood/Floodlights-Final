@@ -46,4 +46,15 @@ public class HeldPerceptionBridgeTest {
         p.setEnabled(false); p.audioStop(8);
         assertFalse(p.inferenceEnabled());
     }
+
+    @Test public void singlePassMatchesTheTwoSteps() {
+        java.util.Random random=new java.util.Random(7);
+        int width=13,height=9;
+        byte[] y=new byte[width*height],u=new byte[7*5],v=new byte[7*5];
+        random.nextBytes(y);random.nextBytes(u);random.nextBytes(v);
+        for(int[] crop:new int[][]{{0,0,13,9},{3,1,12,8},{5,4,6,5}}) for(int rotation:new int[]{0,90,180,270})
+            org.junit.Assert.assertArrayEquals(HeldPerceptionBridge.diagnosticCropRotate(HeldPerceptionBridge.diagnosticBgr(y,u,v,width,height),
+                    width,height,crop[0],crop[1],crop[2],crop[3],rotation),
+                HeldPerceptionBridge.uprightBgr(y,u,v,width,height,crop[0],crop[1],crop[2],crop[3],rotation));
+    }
 }

@@ -6,10 +6,12 @@ import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.math.atan
 import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
+import kotlin.math.tan
 import org.floodlight.replay.audio.AudioWindow
 import org.floodlight.replay.audio.events.FixtureAudioCategory
 import org.floodlight.replay.audio.events.FixtureLabelScore
@@ -26,6 +28,7 @@ import org.floodlight.replay.perception.PerceptionWorker
 import org.floodlight.replay.perception.PerceptionWorker.Status
 import org.floodlight.replay.perception.Pcm16Ingress
 import org.floodlight.replay.perception.Pcm16Ingress.MappingState
+import org.floodlight.replay.terrain.GroundObjectTracker
 import org.floodlight.replay.terrain.SyntheticTerrainClassification
 import org.floodlight.replay.terrain.SyntheticTerrainKind
 import org.floodlight.replay.tracking.Association
@@ -79,10 +82,11 @@ class LiveSession(
     private val histories = mutableMapOf<Long, ArrayDeque<BoxSample>>()
     private val stability = CameraStability()
     private var rules = VisionHazards()
-    private var rulesFov = 70.0
+    @Volatile private var rulesFov = 70.0
     // Depth thread only.
     private var depthSource = -1L
     private val terrain = SyntheticTerrainClassification(DEPTH_AGE_MS)
+    private val standing = GroundObjectTracker()
     @Volatile private var nextDepthMs = 0L
     // Sound thread only.
     private var soundSource = -1L
@@ -135,6 +139,8 @@ class LiveSession(
         audioGeneration = -1
         synchronized(lock) { audioStatus = null; audioAt = -1; sounds = emptyList(); arbiter.clear() }
     }
+
+    fun wantsFrame() = visionThread.idle()
 
     /** [captureNs] must be in the elapsed-realtime clock; the caller passes -1 when that is unknown. */
     fun frame(generation: Long, captureNs: Long, rotation: Int, width: Int, height: Int, bgr: ByteArray) {
@@ -218,26 +224,35 @@ class LiveSession(
 
     private fun measure(source: Long, captureMs: Long, width: Int, height: Int, bgr: ByteArray) {
         if (source != cameraGeneration) return
-        if (source != depthSource) { depth.restart(depth.generation()); terrain.restart(); depthSource = source }
+        if (source != depthSource) { depth.restart(depth.generation()); terrain.restart(); standing.restart(); depthSource = source }
         val started = clockMs()
         val result = depth.camera(depth.generation(), captureMs, width, height, bgr)
         val now = clockMs()
-        // Leave the processor free for the detector between depth frames.
-        nextDepthMs = now + max(50, (now - started) / 4)
+        // Leave the processor free for the detector between depth frames. Three pictures in a row
+        // are needed for a warning, and a gap of 750 ms starts the count again.
+        nextDepthMs = now + (now - started).coerceIn(50, 250)
         val plane = result.evidence?.copyRelativeDepth()
         val near = synchronized(lock) { if (boxesMs >= 0 && kotlin.math.abs(captureMs - boxesMs) <= VISION_AGE_MS) boxes else emptyList() }
         val seen = if (plane == null) terrain.missing(terrain.generation, now)
             else terrain.observe(terrain.generation, captureMs, now, 54, 96, plane, near)
+        if (plane == null) standing.restart()
+        val thing = plane?.let { standing.observe(54, 96, it, near, captureMs) }?.takeIf { seen.persistent.isEmpty() }
         synchronized(lock) {
             if (source != cameraGeneration) return
             depthStatus = result.status; depthTook = now - started
             if (plane == null) { terrainText = emptyList(); return }
             depthAt = captureMs
-            terrainText = seen.persistent.map(::terrainPhrase)
+            terrainText = seen.persistent.map(::terrainPhrase) +
+                listOfNotNull(thing?.let { "Something on the floor, ${side(it.center)}" })
             // Without the detector, terrain rules cannot tell a person from a head-height obstacle.
             if (vision != Status.READY || issue != null) return
             for (kind in seen.persistent) arbiter.submit(LiveAlert("${terrainPhrase(kind)}, ${clockHour(0.0)} o'clock.",
                 AlertSeverity.WARNING, "${kind.name.lowercase()}:12", captureMs, captureMs + 3000), now)
+            if (thing != null) {
+                val angle = Math.toDegrees(atan((2 * thing.center - 1) * tan(Math.toRadians(rulesFov / 2))))
+                arbiter.submit(LiveAlert("Obstacle, ${clockHour(angle)} o'clock.",
+                    AlertSeverity.WARNING, "obstacle:floor", captureMs, captureMs + 3000), now)
+            }
         }
     }
 
@@ -328,6 +343,7 @@ class LiveSession(
         FixtureAudioCategory.ENGINE_INTENSIFYING -> "Engine sound getting louder."
     }
 
+    fun announce(alert: LiveAlert) = synchronized(lock) { arbiter.submit(alert, clockMs()) }
     fun nextAlert(playing: AlertSeverity?): LiveAlert? = synchronized(lock) { arbiter.pop(clockMs(), playing) }
 
     /** Microphone windows that overlap the app's own sounds are ignored. */

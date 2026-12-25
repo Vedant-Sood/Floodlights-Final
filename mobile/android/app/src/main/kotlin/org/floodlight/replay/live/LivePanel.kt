@@ -6,10 +6,12 @@ import android.os.Build
 import android.os.Handler
 import android.os.PowerManager
 import android.os.SystemClock
+import android.graphics.Typeface
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.Button
-import android.widget.CheckBox
 import android.widget.LinearLayout
+import android.widget.Switch
 import android.widget.TextView
 import java.io.FileNotFoundException
 import java.util.Locale
@@ -18,12 +20,15 @@ import org.floodlight.replay.artifact.ArtifactRegistry
 import org.floodlight.replay.artifact.OfflineArtifactSource
 import org.floodlight.replay.capture.LiveCapturePipeline
 import org.floodlight.replay.perception.PerceptionWorker.Status
+import org.floodlight.replay.ui.Ui
 import org.floodlight.replay.yolox.YoloXFixtureAdapter.ClassSpec
 
 /** The experimental live AI section of the screen. Main thread only, except the capture sink. */
 class LivePanel(
     private val context: Context,
-    layout: LinearLayout,
+    private val ui: Ui,
+    assist: LinearLayout,
+    settings: LinearLayout,
     private val capture: LiveCapturePipeline,
     private val handler: Handler,
     private val host: Host,
@@ -47,48 +52,81 @@ class LivePanel(
     private var fov = Double.NaN to Double.NaN
     private var lastRender = 0L
 
+    private val settingsStore = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val toggle: Button
-    private val speak: CheckBox
+    private val speak: Switch
     private val status: TextView
+    private val note: TextView
     private val speechStatus: TextView
+    private val alertCard: LinearLayout
+    private val alertLabel: TextView
     private val alertText: TextView
+    private val objectsText: TextView
+    private val floorText: TextView
+    private val soundsText: TextView
     private val results: TextView
     private val check: Button
     private val checkStatus: TextView
 
     init {
-        text(layout, 20f, "Live AI (experimental)").also { if (Build.VERSION.SDK_INT >= 28) it.isAccessibilityHeading = true }
-        text(layout, 16f, "Runs object, depth and sound recognition on this phone. Nothing is saved or sent. " +
-            "It misses hazards and makes mistakes. Silence never means the way is clear. Use only while stationary and supervised.")
-        toggle = Button(context).apply { text = START; setOnClickListener { if (state == State.OFF) start() else stop(STOPPED) } }
-        layout.addView(toggle)
-        speak = CheckBox(context).apply {
-            text = "Play alert tones and speak alerts"
-            textSize = 16f
-            minimumHeight = (48 * resources.displayMetrics.density).toInt()
-            setOnCheckedChangeListener { _, on -> if (on) openVoice() else closeVoice() }
+        val state = ui.card(assist)
+        status = ui.status(state, OFF, 26f, 0).apply { setTextColor(Ui.TEXT); setTypeface(typeface, Typeface.BOLD) }
+        note = ui.text(state, "Point the back camera ahead and start.", 17f, Ui.SOFT, top = 4)
+        toggle = ui.button(assist, START, true, 16).apply {
+            minimumHeight = ui.dp(104)
+            setOnClickListener {
+                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                if (this@LivePanel.state == State.OFF) start() else stop(STOPPED)
+            }
         }
-        layout.addView(speak)
-        text(layout, 14f, "Spoken alerts are short phrases such as “Chair, 12 o'clock.” They go to the speech engine " +
-            "installed on this phone, which is a separate app.")
-        val example = Button(context).apply { text = "Play example alert"; setOnClickListener { playExample() } }
-        layout.addView(example)
-        speechStatus = live(layout, "Spoken alerts: off.")
-        status = live(layout, "Live AI: off.")
-        alertText = text(layout, 20f, "Last alert: none.")
-        results = text(layout, 16f, "No live results.")
-        check = Button(context).apply { text = "Run AI model check (generated picture and tone)"; setOnClickListener { runCheck() } }
-        layout.addView(check)
-        checkStatus = live(layout, "AI model check not started.")
+        paintToggle()
+        speak = ui.switch(ui.card(assist), "Speak alerts")
+
+        alertCard = ui.card(assist)
+        alertLabel = ui.text(alertCard, "Latest alert", 16f, Ui.SOFT)
+        alertText = ui.text(alertCard, NO_ALERT, 28f, bold = true)
+
+        val around = ui.card(assist)
+        ui.heading(around, "Around you")
+        objectsText = row(around, "Objects")
+        floorText = row(around, "Floor and obstacles")
+        soundsText = row(around, "Sounds")
+        idleRows()
+
+        ui.heading(settings, "Spoken alerts", top = 20)
+        val speech = ui.card(settings, 12)
+        ui.text(speech, "Alerts are a short tone and a phrase such as “Chair, 12 o'clock.” The words go to this phone's " +
+            "own speech engine, which is a separate app. Only voices that work without the internet are used.", 17f, Ui.SOFT)
+        ui.button(speech, "Play example alert").setOnClickListener { playExample() }
+        speechStatus = ui.status(speech, "Spoken alerts: off.")
+
+        ui.heading(settings, "Technical details", top = 24)
+        val technical = ui.card(settings, 12)
+        results = ui.text(technical, "No live results.", 16f, Ui.SOFT)
+        check = ui.button(technical, "Run AI model check (generated picture and tone)").apply { setOnClickListener { runCheck() } }
+        checkStatus = ui.status(technical, "AI model check not started.")
+
+        speak.setOnCheckedChangeListener { _, on ->
+            settingsStore.edit().putBoolean(SPEAK, on).apply()
+            if (on) openVoice() else closeVoice()
+        }
+        speak.isChecked = settingsStore.getBoolean(SPEAK, false)
     }
 
-    private fun text(layout: LinearLayout, size: Float, value: String) =
-        TextView(context).apply { textSize = size; text = value }.also(layout::addView)
-    private fun live(layout: LinearLayout, value: String) =
-        text(layout, 18f, value).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+    private fun row(parent: LinearLayout, name: String): TextView {
+        ui.text(parent, name, 16f, Ui.SOFT, top = 12)
+        return ui.text(parent, "", 20f, bold = true)
+    }
+    private fun idleRows() { for (view in listOf(objectsText, floorText, soundsText)) view.text = "Not running" }
+    private fun paintToggle() {
+        val off = state == State.OFF
+        toggle.text = if (off) START else STOP
+        ui.paint(toggle, true, if (off) Ui.ACCENT else Ui.DANGER, 26f, 28)
+    }
+    private fun say(title: String, detail: String) { status.text = title; note.text = detail }
 
     val isOn: Boolean get() = state != State.OFF
-    fun describe(): String = status.text.toString()
+    fun describe(): String = "Assist: ${status.text}. ${note.text}"
 
     private fun load(): LiveInference {
         val registry = context.assets.open("core-artifacts.csv").bufferedReader().use(ArtifactRegistry::parse)
@@ -104,8 +142,8 @@ class LivePanel(
     private fun start() {
         val mine = ++run
         state = State.LOADING
-        toggle.text = STOP
-        status.text = "Live AI: loading models."
+        paintToggle()
+        say("Starting", "Loading the AI models.")
         loader.execute {
             var failure: String? = null
             var opened: LiveSession? = null
@@ -123,7 +161,7 @@ class LivePanel(
             val weights = set
             handler.post {
                 if (mine != run || state != State.LOADING) { opened?.close { weights?.close() } ?: weights?.close(); return@post }
-                if (opened == null) { stop("Live AI: unavailable. $failure"); return@post }
+                if (opened == null) { stop("Not available", failure ?: ""); return@post }
                 begin(opened, weights!!)
             }
         }
@@ -136,6 +174,7 @@ class LivePanel(
         if (cameraGeneration >= 0) opened.cameraStart(cameraGeneration, fov.first, fov.second)
         if (audioGeneration >= 0) opened.audioStart(audioGeneration)
         capture.setSink(object : LiveCapturePipeline.Sink {
+            override fun wantsFrame() = opened.wantsFrame()
             override fun camera(generation: Long, captureNs: Long, rotation: Int, width: Int, height: Int, bgr: ByteArray) =
                 opened.frame(generation, captureNs, rotation, width, height, bgr)
             override fun audio(generation: Long, samples: ShortArray, count: Int, startFrame: Long, anchorFrame: Long, anchorNs: Long) =
@@ -143,13 +182,13 @@ class LivePanel(
         })
         capture.setEnabled(true)
         host.keepScreenOn(true)
-        status.text = "Live AI: running. Experimental; it can miss hazards."
+        say(RUNNING, "Experimental. It can miss hazards. Silence never means the way is clear.")
         host.startSensors()
     }
 
     /** Safe to call in any state. Loaded models are freed after running work returns. */
     @JvmOverloads
-    fun stop(message: String = STOPPED) {
+    fun stop(title: String = STOPPED, detail: String = "Camera and microphone are off.") {
         if (state == State.OFF) return
         run++
         state = State.OFF
@@ -159,9 +198,11 @@ class LivePanel(
         if (session != null) { host.stopSensors(); capture.setEnabled(false) }
         session = null; active = null
         host.keepScreenOn(false)
-        toggle.text = START
-        status.text = message
+        paintToggle()
+        say(title, detail)
         results.text = "No live results."
+        idleRows()
+        showAlert(null)
     }
 
     fun cameraFov(horizontal: Double, vertical: Double) {
@@ -185,16 +226,29 @@ class LivePanel(
 
     private fun playExample() {
         val output = voice
-        if (output == null) { speechStatus.text = "Spoken alerts: off. Select the box above first."; return }
+        if (output == null) { speechStatus.text = "Spoken alerts: off. Turn on Speak alerts first."; return }
         output.play(LiveAlert("Example only. Chair, 12 o'clock.", AlertSeverity.WARNING, "example", 0, Long.MAX_VALUE))
     }
 
+    /** Route cues wait their turn; hazard warnings go first. */
+    fun announce(text: String) {
+        val now = SystemClock.elapsedRealtime()
+        val cue = LiveAlert(text, AlertSeverity.INFO, "route:$text", now, now + 8000)
+        session?.announce(cue) ?: run { waiting = cue }
+    }
+    private var waiting: LiveAlert? = null
+
     /** Called several times a second while the screen is visible. */
     fun tick() {
+        waiting?.let { cue ->
+            val output = voice
+            if (output == null || cue.expiresMs < SystemClock.elapsedRealtime()) waiting = null
+            else if (output.playing == null) { waiting = null; output.play(cue) }
+        }
         val current = session ?: return
         val alert = current.nextAlert(voice?.playing)
         if (alert != null) {
-            alertText.text = "Last alert: ${alert.text}"
+            if (!alert.key.startsWith("route:")) showAlert(alert)
             voice?.play(alert)
         }
         val now = SystemClock.elapsedRealtime()
@@ -203,8 +257,10 @@ class LivePanel(
         val heat = if (Build.VERSION.SDK_INT >= 29)
             (context.getSystemService(Context.POWER_SERVICE) as PowerManager).currentThermalStatus else 0
         current.depthEnabled = heat < 3 // THERMAL_STATUS_SEVERE
-        if (heat >= 4) { stop("Live AI: stopped because the phone is too hot."); return }
-        results.text = render(current.snapshot(), heat)
+        if (heat >= 4) { stop("Stopped", "The phone is too hot. Let it cool down."); return }
+        val shown = current.snapshot()
+        put(results, render(shown, heat))
+        renderRows(shown, heat)
     }
 
     private fun render(s: LiveSnapshot, heat: Int): String {
@@ -237,8 +293,39 @@ class LivePanel(
         return lines.joinToString("\n")
     }
 
+    /** Unchanged or hidden text is left alone, so a screen reader is not disturbed. */
+    private fun put(view: TextView, value: String) { if (view.text.toString() != value) view.text = value }
+
+    private fun showAlert(alert: LiveAlert?) {
+        val color = when (alert?.severity) {
+            null -> Ui.SURFACE
+            AlertSeverity.CRITICAL -> Ui.DANGER
+            else -> Ui.ACCENT
+        }
+        alertCard.background = ui.shape(color)
+        alertLabel.setTextColor(if (alert == null) Ui.SOFT else Ui.INK)
+        alertText.setTextColor(if (alert == null) Ui.TEXT else Ui.INK)
+        alertText.text = alert?.text ?: NO_ALERT
+        // With speech off, let a screen reader announce alerts instead.
+        alertText.accessibilityLiveRegion =
+            if (voice == null) View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE else View.ACCESSIBILITY_LIVE_REGION_NONE
+    }
+
+    private fun renderRows(s: LiveSnapshot, heat: Int) {
+        fun line(status: Status?, items: List<String>, empty: String) = when {
+            status == null -> "Waiting"
+            status == Status.BUSY -> "Paused while the app speaks"
+            status != Status.READY -> "Not available"
+            items.isEmpty() -> empty
+            else -> items.joinToString("\n")
+        }
+        put(objectsText, s.issue?.text ?: line(s.vision, s.objects.map { it.replace(PERCENT, "") }, "Nothing recognized"))
+        put(floorText, if (heat >= 3) "Paused; the phone is hot" else line(s.depth, s.terrain, "Nothing recognized"))
+        put(soundsText, line(s.audio, s.sounds, "No warning sounds recognized"))
+    }
+
     private fun runCheck() {
-        if (state != State.OFF) { checkStatus.text = "Stop live AI before the model check."; return }
+        if (state != State.OFF) { checkStatus.text = "Stop Assist before the model check."; return }
         check.isEnabled = false; toggle.isEnabled = false
         checkStatus.text = "Running the AI model check."
         loader.execute {
@@ -262,9 +349,14 @@ class LivePanel(
     fun destroy() { stop(); closeVoice(); loader.shutdown() }
 
     private companion object {
-        const val START = "Start live AI"
-        const val STOP = "Stop live AI"
-        const val STOPPED = "Live AI: stopped."
+        const val START = "Start"
+        const val STOP = "Stop"
+        const val OFF = "Off"
+        const val RUNNING = "Watching and listening"
+        const val STOPPED = "Stopped"
+        const val NO_ALERT = "No alerts yet"
+        const val SPEAK = "speak-alerts"
+        val PERCENT = Regex(" [0-9]+ percent")
     }
 }
 

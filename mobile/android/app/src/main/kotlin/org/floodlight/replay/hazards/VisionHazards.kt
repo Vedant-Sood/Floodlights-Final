@@ -64,7 +64,7 @@ data class VisionHazard(
 
     /** The desktop clock-direction phrase. Distances stay out because no calibration exists here. */
     fun phrase(): String {
-        val label = when (detail) { "person" -> "Person"; "chair" -> "Chair"; else -> kind.label }
+        val label = detail?.let(VisionHazards.NAMES::get) ?: kind.label
         val text = "$label, ${clockHour(bearingDeg)} o'clock."
         return if (severity == HazardSeverity.CRITICAL) "Stop. $text" else text
     }
@@ -178,12 +178,30 @@ class VisionHazards(private val rules: VisionRules = VisionRules()) {
         }
     }
 
-    private companion object {
-        val VEHICLES = setOf("bicycle", "car", "motorcycle", "bus", "truck", "train")
-        val ANIMALS = setOf("dog", "horse", "cow")
-        val DETAILED = setOf("person", "chair")
+    companion object {
+        /** Spoken names; mirrors the obstacle_ messages on desktop. */
+        val NAMES = mapOf(
+            "person" to "Person",
+            "chair" to "Chair",
+            "bench" to "Bench",
+            "couch" to "Sofa",
+            "bed" to "Bed",
+            "dining table" to "Table",
+            "toilet" to "Toilet",
+            "sink" to "Sink",
+            "refrigerator" to "Fridge",
+            "suitcase" to "Suitcase",
+            "backpack" to "Bag",
+            "handbag" to "Bag",
+            "potted plant" to "Plant",
+            "fire hydrant" to "Hydrant",
+            "parking meter" to "Post",
+        )
+        private val VEHICLES = setOf("bicycle", "car", "motorcycle", "bus", "truck", "train")
+        private val ANIMALS = setOf("cat", "dog", "horse", "cow")
+        private val DETAILED = NAMES.keys
         /** Mirrors floodlight/core/data/object_sizes.yaml; the parity fixture checks it. */
-        val HEIGHTS_M = mapOf(
+        private val HEIGHTS_M = mapOf(
             "person" to (1.1 to 2.0), "car" to (1.2 to 2.0), "motorcycle" to (0.8 to 1.6),
             "bicycle" to (0.75 to 1.5), "bus" to (2.6 to 4.3), "truck" to (2.0 to 4.3),
             "train" to (2.8 to 4.5), "dog" to (0.2 to 0.9), "horse" to (1.2 to 1.9),

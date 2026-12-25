@@ -12,7 +12,27 @@ from floodlight.core.geometry import bearing, in_corridor
 from floodlight.core.types import Box, Detection, Frame, Hazard, HazardKind, Severity, Track
 
 VEHICLES = frozenset({"bicycle", "car", "motorcycle", "bus", "truck", "train"})
-ANIMALS = frozenset({"dog", "horse", "cow"})
+ANIMALS = frozenset({"cat", "dog", "horse", "cow"})
+# Obstacles announced by name.
+NAMED = frozenset(
+    {
+        "person",
+        "chair",
+        "bench",
+        "couch",
+        "bed",
+        "dining table",
+        "toilet",
+        "sink",
+        "refrigerator",
+        "suitcase",
+        "backpack",
+        "handbag",
+        "potted plant",
+        "fire hydrant",
+        "parking meter",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -183,11 +203,7 @@ class VisionHazards:
                 kind = HazardKind.ANIMAL
             if low is not None and low < 1.2:
                 severity = Severity.CRITICAL
-        elif (
-            track.label in {"person", "chair"}
-            and camera_stable
-            and persistent_obstruction(track, rules)
-        ):
+        elif track.label in NAMED and camera_stable and persistent_obstruction(track, rules):
             # A seated or partially visible person may not match a standing
             # height estimate. Report only the apparent obstruction.
             dist, ttc = None, None
@@ -203,9 +219,7 @@ class VisionHazards:
             "vision",
             track.track_id,
             frame.t_ms,
-            detail=track.label
-            if kind == HazardKind.OBSTACLE and track.label in {"person", "chair"}
-            else None,
+            detail=track.label if kind == HazardKind.OBSTACLE and track.label in NAMED else None,
             metric_distance=(
                 dist is not None
                 and estimate.quality == "calibrated"

@@ -25,7 +25,8 @@ class ModelsUnavailable(message: String) : Exception(message)
 /** CPU sessions over digest-verified bytes. Weights are packaged locally and never downloaded. */
 object OrtModels {
     /** Processor threads per model, as measured on a two-big-core phone (docs/PERFORMANCE.md). */
-    data class Threads(val detector: Int = 1, val depth: Int = 1, val audio: Int = 1, val spin: Boolean = false)
+    data class Threads(val detector: Int = 1, val depth: Int = 1, val audio: Int = 1, val spin: Boolean = false,
+                       val xnnpack: Int = 1)
 
     fun load(registry: ArtifactRegistry, source: OfflineArtifactSource, use: Threads = Threads()): LiveModelSet {
         val verifier = OfflineArtifactVerifier(registry)
@@ -37,7 +38,7 @@ object OrtModels {
                     ArtifactCheck.Missing -> throw ModelsUnavailable("The $id model is not in this build.")
                     else -> throw ModelsUnavailable("The $id model failed its identity check.")
                 }
-                opened.add(Session(bytes, threads, use.spin))
+                opened.add(Session(bytes, threads, use.spin, if (id == "detector") use.xnnpack else 0))
             }
         } catch (failure: Throwable) {
             opened.forEach { it.close() }
@@ -46,12 +47,13 @@ object OrtModels {
         return LiveModelSet(opened[0], opened[1], opened[2])
     }
 
-    private class Session(bytes: ByteArray, threads: Int, spin: Boolean) : LiveModel {
+    private class Session(bytes: ByteArray, threads: Int, spin: Boolean, xnnpack: Int) : LiveModel {
         private val environment = OrtEnvironment.getEnvironment().apply { setTelemetry(false) }
         private val session: OrtSession = OrtSession.SessionOptions().use { options ->
             options.setIntraOpNumThreads(threads)
             options.setInterOpNumThreads(1)
             options.addConfigEntry("session.intra_op.allow_spinning", if (spin) "1" else "0")
+            if (xnnpack > 0) options.addXnnpack(mapOf("intra_op_num_threads" to xnnpack.toString()))
             environment.createSession(bytes, options)
         }
         private val input = session.inputNames.single()

@@ -16,10 +16,12 @@ public final class LiveCapturePipeline {
     private final AtomicBoolean audioBusy = new AtomicBoolean();
     /** Buffers are borrowed only until return; timestamps are -1 when their clock is unknown. */
     public interface Sink {
+        /** False while a frame would only be refused, so the copy can be skipped. */
+        default boolean wantsFrame() { return true; }
         void camera(long generation, long captureNs, int rotation, int width, int height, byte[] bgr);
         void audio(long generation, short[] samples, int count, long startFrame, long anchorFrame, long anchorNs);
     }
-    private static final long LIVE_CAMERA_SAMPLE_MS = 90;
+    private static final long LIVE_CAMERA_SAMPLE_MS = 30;
     private volatile Sink sink;
     public enum CheckState { OFF, WAITING, ACCEPTED, REJECTED }
     private boolean enabled;
@@ -115,11 +117,13 @@ public final class LiveCapturePipeline {
             } else { cameraSourceOrdered=false; lastCameraSourceNs=-1; }
             if (!enabled) return;
             if (lastCameraCopy >= 0 && receiptMs-lastCameraCopy < (sink == null ? CAMERA_SAMPLE_MS : LIVE_CAMERA_SAMPLE_MS)) { cameraDropped++; return; }
+            Sink wanted=sink;
+            if (wanted!=null && !wanted.wantsFrame()) { cameraDropped++; return; }
             if (!cameraBusy.compareAndSet(false,true)) { cameraDropped++; return; }
             lastCameraCopy=receiptMs; acceptedEpoch=epoch;
             captureNs=Boolean.TRUE.equals(cameraRealtimeReported) && sourceNs>0 ? sourceNs : -1;
         }
-        byte[][] copies=new byte[3][]; byte[] bgr=null, transformed=null; boolean ok=false;
+        byte[][] copies=new byte[3][]; byte[] transformed=null; boolean ok=false;
         try {
             if (!yuv420 || planes==null || planes.length!=3 || width<=0 || height<=0 ||
                 width>MAX_WIDTH || height>MAX_HEIGHT || (long)width*height>MAX_PIXELS ||
@@ -129,8 +133,7 @@ public final class LiveCapturePipeline {
             copies[0]=copyPlane(planes[0],width,height);
             copies[1]=copyPlane(planes[1],(width+1)/2,(height+1)/2);
             copies[2]=copyPlane(planes[2],(width+1)/2,(height+1)/2);
-            bgr=HeldPerceptionBridge.diagnosticBgr(copies[0],copies[1],copies[2],width,height);
-            transformed=HeldPerceptionBridge.diagnosticCropRotate(bgr,width,height,cropLeft,cropTop,cropRight,cropBottom,rotation);
+            transformed=HeldPerceptionBridge.uprightBgr(copies[0],copies[1],copies[2],width,height,cropLeft,cropTop,cropRight,cropBottom,rotation);
             Sink target=sink;
             if(target!=null) {
                 boolean turned=rotation==90 || rotation==270;
@@ -144,7 +147,6 @@ public final class LiveCapturePipeline {
             // Reject this bounded diagnostic attempt and clear any copies already made.
         } finally {
             HeldPerceptionBridge.clear(transformed);
-            HeldPerceptionBridge.clear(bgr);
             for (byte[] copy:copies) if(copy!=null) Arrays.fill(copy,(byte)0);
             cameraBusy.set(false);
         }

@@ -6,6 +6,7 @@ import android.graphics.ImageFormat;
 import android.graphics.Rect;
 import android.hardware.camera2.CameraCharacteristics;
 import android.os.Debug;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Handler;
@@ -15,14 +16,12 @@ import android.text.InputType;
 import android.util.SizeF;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.activity.ComponentActivity;
@@ -37,9 +36,6 @@ import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageProxy;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import com.google.common.util.concurrent.ListenableFuture;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -55,6 +51,9 @@ import org.floodlight.replay.hazards.HazardRuleDiagnostic;
 import org.floodlight.replay.live.AlertVoice;
 import org.floodlight.replay.live.LivePanel;
 import org.floodlight.replay.output.WarningDispatchCoordinator;
+import org.floodlight.replay.route.RoutePanel;
+import org.floodlight.replay.ui.AppShell;
+import org.floodlight.replay.ui.Ui;
 import org.floodlight.replay.perception.PerceptionWorker;
 import org.floodlight.replay.integration.IntegratedDiagnostic;
 import org.floodlight.replay.integration.SyntheticChainDiagnostic;
@@ -65,6 +64,9 @@ public final class MainActivity extends ComponentActivity {
     private static final int CAMERA_REQUEST = 1;
     private static final int AUDIO_REQUEST = 2;
     private static final int LIVE_REQUEST = 3;
+    private static final int LOCATION_REQUEST = 4;
+    private static final int ROUTE_FILE = 5;
+    private static final String ASSIST = "Assist";
     private final LiveCapturePipeline liveCapture = new LiveCapturePipeline();
     private final WarningDispatchCoordinator warningDispatch = new WarningDispatchCoordinator();
     private final SourceHealth cameraHealth = new SourceHealth(500);
@@ -78,6 +80,10 @@ public final class MainActivity extends ComponentActivity {
     private AudioProbe audioProbe;
     private ToneProbe toneProbe;
     private LivePanel livePanel;
+    private RoutePanel routePanel;
+    private boolean assistOn, routeOn;
+    private Ui ui;
+    private AppShell shell;
     private boolean resumed;
     private DiagnosticApplication sessions;
     private TextView status;
@@ -100,43 +106,34 @@ public final class MainActivity extends ComponentActivity {
                 lastMetricsMs = now; renderCaptureMetrics(now);
             }
             livePanel.tick();
+            routePanel.tick();
             handler.postDelayed(this, livePanel.isOn() ? 80 : 250);
         }
     };
 
     @Override public void onCreate(Bundle state) {
         // Android 15 draws behind the system bars; do the same everywhere and pad for them below.
-        SystemBarStyle bars = SystemBarStyle.light(Color.TRANSPARENT, 0x80000000);
+        SystemBarStyle bars = SystemBarStyle.dark(Color.TRANSPARENT);
         EdgeToEdge.enable(this, bars, bars);
         super.onCreate(state);
         sessions = (DiagnosticApplication) getApplication();
-        ScrollView scroll = new ScrollView(this);
-        LinearLayout layout = new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        int padding = (int) (20 * getResources().getDisplayMetrics().density);
-        layout.setPadding(padding, padding, padding, padding);
-        scroll.addView(layout);
-        ViewCompat.setOnApplyWindowInsetsListener(scroll, (view, insets) -> {
-            Insets edges = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                    | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
-            view.setPadding(edges.left, edges.top, edges.right, edges.bottom);
-            return WindowInsetsCompat.CONSUMED;
-        });
-        TextView title = new TextView(this);
-        title.setText("Floodlight offline replay and sensor checks");
-        title.setTextSize(24);
-        if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
-        layout.addView(title);
-        TextView scope = new TextView(this);
-        scope.setText("Experimental. Live AI is off until you start it, and it can miss hazards. No crossing guidance. Use only stationary and supervised, away from traffic. Continue using your cane or guide dog.");
-        scope.setTextSize(18);
-        layout.addView(scope);
-        livePanel = new LivePanel(this, layout, liveCapture, handler, new LivePanel.Host() {
+        ui = new Ui(this);
+        shell = new AppShell(ui);
+        LinearLayout assist = shell.page(ASSIST, R.drawable.ic_watch);
+        LinearLayout route = shell.page("Route", R.drawable.ic_route);
+        LinearLayout settings = shell.page("Settings", R.drawable.ic_settings);
+        LinearLayout layout = shell.page("Checks", R.drawable.ic_checks);
+        ui.heading(assist, "Floodlight", 32f, 0);
+        ui.text(assist, "Experimental obstacle and sound alerts", 17f, Ui.SOFT, false, 0);
+        ui.heading(settings, "Settings", 32f, 0);
+        ui.heading(layout, "Checks", 32f, 0);
+        ui.text(layout, "Replays and sensor checks for testers. They use made-up data unless they name the camera or microphone.", 17f, Ui.SOFT, false, 4);
+        livePanel = new LivePanel(this, ui, assist, settings, liveCapture, handler, new LivePanel.Host() {
             @Override public void startSensors() { startLiveSensors(); }
             @Override public void stopSensors() { MainActivity.this.stopSensors(); }
             @Override public void keepScreenOn(boolean on) {
-                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                assistOn = on;
+                keepAwake();
                 renderCaptureMode();
             }
         }, earcon -> {
@@ -147,12 +144,26 @@ public final class MainActivity extends ComponentActivity {
                 @Override public void release() { sound.release(); }
             };
         });
+        routePanel = new RoutePanel(this, ui, route, handler, new RoutePanel.Host() {
+            @Override public void chooseFile() {
+                // Any type: few apps label GPX files correctly.
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), ROUTE_FILE);
+            }
+            @Override public void askForLocation() {
+                requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_REQUEST);
+            }
+            @Override public void say(String text) { livePanel.announce(text); }
+            @Override public void active(boolean on) { routeOn = on; keepAwake(); }
+        });
+        ui.text(assist, "Use it only while standing or sitting still, with someone beside you and away from traffic. It gives no crossing advice. Keep using your cane or guide dog.", 16f, Ui.SOFT, false, 20);
+        addPractice(settings);
+        addCommands(settings);
+        ui.heading(settings, "Privacy", 22f, 24);
+        ui.text(ui.card(settings, 12, Ui.SURFACE), "Pictures and sound stay in this phone's memory and are discarded right away. Nothing is saved, and the app has no internet permission. Location is used only while route guidance runs.", 17f, Ui.SOFT, false, 0);
         Button run = button(layout, "Run offline replay");
         status = statusView(layout);
         status.setText("Ready to run synthetic replay.");
-        details = new TextView(this);
-        details.setTextSize(16);
-        layout.addView(details);
+        details = ui.text(layout, "", 16f, Ui.SOFT, false, 0);
         run.setOnClickListener(view -> runReplay());
         Button decisionReplay = button(layout, "Run synthetic decision replay");
         TextView decisionStatus = statusView(layout);
@@ -238,13 +249,10 @@ public final class MainActivity extends ComponentActivity {
         captureToggle = button(layout, "Enable memory-only capture checks");
         captureStatus = statusView(layout);
         captureStatus.setText("Capture pipeline: off. Inference and spoken warnings unavailable.");
-        captureMetrics = new TextView(this);
-        captureMetrics.setTextSize(16);
-        captureMetrics.setText("Receipt metrics not yet available. Capture clocks unverified.");
-        layout.addView(captureMetrics);
+        captureMetrics = ui.text(layout, "Receipt metrics not yet available. Capture clocks unverified.", 16f, Ui.SOFT, false, 0);
         captureToggle.setOnClickListener(view -> {
             if (!resumed) return;
-            if (livePanel.isOn()) { captureStatus.setText("Stop live AI before changing the capture checks."); return; }
+            if (livePanel.isOn()) { captureStatus.setText("Stop Assist before changing the capture checks."); return; }
             liveCapture.setEnabled(!liveCapture.isEnabled());
             renderCaptureMode();
             renderCaptureMetrics(SystemClock.elapsedRealtime());
@@ -266,19 +274,16 @@ public final class MainActivity extends ComponentActivity {
             if (sessions.toneReleaseFailed()) outputStatus.setText("Audio: output release failed. Force stop Floodlight in app settings before retrying.");
             else toneProbe.start();
         });
-        addPractice(layout);
-        addCommands(layout);
         camera.setOnClickListener(view -> requestSensor(CAMERA_REQUEST));
         audio.setOnClickListener(view -> requestSensor(AUDIO_REQUEST));
         stop.setOnClickListener(view -> { livePanel.stop(); stopSensors(); });
-        setContentView(scroll);
+        shell.show(state == null ? ASSIST : state.getString("page", ASSIST));
+        setContentView(shell.getRoot());
     }
 
-    private void addPractice(LinearLayout layout) {
-        TextView label = new TextView(this);
-        label.setText("Practice alert sound");
-        label.setTextSize(18);
-        layout.addView(label);
+    private void addPractice(LinearLayout settings) {
+        TextView label = ui.heading(settings, "Practice alert sound", 22f, 24);
+        LinearLayout layout = ui.card(settings, 12, Ui.SURFACE);
         Spinner choice = new Spinner(this);
         choice.setId(View.generateViewId());
         choice.setMinimumHeight((int) (48 * getResources().getDisplayMetrics().density));
@@ -298,15 +303,13 @@ public final class MainActivity extends ComponentActivity {
         });
     }
 
-    private void addCommands(LinearLayout layout) {
+    private void addCommands(LinearLayout settings) {
         TypedCommandSession commands = new TypedCommandSession(
                 () -> cameraStatus.getText() + " " + audioStatus.getText() + " " + outputStatus.getText(),
                 () -> toneProbe.stopIfPlaying(" by command.") | livePanel.silence(),
                 () -> livePanel.isOn() ? livePanel.describe() : "Live hazard detection is unavailable.");
-        TextView label = new TextView(this);
-        label.setText("Typed command");
-        label.setTextSize(18);
-        layout.addView(label);
+        TextView label = ui.heading(settings, "Typed command", 22f, 24);
+        LinearLayout layout = ui.card(settings, 12, Ui.SURFACE);
         EditText entry = new EditText(this);
         entry.setId(View.generateViewId());
         entry.setSingleLine(true);
@@ -331,18 +334,16 @@ public final class MainActivity extends ComponentActivity {
     }
 
     private Button button(LinearLayout layout, String text) {
-        Button button = new Button(this);
-        button.setText(text);
-        layout.addView(button);
-        return button;
+        return ui.button(layout, text, false, 16);
     }
 
     private TextView statusView(LinearLayout layout) {
-        TextView view = new TextView(this);
-        view.setTextSize(18);
-        view.setAccessibilityLiveRegion(ViewGroup.ACCESSIBILITY_LIVE_REGION_POLITE);
-        layout.addView(view);
-        return view;
+        return ui.status(layout, "", 18f, 8);
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("page", shell.getCurrent());
     }
 
     @Override protected void onResume() {
@@ -361,7 +362,8 @@ public final class MainActivity extends ComponentActivity {
         resumed = false;
         warningDispatch.background();
         handler.removeCallbacks(watchdog);
-        livePanel.stop("Live AI: stopped when the app left the foreground.");
+        livePanel.stop("Stopped", "Assist stops when you leave the app.");
+        routePanel.stop("Guidance stopped because you left the app.");
         liveCapture.setEnabled(false);
         renderCaptureMode();
         stopSensors();
@@ -371,6 +373,7 @@ public final class MainActivity extends ComponentActivity {
 
     @Override protected void onDestroy() {
         livePanel.destroy();
+        routePanel.destroy();
         fixtureExecutor.shutdownNow();
         cameraExecutor.shutdown();
         audioStopExecutor.shutdown();
@@ -388,8 +391,19 @@ public final class MainActivity extends ComponentActivity {
         }
     }
 
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == ROUTE_FILE && resultCode == RESULT_OK && data != null && data.getData() != null) routePanel.chosen(data.getData());
+    }
+
+    private void keepAwake() {
+        if (assistOn || routeOn) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == LOCATION_REQUEST) { routePanel.permission(granted(Manifest.permission.ACCESS_FINE_LOCATION)); return; }
         if (requestCode == LIVE_REQUEST) { if (livePanel.isOn()) startGrantedSensors(); return; }
         if (requestCode != CAMERA_REQUEST && requestCode != AUDIO_REQUEST) return;
         if (results.length == 0 || results[0] != PackageManager.PERMISSION_GRANTED) {

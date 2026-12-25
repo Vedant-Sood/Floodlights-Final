@@ -18,7 +18,6 @@ import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import java.io.FileInputStream;
@@ -33,6 +32,53 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
     private static final long WAIT_MS = 60000;
 
     public MainActivityTest() { super(MainActivity.class); }
+
+    private boolean speakBefore;
+    private android.content.SharedPreferences settings() {
+        return getInstrumentation().getTargetContext().getSharedPreferences("settings", android.content.Context.MODE_PRIVATE);
+    }
+    /** Tests start with speech off and give the owner's choice back afterwards. */
+    @Override protected void setUp() throws Exception {
+        super.setUp();
+        // The previous test's microphone check may still be closing; the app would say so.
+        DiagnosticApplication app = (DiagnosticApplication) getInstrumentation().getTargetContext().getApplicationContext();
+        for (int i = 0; i < 100 && app.microphone.isBusy(); i++) SystemClock.sleep(50);
+        speakBefore = settings().getBoolean("speak-alerts", false);
+        settings().edit().putBoolean("speak-alerts", false).commit();
+    }
+    @Override protected void tearDown() throws Exception {
+        super.tearDown();
+        settings().edit().putBoolean("speak-alerts", speakBefore).commit();
+    }
+
+    public void testPracticeRouteRunsToItsEndWithoutLocation() throws Throwable {
+        View root = getActivity().getWindow().getDecorView();
+        click(root, "Start guidance");
+        assertNotNull(findText(root, "Choose a route file first."));
+        click(root, "Practice with a made-up route");
+        assertNotNull(findText(root, "Practice only. Made-up route and positions."));
+        waitForText(root, "In about 20 meters. Possible crossing nearby. Pause and assess independently.");
+        waitForText(root, "Destination nearby. Verify independently.");
+        assertNotNull(findText(root, "Location is off."));
+        assertNotNull(findText(root, "Start guidance"));
+    }
+
+    public void testOnlyTheChosenPageIsVisible() throws Throwable {
+        View root = getActivity().getWindow().getDecorView();
+        assertTrue(findText(root, "Around you").isShown());
+        assertFalse(findText(root, "Run offline replay").isShown());
+        runTestOnUiThread(() -> { for (View tab : tabs(root)) if (((Button) tab).getText().toString().equals("Checks")) tab.performClick(); });
+        getInstrumentation().waitForIdleSync();
+        assertFalse(findText(root, "Around you").isShown());
+        assertTrue(findText(root, "Run offline replay").isShown());
+    }
+    private List<View> tabs(View root) {
+        List<View> found = new ArrayList<>();
+        ViewGroup shell = root.findViewWithTag("app-shell");
+        ViewGroup bar = (ViewGroup) shell.getChildAt(shell.getChildCount() - 1);
+        for (int i = 0; i < bar.getChildCount(); i++) found.add(bar.getChildAt(i));
+        return found;
+    }
 
     private TextView findText(View view, String text) {
         if (view instanceof TextView && text.contentEquals(((TextView) view).getText())) return (TextView) view;
@@ -311,8 +357,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         MainActivity activity = getActivity();
         View root = activity.getWindow().getDecorView();
         click(root, "Play example alert");
-        assertNotNull(findText(root, "Spoken alerts: off. Select the box above first."));
-        click(root, "Play alert tones and speak alerts");
+        assertNotNull(findText(root, "Spoken alerts: off. Turn on Speak alerts first."));
+        click(root, "Speak alerts");
         String engine = waitForStart(root, "Spoken alerts: ready", "Spoken alerts: unavailable");
         click(root, "Play example alert");
         Bundle report = new Bundle();
@@ -320,7 +366,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 ? waitForStart(root, "Spoken alerts: last alert finished", "Spoken alerts: media volume is muted",
                         "Spoken alerts: audio is in use") : "tones only"));
         getInstrumentation().sendStatus(0, report);
-        click(root, "Play alert tones and speak alerts");
+        click(root, "Speak alerts");
         assertNotNull(findText(root, "Spoken alerts: off."));
         assertNotNull(findText(root, "Camera: not started."));
     }
@@ -330,14 +376,14 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
         MainActivity activity = getActivity();
         View root = activity.getWindow().getDecorView();
-        assertNotNull(findText(root, "Live AI: off."));
-        click(root, "Start live AI");
+        assertNotNull(findText(root, "Off"));
+        click(root, "Start");
         if (!modelsPackaged(activity)) {
-            waitForText(root, "Live AI: unavailable. The detector model is not in this build.");
+            waitForText(root, "The detector model is not in this build.");
             assertNotNull(findText(root, "Camera: not started."));
             return;
         }
-        waitForText(root, "Live AI: running. Experimental; it can miss hazards.");
+        waitForText(root, "Watching and listening");
         SystemClock.sleep(8000);
         String results = waitForStart(root, "Objects: ");
         Bundle report = new Bundle();
@@ -348,7 +394,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertFalse(results, results.contains("Sounds: unavailable") || results.contains("Sounds: waiting"));
         runTestOnUiThread(() -> activity.moveTaskToBack(true));
         getInstrumentation().waitForIdleSync();
-        waitForText(root, "Live AI: stopped when the app left the foreground.");
+        waitForText(root, "Assist stops when you leave the app.");
         assertNotNull(findText(root, "No live results."));
         assertNotNull(findText(root, "Camera: stopped. Restart the check when ready."));
         waitForText(root, "Microphone: stopped. Restart the check when ready.");
@@ -371,8 +417,8 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         shell("pm grant org.floodlight.replay android.permission.CAMERA");
         shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
         View root = activity.getWindow().getDecorView();
-        click(root, "Start live AI");
-        waitForText(root, "Live AI: running. Experimental; it can miss hazards.");
+        click(root, "Start");
+        waitForText(root, "Watching and listening");
         int samples = Math.min(60, Integer.parseInt(minutes)) * 4;
         for (int i = 1; i <= samples; i++) {
             SystemClock.sleep(15000);
@@ -381,11 +427,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             report.putString("endurance", i * 15 + " s, " + android.os.Debug.getPss() / 1024 + " MiB, " +
                     shown.substring(shown.indexOf("Timing: ")));
             getInstrumentation().sendStatus(0, report);
-            assertNotNull(findText(root, "Live AI: running. Experimental; it can miss hazards."));
+            assertNotNull(findText(root, "Watching and listening"));
             assertFalse(shown, shown.contains("failed"));
         }
-        click(root, "Stop live AI");
-        waitForText(root, "Live AI: stopped.");
+        click(root, "Stop");
+        waitForText(root, "Stopped");
         waitForText(root, "Microphone: stopped. Restart the check when ready.");
     }
 
@@ -414,12 +460,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         MainActivity activity = getActivity();
         View root = activity.getWindow().getDecorView();
         int[] position = new int[2];
-        findText(root, "Floodlight offline replay and sensor checks").getLocationInWindow(position);
+        findText(root, "Floodlight").getLocationInWindow(position);
         int bar = root.getRootWindowInsets().getSystemWindowInsetTop();
         assertTrue("title is under the status bar", position[1] >= bar);
         // Test images may have no system bars, so also apply known sizes.
         if (Build.VERSION.SDK_INT >= 30) {
-            ScrollView content = find(root, ScrollView.class);
+            View content = root.findViewWithTag("app-shell");
             WindowInsets bars = new WindowInsets.Builder()
                     .setInsets(WindowInsets.Type.statusBars(), Insets.of(0, 81, 0, 0))
                     .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, 47)).build();

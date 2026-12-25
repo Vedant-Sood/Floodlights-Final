@@ -16,9 +16,9 @@ are separate, foreground-only diagnostics. They explicitly request the
 respective permission; after granting it, select the control again to start.
 CameraX keeps only the newest image and closes every image; AudioRecord reads
 16 kHz mono PCM. Both discard their samples and do not save recordings. The
-checks themselves run no model; **Start live AI** is separate and described below. **Play test tone** requests transient audio focus and plays a short diagnostic tone; it stops on focus loss or backgrounding and reports failure or muted media volume in text. It cannot establish audible delivery or speech preemption.
+checks themselves run no model; **Start** on the Assist page is separate and described below. **Play test tone** requests transient audio focus and plays a short diagnostic tone; it stops on focus loss or backgrounding and reports failure or muted media volume in text. It cannot establish audible delivery or speech preemption.
 Receiving data is not proof of useful imagery, a working microphone, accurate
-capture timestamps or safety. GPS, crossing judgment, biometric identification
+capture timestamps or safety. Crossing judgment, biometric identification
 and snapshot/VLM are excluded. Optional descriptions must never gate or
 suppress future hazard alerts.
 
@@ -38,7 +38,7 @@ freshness budget.
 
 ## Live AI (experimental)
 
-**Start live AI** asks for camera and microphone access, then runs three models on
+**Start** on the Assist page asks for camera and microphone access, then runs three models on
 the phone: YOLOX Nano for objects, Depth Anything V2 for relative depth and YAMNet
 for sounds. It shows results, their age and speed. It can miss hazards and raise
 false ones. An empty list does not mean the way is clear. Use it only while
@@ -46,21 +46,34 @@ stationary and supervised.
 
 - Pictures and sound stay in memory and are discarded. The app has no network
   permission.
-- **Play alert tones and speak alerts** is off by default. Speech uses the phone's
+- **Speak alerts** is off until you turn it on, and the choice is remembered. Speech uses the phone's
   own speech engine with an installed on-device voice. That engine is a separate app.
   **Play example alert** lets you hear one.
+- Named objects include people, chairs, tables, sofas, beds, bags and plants. A stool has
+  no name in the detector, so it may be called a chair. A separate check looks for
+  anything rising from the floor and says only "Obstacle". It missed about half of the
+  rendered test objects, mostly low ones and those beyond about two meters.
 - Leaving the app stops everything. Nothing restarts by itself.
 - **Run AI model check** compares the phone with stored desktop results for one
   generated picture and tone. It is not an accuracy test.
 
 Model files are not in Git. Copy the three core files listed under Model inventory
 to `live-models/models/detector.onnx`, `depth.onnx` and `audio.onnx` before building.
-Without them the app builds and reports live AI as unavailable.
+Without them the app builds and reports Assist as not available.
 
 For speed tests use the `preview` build, which has the same code without debugging:
 `./gradlew -PtestBuildType=preview assemblePreview assemblePreviewAndroidTest`. For a
 longer run, set `adb shell setprop debug.floodlight.minutes 6` before running
 `MainActivityTest#testLiveEnduranceWhenRequested`.
+
+## Route guidance (experimental)
+
+The Route page follows a GPX route or track chosen with the phone's file picker. It
+uses the phone's GPS and works without the internet. Point types such as `left` or
+`crossing` are used when present; otherwise bends are worked out from the shape. Most
+files do not mark crossings. GPS can be many meters wrong, so cues are approximate and
+never say that a path or crossing is safe. **Practice with a made-up route** needs no
+location. Hazard alerts take priority over route cues.
 
 ## Build and install on an ordinary Android phone
 
@@ -88,12 +101,12 @@ adb devices
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Open **Floodlight Replay** from the launcher and select **Run offline replay**.
+Open **Floodlight** from the launcher, then **Checks**, and select **Run offline replay**.
 The status should say “Replay passed: matches desktop fixture.” The detail
 area shows source, capture and processing timestamps, and decisions. A failure
 status or exception indicates the comparison did not pass. For an automated
 launcher and button check on a connected device, run
-`./gradlew connectedDebugAndroidTest` from `mobile/android`. The permission
+the `am instrument` command in `.github/workflows/android.yml`. The permission
 instrumentation requires a fresh installation on a disposable emulator, with
 camera permission initially denied; revoking a granted permission inside the
 instrumented process would kill it. Preserve any existing app data before
@@ -102,7 +115,7 @@ uninstalling anything. To compare the fixture using the actual desktop functions
 checks cover merge order and freshness on this fixture; they do not establish
 parity for the complete hazard pipeline.
 
-The manifest declares camera and microphone permissions, requested only by the corresponding diagnostic buttons; it requests no location or network permission. Denial leaves that check unavailable. To retry after a persistent denial, enable the permission in Android app settings, then select the check again. Stop both checks with **Stop sensor checks**, or leave the activity; returning does not restart capture.
+The manifest declares camera and microphone permissions, requested only by the corresponding buttons, and location permission, requested only by **Start guidance**. It requests no network permission. Denial leaves that check unavailable. To retry after a persistent denial, enable the permission in Android app settings, then select the check again. Stop both checks with **Stop sensor checks**, or leave the activity; returning does not restart capture.
 
 If installation is blocked,
 check SDK compatibility, available storage, USB authorization, and whether an

@@ -11,9 +11,18 @@
 11|stop sign|0.45
 12|parking meter|0.45
 13|bench|0.45
+15|cat|0.45
 16|dog|0.45
 17|horse|0.45
 19|cow|0.45
+24|backpack|0.45
+26|handbag|0.45
 28|suitcase|0.45
 56|chair|0.45
+57|couch|0.45
 58|potted plant|0.45
+59|bed|0.45
+60|dining table|0.45
+61|toilet|0.45
+71|sink|0.45
+72|refrigerator|0.45

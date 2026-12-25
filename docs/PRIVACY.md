@@ -70,12 +70,16 @@ hazard runtime. The app declares camera and microphone permissions and requests
 each only after its corresponding control is selected. A permission grant does
 not itself start capture. The foreground camera and microphone checks discard
 frames and sample buffers and do not write raw recordings or biometric data.
-The app manifest requests no network or location permission and app backup is
-disabled. OS indicators, device drivers, and failures to release a source must
+The app manifest requests no network permission and app backup is disabled.
+Location is requested only when **Start guidance** is selected on the Route page.
+It is used while guidance runs with the app open. Route files and positions stay in
+memory and are not stored, logged or sent. GPS may use the phone's own assistance
+services, which Floodlight does not control. OS indicators, device drivers, and failures to release a source must
 still be checked on target phones. The app has no face recognition, enrollment or
 cloud service.
 
-**Start live AI** runs object, depth and sound models on the phone. Frames and sound
-stay in memory and are discarded. Spoken alerts are off by default. When selected,
+**Start** on the Assist page runs object, depth and sound models on the phone. Frames and sound
+stay in memory and are discarded. Spoken alerts are off by default. The app remembers only that
+choice. When selected,
 the alert text goes to the phone's own speech engine, a separate app whose network
 behavior Floodlight does not control. Only voices marked as installed and offline are used.

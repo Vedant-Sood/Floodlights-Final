@@ -16,12 +16,17 @@ Changed here:
 - Android 0.3 adds an opt-in live section: YOLOX objects, relative depth and YAMNet
   sounds run on the phone, pass through the ported hazard rules and arbiter, and can
   play an alert tone and a sentence from an on-device system voice.
+- Android has Assist, Route, Settings and Checks pages. Route follows a GPX file with
+  the phone's GPS. The old diagnostics are under Checks.
+- More household objects are named, and a floor rule flags unnamed objects standing on
+  the floor. An owner's indoor test found chairs and people and missed a table and a
+  stool; the fix has not been retested with real furniture.
 - Five practice earcons have new, more distinct patterns on desktop and Android.
 - CI is active again for this repository.
 
 Model files are not in Git. To build live AI, copy the three registry files to
 `mobile/android/live-models/models/{detector,depth,audio}.onnx`. Their digests are
-checked at load. A build without them reports live AI as unavailable.
+checked at load. A build without them reports Assist as not available.
 
 The installed-app tests pass on one Android 15 phone, with and without model files;
 the speed and endurance tests skip themselves when models or the request are missing.

@@ -33,15 +33,15 @@ public class LiveSpeedTest extends InstrumentationTestCase {
         ArtifactRegistry registry = ArtifactRegistry.Companion.parse(new InputStreamReader(app.getAssets().open("core-artifacts.csv")));
         byte[] frame = new byte[480 * 640 * 3];
         new java.util.Random(1).nextBytes(frame);
-        int[][] settings = {{2, 2, 0}, {2, 2, 1}, {2, 1, 0}, {2, 4, 0}, {4, 2, 0}, {1, 1, 0}, {4, 4, 0}, {3, 3, 0}};
+        int[][] settings = {{1, 1, 0, 0}, {1, 1, 0, 250}, {1, 1, 1, 250}, {1, 1, 2, 250}, {1, 1, 4, 250}, {2, 1, 0, 250}, {1, 2, 2, 250}, {1, 1, 2, 0}};
         for (int[] use : settings) {
             LiveModelSet models = OrtModels.INSTANCE.load(registry, id -> app.getAssets().open("models/" + id.getId() + ".onnx"),
-                    new OrtModels.Threads(use[0], use[1], 1, use[2] == 1));
+                    new OrtModels.Threads(use[0], use[1], 1, false, use[2]));
             LiveInference inference = new LiveInference(models, LiveLabels.INSTANCE.objects(text(app, "coco-labels.csv")));
             inference.detect(480, 640, frame); inference.depth(480, 640, frame);
             AtomicBoolean stop = new AtomicBoolean();
             AtomicInteger planes = new AtomicInteger();
-            Thread depth = new Thread(() -> { while (!stop.get()) { inference.depth(480, 640, frame); planes.incrementAndGet(); } });
+            Thread depth = new Thread(() -> { while (!stop.get()) { inference.depth(480, 640, frame); planes.incrementAndGet(); android.os.SystemClock.sleep(use[3]); } });
             long start = System.nanoTime();
             depth.start();
             long[] times = new long[400]; int n = 0;
@@ -52,8 +52,8 @@ public class LiveSpeedTest extends InstrumentationTestCase {
             double seconds = (System.nanoTime() - start) / 1e9;
             times = Arrays.copyOf(times, n); Arrays.sort(times);
             Bundle report = new Bundle();
-            report.putString("speed", String.format(Locale.US, "detector threads %d, depth threads %d, spin %d: detector %.1f/s, median %d ms, p95 %d ms; depth %.1f/s",
-                    use[0], use[1], use[2], n / seconds, times[n / 2], times[n * 95 / 100], planes.get() / seconds));
+            report.putString("speed", String.format(Locale.US, "detector threads %d, depth threads %d, xnnpack %d, pause %d: detector %.1f/s, median %d ms, p95 %d ms; depth %.1f/s",
+                    use[0], use[1], use[2], use[3], n / seconds, times[n / 2], times[n * 95 / 100], planes.get() / seconds));
             getInstrumentation().sendStatus(0, report);
             models.close();
         }
