@@ -22,12 +22,13 @@ Changed here:
   earcons, typed commands, padding for system bars, an icon and backup exclusions.
   Three contract checks that Gradle never ran are now unit tests.
 
-Installed-app evidence is incomplete. The APK installs and the launcher opens on
-an Android 14 emulator without hardware acceleration, but no instrumentation
-test has passed there yet. The permission test first failed on the curly
-apostrophe in "Don’t allow" (the test now accepts both forms), then because the
-emulator's own not-responding dialog covered the prompt. No phone has run this
-version.
+All 13 installed-app tests have passed on an Android 14 emulator (AOSP test
+image, no hardware acceleration): 12 in one full run, and the system-bar test in
+a separate run after the test itself was corrected. That image has no status bar,
+so bar padding is checked with supplied sizes. Emulated sensors and audio do not
+show real capture quality or audible sound. No phone has run this version.
+Name the test class when running them by hand; the legacy runner otherwise scans
+the whole APK first.
 
 Next, in order: decide the runtime privacy gate (B-006), which blocks Android M3
 to M6; choose a vetted local speech path (M2); then run the supervised phone
