@@ -20,6 +20,7 @@ import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 import org.floodlight.replay.pace.Pace
 import org.floodlight.replay.ui.Ui
+import org.floodlight.replay.ui.announce
 
 /** Plans and follows a walking route on the phone. The map, route and position are never stored or sent. */
 class RoutePanel(private val context: Context, private val ui: Ui, page: LinearLayout, private val handler: Handler, private val host: Host) {
@@ -260,7 +261,7 @@ class RoutePanel(private val context: Context, private val ui: Ui, page: LinearL
         }
     }
 
-    private fun tell(text: String) { val full = Pace.addTo(text, host.paceM()); cue.text = full; host.say(full) }
+    private fun tell(text: String) { val full = Pace.addTo(text, host.paceM()); cue.text = full; host.say(full); if (!cue.isShown) cue.announce(full) }
 
     /** Distances count down on screen without a screen reader reading each one. */
     private fun show(text: String) {

@@ -466,10 +466,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 activity.checkSelfPermission(Manifest.permission.CAMERA));
         View root = activity.getWindow().getDecorView();
         click(root, "Check camera");
-        selectPermissionChoice("Don't allow");
+        // Older Android words the prompt differently.
+        selectPermissionChoice(Build.VERSION.SDK_INT >= 31 ? "Don't allow" : "Deny");
         waitForText(root, "Camera: permission denied; check unavailable.");
         click(root, "Check camera");
-        selectPermissionChoice("While using the app");
+        selectPermissionChoice(Build.VERSION.SDK_INT >= 30 ? "While using the app"
+                : Build.VERSION.SDK_INT == 29 ? "Allow only while using the app" : "Allow");
         waitForText(root, "Camera: permission granted. Select Check camera to start.");
         shell("pm grant " + pkg + " android.permission.RECORD_AUDIO");
         click(root, "Check camera");
@@ -881,5 +883,150 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             assertEquals("status bar padding", 81, content.getPaddingTop());
             assertEquals("navigation bar padding", 47, content.getPaddingBottom());
         }
+    }
+
+    /** Every page, at the phone's text size and then at double size, without changing a setting. */
+    public void testEveryPageCanBeUsedWithAScreenReaderAndLargeText() throws Throwable {
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        float density = activity.getResources().getDisplayMetrics().density;
+        visitPages(activity, root, density, "normal text");
+
+        float larger = 2f / activity.getResources().getConfiguration().fontScale;
+        runTestOnUiThread(() -> {
+            for (View view : all(root.findViewWithTag("app-shell"), false)) if (view instanceof TextView)
+                ((TextView) view).setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, ((TextView) view).getTextSize() * larger);
+            // A long answer above the tabs must not push them off the screen.
+            activity.voicePanel.heard("help", "help");
+        });
+        visitPages(activity, root, density, "large text");
+    }
+
+    public void testTheRouteMapIsAlsoGivenInWords() throws Throwable {
+        View root = getActivity().getWindow().getDecorView();
+        tab(root, "Route");
+        click(root, "Practice with a made-up route");
+        View map = null;
+        for (View view : all(root, false)) if (view instanceof org.floodlight.replay.route.RouteMapView) map = view;
+        assertNotNull("no route map", map);
+        String words = String.valueOf(map.getContentDescription());
+        assertTrue(words, words.startsWith("Route map, north up.") && words.contains("possible crossing"));
+        assertTrue("the map's description cannot be reached", map.isFocusable() && map.isImportantForAccessibility());
+        click(root, "Stop guidance");
+    }
+
+    private void visitPages(MainActivity activity, View root, float density, String size) throws Throwable {
+        String[][] pages = {{"Assist", "Floodlight"}, {"Tools", "Tools"}, {"Route", "Route"}, {"Settings", "Settings"},
+                {"Measure my pace", "Your pace"}, {"Open checks for testers", "Checks"}, {"Open-source notices", null}};
+        for (String[] page : pages) {
+            if (page[0].equals(page[1])) tab(root, page[0]);
+            else if (page[0].equals("Assist")) tab(root, "Assist");
+            else { tab(root, "Settings"); click(root, page[0]); }
+            ViewGroup shell = root.findViewWithTag("app-shell");
+            waitForLayout(shell);
+            String name = page[1] == null ? page[0] : page[1];
+            String where = name + " page, " + size + ": ";
+            TextView title = null;
+            for (View view : all(shell.getChildAt(0), true)) if (view instanceof TextView && name.contentEquals(((TextView) view).getText())
+                    && !(view instanceof Button)) { title = (TextView) view; break; }
+            assertNotNull(where + "no title", title);
+            if (Build.VERSION.SDK_INT >= 28) assertTrue(where + "title is not a heading", title.isAccessibilityHeading());
+            TextView heading = title;
+            runTestOnUiThread(() -> checkPage(shell, density, where, heading));
+        }
+    }
+
+    private void tab(View root, String name) throws Throwable {
+        for (View tab : tabs(root)) if (((Button) tab).getText().toString().equals(name)) {
+            runTestOnUiThread(tab::performClick);
+            getInstrumentation().waitForIdleSync();
+            return;
+        }
+        fail("no tab " + name);
+    }
+
+    private void waitForLayout(View view) {
+        getInstrumentation().waitForIdleSync();
+        long until = SystemClock.uptimeMillis() + WAIT_MS;
+        while (SystemClock.uptimeMillis() < until && (view.getWidth() == 0 || view.isLayoutRequested())) SystemClock.sleep(50);
+        getInstrumentation().waitForIdleSync();
+    }
+
+    private List<View> all(View view, boolean shownOnly) {
+        List<View> found = new ArrayList<>();
+        if (shownOnly && !view.isShown()) return found;
+        found.add(view);
+        if (view instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) found.addAll(all(((ViewGroup) view).getChildAt(i), shownOnly));
+        return found;
+    }
+
+    private void checkPage(ViewGroup shell, float density, String where, TextView title) {
+        List<View> views = all(shell, true);
+        java.util.Set<Integer> labelled = new java.util.HashSet<>();
+        for (View view : views) if (view.getLabelFor() != View.NO_ID) labelled.add(view.getLabelFor());
+        List<View> controls = new ArrayList<>();
+        for (View view : views) {
+            boolean insideSpinner = view.getParent() instanceof Spinner;
+            String text = view instanceof TextView ? ((TextView) view).getText().toString().trim() : "";
+            boolean described = view.getContentDescription() != null && view.getContentDescription().length() > 0;
+            String name = where + view.getClass().getSimpleName() + " \"" + text + "\"";
+            boolean control = !insideSpinner && (view.isClickable() || view instanceof Button || view instanceof EditText || view instanceof Spinner);
+            if (control) {
+                controls.add(view);
+                boolean named = view instanceof EditText || view instanceof Spinner ? labelled.contains(view.getId()) || described : !text.isEmpty() || described;
+                assertTrue(name + " has no spoken label", named);
+                assertTrue(name + " is narrower than 48 dp", view.getWidth() >= (int) (48 * density));
+                assertTrue(name + " is shorter than 48 dp", view.getHeight() >= (int) (48 * density));
+                assertTrue(name + " cannot take focus", view.isFocusable());
+            } else if (view.isFocusable() && !(view instanceof ViewGroup)) {
+                assertTrue(name + " takes focus but says nothing", !text.isEmpty() || described || insideSpinner);
+            }
+            if (!(view instanceof TextView) || text.isEmpty() || insideSpinner) continue;
+            TextView shown = (TextView) view;
+            android.text.Layout layout = shown.getLayout();
+            if (layout != null && shown.getMovementMethod() == null) {
+                assertTrue(name + " is cut off", layout.getHeight() <= shown.getHeight() - shown.getCompoundPaddingTop() - shown.getCompoundPaddingBottom() + 1);
+                for (int line = 0; line < layout.getLineCount(); line++) {
+                    assertEquals(name + " is shortened", 0, layout.getEllipsisCount(line));
+                    if (shown instanceof Button && !(shown instanceof android.widget.Switch) && line + 1 < layout.getLineCount())
+                        assertTrue(name + " breaks inside a word", " -\n".indexOf(shown.getText().charAt(layout.getLineEnd(line) - 1)) >= 0);
+                }
+            }
+            Integer ground = background(shown);
+            if (ground != null && shown.isEnabled()) {
+                double ratio = org.floodlight.replay.ui.AccessKt.contrast(over(shown.getCurrentTextColor(), ground), ground);
+                assertTrue(name + " contrast is only " + ratio, ratio >= 4.5);
+            }
+        }
+        android.graphics.Rect one = new android.graphics.Rect(), two = new android.graphics.Rect();
+        for (int i = 0; i < controls.size(); i++) for (int j = i + 1; j < controls.size(); j++)
+            if (controls.get(i).getGlobalVisibleRect(one) && controls.get(j).getGlobalVisibleRect(two))
+                assertFalse(where + "two controls overlap", android.graphics.Rect.intersects(one, two));
+        // The tabs stay whole and on screen.
+        ViewGroup bar = (ViewGroup) shell.getChildAt(shell.getChildCount() - 1);
+        for (int i = 0; i < bar.getChildCount(); i++) {
+            assertTrue(where + "a tab is off the screen", bar.getChildAt(i).getGlobalVisibleRect(one));
+            assertEquals(where + "a tab is clipped", bar.getChildAt(i).getHeight(), one.height());
+        }
+    }
+
+    /** The color painted behind a view, when it is a plain one. */
+    private Integer background(View view) {
+        for (Object at = view; at instanceof View; at = ((View) at).getParent()) {
+            android.graphics.drawable.Drawable drawn = ((View) at).getBackground();
+            if (drawn instanceof android.graphics.drawable.RippleDrawable && ((android.graphics.drawable.RippleDrawable) drawn).getNumberOfLayers() > 0)
+                drawn = ((android.graphics.drawable.RippleDrawable) drawn).getDrawable(0);
+            if (drawn instanceof android.graphics.drawable.ColorDrawable) return ((android.graphics.drawable.ColorDrawable) drawn).getColor();
+            if (drawn instanceof android.graphics.drawable.GradientDrawable && ((android.graphics.drawable.GradientDrawable) drawn).getColor() != null)
+                return ((android.graphics.drawable.GradientDrawable) drawn).getColor().getDefaultColor();
+        }
+        return null;
+    }
+
+    private int over(int color, int ground) {
+        int alpha = color >>> 24, mixed = 0xFF000000;
+        for (int shift = 0; shift <= 16; shift += 8)
+            mixed |= (((color >> shift & 255) * alpha + (ground >> shift & 255) * (255 - alpha)) / 255) << shift;
+        return mixed;
     }
 }

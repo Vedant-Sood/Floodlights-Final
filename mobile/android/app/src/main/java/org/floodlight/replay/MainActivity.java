@@ -55,6 +55,7 @@ import org.floodlight.replay.earcons.Earcon;
 import org.floodlight.replay.hazards.HazardRuleDiagnostic;
 import org.floodlight.replay.live.AlertVoice;
 import org.floodlight.replay.live.LivePanel;
+import org.floodlight.replay.notices.Notices;
 import org.floodlight.replay.output.WarningDispatchCoordinator;
 import org.floodlight.replay.capture.ExternalCamera;
 import org.floodlight.replay.capture.StillCamera;
@@ -82,7 +83,7 @@ public final class MainActivity extends ComponentActivity {
     private static final int PICTURE_REQUEST = 6;
     private static final int VOICE_REQUEST = 7;
     private static final String SETTINGS = "Settings", CHECKS = "Checks", PACE = "Your pace";
-    private static final String ASSIST = "Assist";
+    private static final String ASSIST = "Assist", NOTICES = "Open-source notices";
     private final LiveCapturePipeline liveCapture = new LiveCapturePipeline();
     private final WarningDispatchCoordinator warningDispatch = new WarningDispatchCoordinator();
     private final SourceHealth cameraHealth = new SourceHealth(500);
@@ -149,6 +150,7 @@ public final class MainActivity extends ComponentActivity {
         LinearLayout settings = shell.page(SETTINGS, R.drawable.ic_settings);
         LinearLayout pace = shell.page(PACE, 0);
         LinearLayout layout = shell.page(CHECKS, 0);
+        LinearLayout notices = shell.page(NOTICES, 0);
         Buzz buzz = new Buzz(this);
         stillCamera = new StillCamera(this, cameraExecutor, handler);
         ui.heading(assist, "Floodlight", 32f, 0);
@@ -212,6 +214,8 @@ public final class MainActivity extends ComponentActivity {
         addCommands(settings);
         ui.heading(settings, "Privacy", 22f, 24);
         ui.text(ui.card(settings, 12, Ui.SURFACE), "Pictures and sound stay in this phone's memory and are discarded right away. Nothing seen or heard is saved, and the app has no internet permission. If you allow speech, words to be spoken go to this phone's separate speech app, including text read from pages. Location is used only while route guidance or an outdoor pace measurement runs. Your settings, pace length and phone height are saved on this phone.", 17f, Ui.SOFT, false, 0);
+        ui.button(settings, NOTICES, false, 24).setOnClickListener(view -> shell.show(NOTICES));
+        Notices.fill(ui, notices, NOTICES, () -> shell.show(SETTINGS));
         Button run = button(layout, "Run offline replay");
         status = statusView(layout);
         status.setText("Ready to run synthetic replay.");
@@ -333,7 +337,7 @@ public final class MainActivity extends ComponentActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() {
                 String page = shell.getCurrent();
-                if (page.equals(CHECKS) || page.equals(PACE)) shell.show(SETTINGS);
+                if (page.equals(CHECKS) || page.equals(PACE) || page.equals(NOTICES)) shell.show(SETTINGS);
                 else if (!page.equals(ASSIST)) shell.show(ASSIST);
                 else moveTaskToBack(true);
             }
@@ -376,6 +380,7 @@ public final class MainActivity extends ComponentActivity {
         entry.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         entry.setImeOptions(EditorInfo.IME_ACTION_SEND | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         entry.setSaveEnabled(false);
+        entry.setMinimumHeight((int) (48 * getResources().getDisplayMetrics().density));
         layout.addView(entry);
         label.setLabelFor(entry.getId());
         Button send = button(layout, "Send command");

@@ -28,6 +28,7 @@ import org.floodlight.replay.perception.PerceptionWorker.Status
 import org.floodlight.replay.earcons.Earcon
 import org.floodlight.replay.tools.Buzz
 import org.floodlight.replay.ui.Ui
+import org.floodlight.replay.ui.announce
 import org.floodlight.replay.yolox.YoloXFixtureAdapter.ClassSpec
 
 /** The experimental live AI section of the screen. Main thread only, except the capture sink. */
@@ -356,7 +357,7 @@ class LivePanel(
     private var long: LongAnswer? = null
     private var lastTopic = ""
     private var last = "Nothing to repeat."
-    fun again() { silence(); tell(last) }
+    fun again() { silence(); if (screenReader()) status.announce(last) else tell(last) }
     private var answers = 0L
     private var waiting: LiveAlert? = null
 
@@ -423,7 +424,7 @@ class LivePanel(
                 earcon = if (notice.limited) Earcon.DEGRADED else Earcon.ACK)
             // Muted or busy output is tried again later.
             if (!output.play(cue)) { nextNoticeMs = now + 15_000; return }
-        } else if (screenReader()) @Suppress("DEPRECATION") status.announceForAccessibility(notice.text)
+        } else if (screenReader()) status.announce(notice.text)
         sensing.said(notice, now)
     }
     /** The latest message about limited or recovered sensing; for tests. */
@@ -477,6 +478,8 @@ class LivePanel(
         // With speech off, let a screen reader announce alerts instead.
         alertText.accessibilityLiveRegion =
             if (!speak.isChecked) View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE else View.ACCESSIBILITY_LIVE_REGION_NONE
+        // A live region on another page is not read.
+        if (alert != null && !speak.isChecked && !alertText.isShown) alertText.announce(alert.text)
     }
 
     private fun renderRows(s: LiveSnapshot, heat: Int) {
