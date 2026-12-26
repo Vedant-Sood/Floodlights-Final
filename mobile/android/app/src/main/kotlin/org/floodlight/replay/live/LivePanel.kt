@@ -539,8 +539,11 @@ class LivePanel(
 
 object LiveLabels {
     /** Rows of id|label|minimum score. */
-    fun objects(text: String): List<ClassSpec> = rows(text).map { ClassSpec(it[0].toInt(), it[1], it[2].toFloat()) }
-    /** Rows of index|label. */
-    fun sounds(text: String): List<Pair<Int, String>> = rows(text).map { it[0].toInt() to it[1] }
-    private fun rows(text: String) = text.lines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.trim().split('|') }
+    fun objects(text: String): List<ClassSpec> = rows(text, 3).map { ClassSpec(it[0].toInt(), it[1], it[2].toFloat()) }
+    /** Rows of index|label. A label that sound grouping does not accept would silence every sound alert. */
+    fun sounds(text: String): List<Pair<Int, String>> = rows(text, 2).map { it[0].toInt() to it[1] }.onEach { (index, label) ->
+        require(index in 0 until 521 && label.length in 1..80 && label.all { it.code in 32..126 }) { "unexpected sound label" }
+    }
+    private fun rows(text: String, columns: Int) = text.lines().filter { it.isNotBlank() && !it.startsWith("#") }
+        .map { it.trim().split('|') }.onEach { require(it.size >= columns) { "unexpected row" } }
 }

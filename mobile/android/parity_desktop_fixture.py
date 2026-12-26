@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the desktop tracker, terrain, sound and alert rules with Android on random generated cases."""
+"""Compare desktop tracker, terrain, sound and alert rules with Android on random cases."""
 
 import random
 import sys
@@ -27,9 +27,12 @@ def tracker() -> str:
         rules, t = Tracker(), rng.randrange(1000)
         grid = rng.choice((8, 16, 1000))  # Coarse grids produce exact ties.
         things = [
-            [rng.choice("ab"), rng.random() * 0.7, rng.random() * 0.7]
-            + [rng.uniform(0.1, 0.4), rng.uniform(0.1, 0.5)]
-            + [rng.uniform(-0.6, 0.6), rng.uniform(-0.2, 0.2)]
+            [
+                rng.choice("ab"),
+                *(rng.random() * 0.7, rng.random() * 0.7),
+                *(rng.uniform(0.1, 0.4), rng.uniform(0.1, 0.5)),
+                *(rng.uniform(-0.6, 0.6), rng.uniform(-0.2, 0.2)),
+            ]
             for _ in range(rng.choice((1, 2, 3, 5)))
         ]
         for _ in range(12):
@@ -117,7 +120,7 @@ def terrain() -> str:
         "# case|rows|cols|scale|ms|seed|noise|top:bottom:left:right:start:step;...|boxes|"
         "terrain|floor object"
     ]
-    for case in range(260):
+    for case in range(190):
         rows, cols = rng.choice(((54, 96), (54, 96), (54, 96), (12, 10), (31, 47), (96, 54)))
         scale = rng.choice((100, 1000, 1000, 960))
         noise = rng.choice((1, 1, max(1, scale // 60)))

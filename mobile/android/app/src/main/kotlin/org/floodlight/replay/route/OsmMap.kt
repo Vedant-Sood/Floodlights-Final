@@ -91,6 +91,10 @@ class OsmMap private constructor(
     companion object {
         private const val MAX_BYTES = 80_000_000L
         private const val MAX_NODES = 400_000
+        private const val MAX_LINKS = 800_000
+        private const val MAX_NAMES = 100_000
+        private const val MAX_TAGS = 5_000
+        private const val TOO_LARGE = "The map covers too large an area."
         private val WALKABLE = mapOf(
             "footway" to 1.0, "pedestrian" to 1.0, "path" to 1.1, "living_street" to 1.0, "residential" to 1.1, "service" to 1.2,
             "unclassified" to 1.3, "track" to 1.3, "tertiary" to 1.3, "road" to 1.4, "steps" to 1.6, "secondary" to 1.7,
@@ -110,25 +114,26 @@ class OsmMap private constructor(
                         "node" -> {
                             tags.clear(); node = -1
                             val p = Point((at.getValue("lat") ?: return).toDouble(), (at.getValue("lon") ?: return).toDouble())
-                            node = ids.size; require(node < MAX_NODES) { "The map covers too large an area." }
+                            // Joined exports repeat the points on their edge, which must stay one point.
+                            node = ids.getOrPut(requireNotNull(at.getValue("id")).toLong()) { ids.size }; require(node < MAX_NODES) { TOO_LARGE }
                             if (node == lat.size) { lat = lat.copyOf(node * 2); lon = lon.copyOf(node * 2); marks = marks.copyOf(node * 2) }
-                            ids[at.getValue("id").toLong()] = node; lat[node] = p.lat; lon[node] = p.lon
+                            lat[node] = p.lat; lon[node] = p.lon
                         }
                         "way" -> { tags.clear(); refs.clear(); way = true }
-                        "nd" -> if (way) ids[at.getValue("ref").toLong()]?.let { refs.add(it) }
-                        "tag" -> tags[at.getValue("k").orEmpty()] = at.getValue("v").orEmpty()
+                        "nd" -> if (way) ids[requireNotNull(at.getValue("ref")).toLong()]?.let { refs.add(it); require(made.size + refs.size <= MAX_LINKS) { TOO_LARGE } }
+                        "tag" -> if (tags.size < MAX_TAGS) tags[at.getValue("k").orEmpty()] = at.getValue("v").orEmpty()
                     }
                 }
                 override fun endElement(uri: String?, local: String?, name: String) {
                     if (name == "node" && node >= 0) {
-                        marks[node] = tags["highway"] == "crossing" || tags["railway"] == "crossing" || tags["railway"] == "level_crossing"
+                        marks[node] = marks[node] || tags["highway"] == "crossing" || tags["railway"] == "crossing" || tags["railway"] == "level_crossing"
                         place(Point(lat[node], lon[node])); node = -1
                     } else if (name == "way") { way = false; if (refs.size >= 2) finishWay() }
                 }
                 private fun place(at: Point) {
                     val address = tags["addr:housenumber"]?.let { n -> tags["addr:street"]?.let { "$n $it" } }
                     val label = listOfNotNull(tags["name"], address).joinToString(", ")
-                    if (label.isNotEmpty() && places.size < 100_000) places.add(Place(label.take(120), at))
+                    if (label.isNotEmpty() && places.size < MAX_NAMES) places.add(Place(label.take(120), at))
                 }
                 private fun finishWay() {
                     val kind = tags["highway"]; val foot = tags["foot"]
@@ -138,7 +143,7 @@ class OsmMap private constructor(
                     if (foot in NO || (tags["access"] in NO && foot !in YES)) return
                     val weight = if (sidewalk) min(factor, 1.1) else factor
                     val street = tags["name"]?.take(80); val across = tags["footway"] == "crossing"
-                    street?.let { streets.getOrPut(it) { Place(it, Point(lat[refs[refs.size / 2]], lon[refs[refs.size / 2]])) } }
+                    if (street != null && streets.size < MAX_NAMES) street.let { streets.getOrPut(it) { Place(it, Point(lat[refs[refs.size / 2]], lon[refs[refs.size / 2]])) } }
                     for ((a, b) in refs.zipWithNext()) {
                         val meters = Geo.distance(Point(lat[a], lon[a]), Point(lat[b], lon[b]))
                         if (a != b) made.add(Link(a, b, meters, max(meters, 0.01) * weight, street, across))
@@ -153,11 +158,11 @@ class OsmMap private constructor(
         }
     }
 
-    /** Stops oversized files and document type declarations, which could expand without limit. */
+    /** Stops oversized files and document type declarations, which could expand without limit. Zero bytes mean UTF-16, which would hide them. */
     private class Guard(input: InputStream) : FilterInputStream(input) {
         private var total = 0L; private var before = 0; private var last = 0
         private fun look(b: Int) {
-            if (before == '<'.code && last == '!'.code && (b == 'D'.code || b == 'd'.code)) throw IOException("unsupported XML")
+            if (before == '<'.code && last == '!'.code && (b == 'D'.code || b == 'd'.code) || b == 0) throw IOException("unsupported XML")
             before = last; last = b
             if (++total > MAX_BYTES) throw IOException("too large")
         }

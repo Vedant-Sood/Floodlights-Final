@@ -6,7 +6,6 @@ import javax.xml.parsers.SAXParserFactory
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
-import kotlin.math.hypot
 import org.xml.sax.Attributes
 import org.xml.sax.helpers.DefaultHandler
 
@@ -46,14 +45,14 @@ object RouteFile {
                     "trkseg" -> { walked.add(mutableListOf()); return }
                     "rtept" -> planned.last(); "trkpt" -> walked.last(); else -> return
                 }
-                point = Point(at.getValue("lat").toDouble(), at.getValue("lon").toDouble()); type = null
+                point = Point(requireNotNull(at.getValue("lat")).toDouble(), requireNotNull(at.getValue("lon")).toDouble()); type = null
             }
             override fun characters(ch: CharArray, start: Int, length: Int) { if (text.length < 100) text.append(ch, start, length) }
             override fun endElement(uri: String?, local: String?, name: String) {
                 when (name.substringAfter(':')) {
                     "type" -> if (point != null) type = text.toString().trim().lowercase().takeIf { it in Guidance.ACTIONS && it != "arrive" }
                     "rtept", "trkpt" -> {
-                        list?.add(checkNotNull(point) to type); point = null
+                        list?.add(requireNotNull(point) to type); point = null
                         require(++count <= MAX_POINTS) { "The route has too many points." }
                     }
                 }
@@ -85,11 +84,13 @@ object RouteFile {
     /** Bends of at least 35 degrees once wobbles under 8 meters are smoothed away. */
     internal fun bends(points: List<Point>): Map<Int, String> {
         val keep = sortedSetOf(0, points.lastIndex)
+        // Worked out once, because a long zigzag compares every pair of points.
+        val scales = DoubleArray(points.size) { cos(points[it].lat * PI / 180) * 111195 }
         val work = ArrayDeque(listOf(0 to points.lastIndex))
         while (work.isNotEmpty()) {
             val (a, b) = work.removeLast()
-            var worst = 8.0; var at = -1
-            for (i in a + 1 until b) { val off = offset(points[i], points[a], points[b]); if (off > worst) { worst = off; at = i } }
+            var worst = 8.0 * 8.0; var at = -1
+            for (i in a + 1 until b) { val off = squaredOffset(points[i], scales[i], points[a], points[b]); if (off > worst) { worst = off; at = i } }
             if (at > 0) { keep.add(at); work.add(a to at); work.add(at to b) }
         }
         return keep.toList().windowed(3).mapNotNull { (a, b, c) ->
@@ -98,12 +99,13 @@ object RouteFile {
         }.toMap()
     }
 
-    private fun offset(p: Point, a: Point, b: Point): Double {
-        val scale = cos(p.lat * PI / 180)
-        fun x(q: Point) = ((q.lon - p.lon + 540) % 360 - 180) * 111195 * scale
-        fun y(q: Point) = (q.lat - p.lat) * 111195
-        val dx = x(b) - x(a); val dy = y(b) - y(a)
-        val part = (-(x(a) * dx + y(a) * dy) / maxOf(dx * dx + dy * dy, 1e-9)).coerceIn(0.0, 1.0)
-        return hypot(x(a) + dx * part, y(a) + dy * part)
+    /** Square of the distance in meters from [p] to the line. [scale] is the length of a degree of longitude at [p]. */
+    private fun squaredOffset(p: Point, scale: Double, a: Point, b: Point): Double {
+        val ax = wrap(a.lon - p.lon) * scale; val ay = (a.lat - p.lat) * 111195
+        val dx = wrap(b.lon - p.lon) * scale - ax; val dy = (b.lat - p.lat) * 111195 - ay
+        val part = (-(ax * dx + ay * dy) / maxOf(dx * dx + dy * dy, 1e-9)).coerceIn(0.0, 1.0)
+        val x = ax + dx * part; val y = ay + dy * part
+        return x * x + y * y
     }
+    private fun wrap(degrees: Double) = if (degrees >= 180) degrees - 360 else if (degrees < -180) degrees + 360 else degrees
 }

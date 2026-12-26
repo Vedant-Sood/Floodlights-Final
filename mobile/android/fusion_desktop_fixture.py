@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the desktop sound and vision fusion rule with the Android fixture on generated hazards."""
+"""Compare the desktop sound and vision fusion rule with Android on generated hazards."""
 
 import random
 import sys

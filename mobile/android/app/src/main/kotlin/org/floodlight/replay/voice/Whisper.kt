@@ -92,7 +92,10 @@ object Whisper {
         for (b in direct) bytes[b.toChar()] = b.toByte()
         ((0..255) - direct.toSet()).forEachIndexed { i, b -> bytes[(256 + i).toChar()] = b.toByte() }
         val out = arrayOfNulls<ByteArray>(END)
-        for ((word, id) in entries) if (id < END) out[id] = ByteArray(word.length) { bytes.getValue(word[it]) }
+        for ((word, id) in entries) if (id < END) {
+            require(id >= 0) { "unexpected word number" }
+            out[id] = ByteArray(word.length) { requireNotNull(bytes[word[it]]) { "unexpected word piece" } }
+        }
         return out
     }
 }
