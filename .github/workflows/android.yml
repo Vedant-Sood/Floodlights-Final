@@ -148,6 +148,7 @@ jobs:
         run: |
           # Annotations can be read without signing in; the full log cannot.
           summary=$(sed -n '/^There w/,$p' "$RUNNER_TEMP/connected.log" | grep -vE '^\s+at (java|android|junit|com\.android|dalvik)' | head -c 6000)
+          [ -n "$summary" ] || summary=$(grep -A 12 'stack=' "$RUNNER_TEMP/connected.log" | grep -vE '^\s+at (java|android|junit|com\.android|dalvik)' | head -c 5000)
           # Without a summary the run was cut off, so show the last test and the emulator's own words.
           [ -n "$summary" ] || summary=$(grep -E 'test=|stack=|Error|shortMsg|longMsg' "$RUNNER_TEMP/connected.log" | uniq | tail -n 12; tail -n 5 "$RUNNER_TEMP/connected.log"; echo '-- emulator'; tail -n 20 "$RUNNER_TEMP/emulator.log" | cut -c1-220)
           summary=${summary//'%'/'%25'}; summary=${summary//$'\r'/}; summary=${summary//$'\n'/'%0A'}
