@@ -94,7 +94,7 @@ public final class NsAudioWorker {
         }
         Window window=null; boolean error=false;
         try { window=backend.audio(start,samples); }
-        catch (Exception | LinkageError e) { error=true; }
+        catch (Exception | LinkageError | OutOfMemoryError e) { error=true; }
         finally { java.util.Arrays.fill(samples,0f); }
         synchronized (this) {
             busy=false;

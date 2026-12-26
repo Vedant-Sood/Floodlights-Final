@@ -20,7 +20,8 @@ class AlertArbiter {
     private val played = mutableMapOf<String, Item>()
     private var sequence = 0L
 
-    fun clear() { queue.clear(); played.clear() }
+    /** Forgets everything about the chosen alerts, waiting or played. */
+    fun forget(chosen: (key: String) -> Boolean) { queue.removeAll { chosen(it.alert.key) }; played.keys.removeAll(chosen) }
 
     /** Forgets waiting alerts whose key starts with [prefix]. */
     fun cancel(prefix: String) { queue.removeAll { it.alert.key.startsWith(prefix) } }

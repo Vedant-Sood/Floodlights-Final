@@ -150,7 +150,7 @@ public final class PerceptionWorker {
         }
         if (status != Status.READY) return new Result<>(status, gen, captureMs, null);
         try { return finish(Modality.CAMERA, gen, captureMs, backend.camera(width,height,bgr.clone()), false); }
-        catch (Exception | LinkageError failure) { return finish(Modality.CAMERA, gen, captureMs, null, true); }
+        catch (Exception | LinkageError | OutOfMemoryError failure) { return finish(Modality.CAMERA, gen, captureMs, null, true); }
     }
     /** Mono 100ms blocks, source sample index since this generation's start. */
     public Result<AudioEvidence> audio(long token, long endMs, int rate, long startSample, float[] mono) {
@@ -178,7 +178,7 @@ public final class PerceptionWorker {
                 return finish(Modality.AUDIO, gen, endMs, null, true);
             return finish(Modality.AUDIO, gen, value == null ? endMs : value.windowEndMs, value, false);
         }
-        catch (Exception | LinkageError failure) { return finish(Modality.AUDIO, gen, endMs, null, true); }
+        catch (Exception | LinkageError | OutOfMemoryError failure) { return finish(Modality.AUDIO, gen, endMs, null, true); }
     }
     private synchronized Result<AudioEvidence> invalidAudio(long token, long endMs) {
         if (token != generation) return new Result<>(Status.OLD_GENERATION, token, endMs, null);

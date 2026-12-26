@@ -20,6 +20,7 @@ class StillCamera(private val activity: ComponentActivity, private val worker: E
     private var token = 0
     private var provider: ProcessCameraProvider? = null
     private var bound: ImageCapture? = null
+    val busy: Boolean get() = bound != null
 
     /** Calls back once with an upright picture, or null. */
     fun take(done: (Bitmap?) -> Unit) {

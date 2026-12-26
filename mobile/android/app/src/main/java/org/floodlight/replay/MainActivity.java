@@ -168,6 +168,16 @@ public final class MainActivity extends ComponentActivity {
         livePanel = new LivePanel(this, ui, assist, settings, liveCapture, handler, new LivePanel.Host() {
             @Override public void startSensors(boolean sound) { startLiveSensors(sound); }
             @Override public void stopSensors() { MainActivity.this.stopSensors(); }
+            @Override public boolean mayRestart(boolean camera) {
+                // Taking a picture pauses the live camera for a while.
+                return resumed && (camera ? granted(Manifest.permission.CAMERA) && !sessions.cameraReleaseFailed() && !stillCamera.getBusy()
+                        : granted(Manifest.permission.RECORD_AUDIO) && !sessions.microphone.hasFailed());
+            }
+            @Override public void switchSensor(boolean camera, boolean on) {
+                if (on) startSensor(camera ? CAMERA_REQUEST : AUDIO_REQUEST);
+                else if (camera) stopCamera();
+                else stopAudio();
+            }
             @Override public void keepScreenOn(boolean on) {
                 assistOn = on;
                 keepAwake();
@@ -723,7 +733,9 @@ public final class MainActivity extends ComponentActivity {
         new Thread(probe, "floodlight-microphone-check").start();
     }
 
-    private void stopSensors() {
+    private void stopSensors() { stopCamera(); stopAudio(); }
+
+    private void stopCamera() {
         boolean cameraStarted = cameraHealth.state() != SourceHealth.State.STOPPED;
         cameraHealth.stop();
         liveCapture.cameraStop();
@@ -731,7 +743,6 @@ public final class MainActivity extends ComponentActivity {
         boolean cameraReleased = releaseCamera();
         if (!cameraReleased || sessions.cameraReleaseFailed()) cameraStatus.setText("Camera: release failed. Force stop Floodlight in app settings and check the camera indicator.");
         else if (cameraStarted) cameraStatus.setText("Camera: stopped. Restart the check when ready.");
-        stopAudio();
     }
 
     private void stopAudio() {

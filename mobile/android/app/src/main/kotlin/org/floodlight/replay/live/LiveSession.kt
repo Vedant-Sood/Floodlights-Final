@@ -47,6 +47,7 @@ data class LiveSnapshot(
     val audio: Status?, val audioAgeMs: Long, val audioMs: Long, val sounds: List<String>, val audioRestarts: Int,
     /** Every sample was exactly zero, as Android delivers while the microphone is blocked. */
     val silent: Boolean = false,
+    val visionFault: Fault? = null, val depthFault: Fault? = null, val audioFault: Fault? = null,
 )
 
 /**
@@ -92,13 +93,23 @@ class LiveSession(
     private val stability = CameraStability()
     private var rules = VisionHazards()
     @Volatile private var rulesFov = 70.0
+    /** On for the phone's own camera, whose pictures always differ a little. */
+    @Volatile var watchFrozen = true
+    private val copies = FrozenPicture()
+    @Volatile private var frozen = false
+    @Volatile private var frameMs = -1L
     // Depth thread only.
     private var depthSource = -1L
+    private var depthTurn = -1L
+    /** Counts restarts of the floor checks; [depthOff] while they are switched off after failures. */
+    @Volatile private var depthRun = 0L
+    @Volatile private var depthOff = false
     private val terrain = SyntheticTerrainClassification(DEPTH_AGE_MS)
     private val standing = GroundObjectTracker()
     @Volatile private var nextDepthMs = 0L
     // Sound thread only.
     private var soundSource = -1L
+    @Volatile private var blockMs = -1L
     private val ingress = Pcm16Ingress()
     private var baseFrame = -1L
     private var baseNs = -1L
@@ -138,16 +149,21 @@ class LiveSession(
 
     /** Results already queued for a stopped source are dropped. */
     fun cameraStop() {
-        cameraGeneration = -1
+        cameraGeneration = -1; frameMs = -1
         synchronized(lock) {
             vision = null; visionAt = -1; objects = emptyList(); seen = emptyList(); firstMs = -1; completions.clear(); issue = null; issueSince = -1; steady = false
             depthStatus = null; depthAt = -1; terrainText = emptyList(); boxes = emptyList(); boxesMs = -1
-            arbiter.clear()
+            arbiter.forget { !it.endsWith(SOUND) && !it.startsWith(AlertVoice.ANSWER) }
         }
     }
     fun audioStop() {
-        audioGeneration = -1
-        synchronized(lock) { audioStatus = null; audioAt = -1; sounds = emptyList(); silent = false; arbiter.clear() }
+        audioGeneration = -1; blockMs = -1
+        synchronized(lock) { audioStatus = null; audioAt = -1; sounds = emptyList(); silent = false; arbiter.forget { it.endsWith(SOUND) } }
+    }
+    /** Switches only the floor checks. Switching on starts them afresh, and older results are dropped. */
+    fun floorChecks(on: Boolean) {
+        depthRun++; depthOff = !on; nextDepthMs = 0
+        synchronized(lock) { depthStatus = null; depthAt = -1; terrainText = emptyList() }
     }
 
     fun wantsFrame() = visionThread.idle()
@@ -155,6 +171,7 @@ class LiveSession(
     /** [captureNs] must be in the elapsed-realtime clock; the caller passes -1 when that is unknown. */
     fun frame(generation: Long, captureNs: Long, rotation: Int, width: Int, height: Int, bgr: ByteArray) {
         if (closed.get() || generation != cameraGeneration) return
+        frameMs = clockMs()
         if (captureNs <= 0 || captureNs > clockNs()) {
             synchronized(lock) { vision = Status.UNAVAILABLE; depthStatus = Status.UNAVAILABLE }
             return
@@ -163,8 +180,9 @@ class LiveSession(
         visionThread.offer({ bgr.clone() }) { copy ->
             try { look(generation, captureMs, rotation, width, height, copy) } finally { copy.fill(0) }
         }
-        if (depthEnabled && clockMs() >= nextDepthMs) depthThread.offer({ bgr.clone() }) { copy ->
-            try { measure(generation, captureMs, width, height, copy) } finally { copy.fill(0) }
+        val turn = depthRun
+        if (depthEnabled && !depthOff && clockMs() >= nextDepthMs) depthThread.offer({ bgr.clone() }) { copy ->
+            try { measure(generation, turn, captureMs, width, height, copy) } finally { copy.fill(0) }
         }
     }
 
@@ -176,6 +194,12 @@ class LiveSession(
         val started = clockMs()
         val thumb = GrayThumb.of(width, height, bgr)
         val problem = frameIssue(thumb)
+        // Old pictures sent again are not a view of what is there now. A covered lens is its own problem.
+        frozen = watchFrozen && copies.check(bgr, captureMs) && problem == null
+        if (frozen) {
+            synchronized(lock) { if (source == cameraGeneration) { vision = Status.STALE; visionAt = -1 } }
+            return
+        }
         val result = detector.camera(detector.generation(), captureMs, width, height, bgr)
         val now = clockMs()
         val found = result.evidence?.detections?.map { inference.label(it.classId) to it }
@@ -268,9 +292,9 @@ class LiveSession(
         }
     }
 
-    private fun measure(source: Long, captureMs: Long, width: Int, height: Int, bgr: ByteArray) {
-        if (source != cameraGeneration) return
-        if (source != depthSource) { depth.restart(depth.generation()); terrain.restart(); standing.restart(); depthSource = source }
+    private fun measure(source: Long, turn: Long, captureMs: Long, width: Int, height: Int, bgr: ByteArray) {
+        if (source != cameraGeneration || turn != depthRun) return
+        if (source != depthSource || turn != depthTurn) { depth.restart(depth.generation()); terrain.restart(); standing.restart(); depthSource = source; depthTurn = turn }
         val started = clockMs()
         val result = depth.camera(depth.generation(), captureMs, width, height, bgr)
         val now = clockMs()
@@ -285,7 +309,7 @@ class LiveSession(
         if (plane == null || near == null) standing.restart()
         val thing = plane?.takeIf { near != null }?.let { standing.observe(54, 96, it, near.orEmpty(), captureMs) }?.takeIf { seen.persistent.isEmpty() }
         synchronized(lock) {
-            if (source != cameraGeneration) return
+            if (source != cameraGeneration || turn != depthRun) return
             depthStatus = result.status; depthTook = now - started
             if (plane == null) { terrainText = emptyList(); return }
             depthAt = captureMs
@@ -315,6 +339,7 @@ class LiveSession(
     fun audio(generation: Long, samples: ShortArray, count: Int, startFrame: Long, anchorFrame: Long, anchorNs: Long) {
         if (closed.get() || generation != audioGeneration || count !in 1..1600 || count > samples.size) return
         val receiptNs = clockNs()
+        blockMs = receiptNs / 1_000_000
         val accepted = audioThread.offer({ samples.copyOf(count) }) { copy ->
             try { hear(generation, copy, startFrame, anchorFrame, anchorNs, receiptNs) } finally { copy.fill(0) }
         }
@@ -325,7 +350,7 @@ class LiveSession(
         if (source != audioGeneration) return
         if (source != soundSource) { soundSource = source; baseFrame = -1 }
         if (anchorFrame < 0 || anchorNs <= 0) {
-            if (baseFrame < 0) { synchronized(lock) { audioStatus = Status.UNAVAILABLE }; return }
+            if (baseFrame < 0) { heardNothing(source, Status.UNAVAILABLE); return }
         } else {
             val mapped = anchorNs + (startFrame - anchorFrame) * SAMPLE_NS
             // A gap in the frames or a drifting clock starts a new, re-anchored stream.
@@ -351,10 +376,11 @@ class LiveSession(
         when (result.status) {
             Status.PENDING -> return
             Status.READY -> interpret(source, result.evidence!!, clockMs() - started)
-            else -> { synchronized(lock) { audioStatus = result.status }; restartSound() }
+            else -> { heardNothing(source, result.status); restartSound() }
         }
     }
 
+    private fun heardNothing(source: Long, why: Status) = synchronized(lock) { if (source == audioGeneration) audioStatus = why }
     private fun restartSound() {
         baseFrame = -1
         synchronized(lock) { audioRestarts++; sounds = emptyList() }
@@ -378,7 +404,7 @@ class LiveSession(
             sounds = if (own) emptyList() else labels.filter { it.score >= 0.2 }.sortedByDescending { it.score }.take(3)
                 .map { "${it.label} ${(it.score * 100).roundToInt()} percent" }
             for (event in seen?.snapshot?.events.orEmpty()) arbiter.submit(LiveAlert(soundPhrase(event.category),
-                AlertSeverity.WARNING, "${event.category.name.lowercase()}:unknown", end, end + 3000), now)
+                AlertSeverity.WARNING, "${event.category.name.lowercase()}$SOUND", end, end + 3000), now)
         }
     }
 
@@ -403,15 +429,45 @@ class LiveSession(
         val now = clockMs()
         fun age(at: Long) = if (at < 0) -1 else now - at
         val visionAge = age(visionAt); val depthAge = age(depthAt); val audioAge = age(audioAt)
-        fun live(status: Status?, age: Long, limit: Long) = if (status == Status.READY && (age < 0 || age > limit)) Status.STALE else status
+        // A source that stops during the app's own sound must not stay "busy".
+        fun live(status: Status?, age: Long, limit: Long) = if ((status == Status.READY || status == Status.BUSY) && (age < 0 || age > limit)) Status.STALE else status
         val span = if (completions.size > 1) completions.last() - completions.first() else 0
         // Display limits allow for the gap until the next result arrives.
-        val v = live(vision, visionAge, 2 * VISION_AGE_MS); val d = live(depthStatus, depthAge, 2 * DEPTH_AGE_MS)
+        val v = live(vision, visionAge, 2 * VISION_AGE_MS); val d = if (depthOff) Status.FAILED else live(depthStatus, depthAge, 2 * DEPTH_AGE_MS)
         val a = live(audioStatus, audioAge, 2 * AUDIO_AGE_MS)
         LiveSnapshot(v, visionAge, if (v == Status.READY) objects else emptyList(), visionTook,
             if (span > 0 && v == Status.READY) (completions.size - 1) * 1000.0 / span else 0.0, issue, steady,
             d, depthAge, depthTook, if (d == Status.READY) terrainText else emptyList(),
-            a, audioAge, audioTook, if (a == Status.READY) sounds else emptyList(), audioRestarts, silent && a == Status.READY)
+            a, audioAge, audioTook, if (a == Status.READY) sounds else emptyList(), audioRestarts, silent && a == Status.READY,
+            visionFault(v, now), depthFault(d, v, now), audioFault(a, now))
+    }
+
+    private fun arrives(lastMs: Long, now: Long, limit: Long) = lastMs >= 0 && now - lastMs <= limit
+    private fun visionFault(shown: Status?, now: Long) = when {
+        visionThread.runningMs(now) > STUCK_MS -> Fault.STUCK
+        shown == Status.READY -> null
+        !visionThread.idle() -> Fault.HOLD
+        frozen || !arrives(frameMs, now, 2 * VISION_AGE_MS) -> Fault.DOWN
+        shown == Status.STALE -> Fault.SLOW
+        else -> Fault.DOWN
+    }
+    private fun depthFault(shown: Status?, seeing: Status?, now: Long) = when {
+        depthThread.runningMs(now) > STUCK_MS -> Fault.STUCK
+        // Without a camera result there is nothing to compare the floor with.
+        !depthEnabled || seeing != Status.READY || shown == Status.PENDING -> Fault.HOLD
+        shown == Status.READY -> null
+        depthOff -> Fault.DOWN
+        !depthThread.idle() -> Fault.HOLD
+        shown == Status.STALE -> Fault.SLOW
+        else -> Fault.DOWN
+    }
+    private fun audioFault(shown: Status?, now: Long) = when {
+        audioThread.runningMs(now) > STUCK_MS -> Fault.STUCK
+        shown == Status.READY -> null
+        shown == Status.BUSY -> Fault.HOLD
+        !arrives(blockMs, now, 2 * AUDIO_AGE_MS) -> Fault.DOWN
+        shown == Status.STALE -> Fault.SLOW
+        else -> Fault.DOWN
     }
 
     /** Runs [afterwards] once every running inference has returned, so sessions can be freed. */
@@ -420,24 +476,32 @@ class LiveSession(
         cameraStop(); audioStop()
         val lanes = listOf(visionThread, depthThread, audioThread)
         lanes.forEach { it.shutdown() }
-        Thread({ lanes.forEach { it.await() }; afterwards() }, "floodlight-live-cleanup").start()
+        unfreed.incrementAndGet()
+        Thread({ lanes.forEach { it.await() }; try { afterwards() } finally { unfreed.decrementAndGet() } }, "floodlight-live-cleanup").start()
     }
     override fun close() = close {}
-    internal fun idle() = visionThread.idle() && depthThread.idle() && audioThread.idle()
+    internal fun idle(except: Supervisor.Part? = null) =
+        listOf(visionThread, depthThread, audioThread).withIndex().all { (i, lane) -> i == except?.ordinal || lane.idle() }
 
     /** One thread with a small bounded backlog; extra work is refused, not queued. */
-    private class Lane(name: String, private val limit: Int, private val failed: () -> Unit) {
+    private inner class Lane(name: String, private val limit: Int, private val failed: () -> Unit) {
         private val executor: ExecutorService = Executors.newSingleThreadExecutor { Thread(it, name) }
         private val waiting = AtomicInteger()
+        @Volatile private var startedMs = -1L
+        /** How long the current piece of work has taken so far. */
+        fun runningMs(now: Long) = startedMs.let { if (it < 0) 0 else now - it }
         fun <T> offer(copy: () -> T, work: (T) -> Unit): Boolean {
             if (waiting.incrementAndGet() > limit) { waiting.decrementAndGet(); return false }
             return try {
                 val value = copy()
                 executor.execute {
-                    try { work(value) } catch (_: RuntimeException) { failed() } finally { waiting.decrementAndGet() }
+                    startedMs = clockMs()
+                    try { work(value) } catch (_: RuntimeException) { failed() } catch (_: OutOfMemoryError) { failed() }
+                    finally { startedMs = -1; waiting.decrementAndGet() }
                 }
                 true
-            } catch (_: RejectedExecutionException) { waiting.decrementAndGet(); false }
+            } catch (_: RejectedExecutionException) { waiting.decrementAndGet(); false
+            } catch (_: OutOfMemoryError) { waiting.decrementAndGet(); false }
         }
         fun idle() = waiting.get() == 0
         fun shutdown() = executor.shutdown()
@@ -449,6 +513,11 @@ class LiveSession(
         const val VISION_AGE_MS = 600L
         const val DEPTH_AGE_MS = 750L
         const val AUDIO_AGE_MS = 600L
+        /** Far longer than any useful result, even on a slow phone. */
+        const val STUCK_MS = 10_000L
+        /** Closed sessions whose models are still in memory because one of them has not returned. */
+        val unfreed = AtomicInteger()
+        private const val SOUND = ":unknown"
         private const val SAMPLE_NS = 62_500L
         private const val DRIFT_NS = 40_000_000L
     }
