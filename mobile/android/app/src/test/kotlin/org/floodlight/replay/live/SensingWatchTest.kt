@@ -43,6 +43,16 @@ class SensingWatchTest {
         assertNull("a new start forgets", watch.observe(now + 500, listOf(SensingWatch.Source("dark", "back"))))
     }
 
+    @Test fun aNoticeThatWasCutOffIsSaidAgain() {
+        fun next(problem: String?): SensingWatch.Notice? { now += 500; return watch.observe(now, listOf(SensingWatch.Source(problem, "back"))) }
+        repeat(8) { next("dark") }
+        val first = next("dark")!!; watch.said(first, now)
+        assertNull(next("dark")); watch.unsaid(first)
+        val again = next("dark")!!; watch.said(again, now); assertNull(next("dark"))
+        repeat(7) { next(null) }
+        val back = next(null)!!; assertEquals("back", back.text); watch.said(back, now)
+        watch.unsaid(back); assertEquals("back", next(null)?.text)
+    }
     @Test fun theLastWordIsNotHeldBackUntilTheReminder() {
         fun next(last: Boolean): String? { now += 500; return watch.observe(now, listOf(SensingWatch.Source(if (last) "gave up" else "dark", "back", last)))?.also { watch.said(it, now) }?.text }
         repeat(9) { next(false) }
@@ -68,6 +78,7 @@ class SensingWatchTest {
         }
         assertTrue(problems(shot(), heat = 3)[1]!!.startsWith("The phone is hot"))
         assertEquals("the app's own sound", HOLD, problems(shot(audio = Status.BUSY))[2])
-        assertTrue(problems(shot(silent = true))[2]!!.startsWith("The microphone hears nothing"))
+        assertTrue(problems(shot(silent = true))[2]!!.startsWith("The microphone has picked up nothing"))
+        assertTrue(problems(shot(silent = true).copy(blocked = true))[2]!!.startsWith("The microphone is turned off"))
     }
 }

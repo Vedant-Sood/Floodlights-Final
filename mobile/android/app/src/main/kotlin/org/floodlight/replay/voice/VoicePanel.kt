@@ -147,7 +147,7 @@ class VoicePanel(private val context: Context, private val ui: Ui, dock: LinearL
             }
             Action.HELP -> reply(Spoken.HELP)
             Action.STATUS -> reply(live.describe() + " " + route.describe())
-            Action.START_ASSIST -> { host.show(ASSIST); if (live.isOn) reply("Assist is already on.") else { live.turnOn(); reply("Starting assist. It can miss hazards.") } }
+            Action.START_ASSIST -> { host.show(ASSIST); val was = live.isOn; live.turnOn(); reply(if (was) "Assist is already on." else "Starting assist. It can miss hazards.") }
             Action.STOP_ASSIST -> { host.show(ASSIST); live.stop(); reply("Assist is off.") }
             Action.SPEECH_ON -> { live.speakAlerts(true); reply("Spoken alerts are on.") }
             Action.SPEECH_OFF -> { live.speakAlerts(false); reply("Spoken alerts are off.") }

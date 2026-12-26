@@ -30,6 +30,9 @@ class Recovery {
         private set
     val trying: Boolean get() = !gaveUp && attempts > 0
 
+    /** No restart is possible at all. */
+    fun abandon() { gaveUp = true; waitMs = 0; downMs = 0; goodMs = 0 }
+
     /** [fault] is null while results are fresh. Nothing happens while [allowed] is false. */
     fun observe(nowMs: Long, fault: Fault?, allowed: Boolean): Step? {
         val step = if (lastMs < 0) 0 else (nowMs - lastMs).coerceIn(0, MAX_STEP_MS)
@@ -79,6 +82,8 @@ class Supervisor(private val sources: Sources) {
         /** False without permission, after a failed release, or when the app is no longer in front. */
         fun mayRestart(part: Part): Boolean
         fun switch(part: Part, on: Boolean)
+        /** True when the source could not be released, so neither a restart nor Stop and Start can help. */
+        fun broken(part: Part): Boolean = false
     }
     private val parts = Part.values().map { Recovery() }
 
@@ -86,9 +91,11 @@ class Supervisor(private val sources: Sources) {
     fun observe(nowMs: Long, s: LiveSnapshot, soundHeld: Boolean) {
         for (part in Part.values()) {
             val fault = when (part) { Part.CAMERA -> s.visionFault; Part.FLOOR -> s.depthFault; Part.SOUND -> if (soundHeld) Fault.HOLD else s.audioFault }
+            if (broken(part) && fault != null && fault != Fault.HOLD) { parts[part.ordinal].abandon(); continue }
             parts[part.ordinal].observe(nowMs, fault, sources.mayRestart(part))?.let { sources.switch(part, it == Recovery.Step.START) }
         }
     }
+    fun broken(part: Part) = sources.broken(part)
     fun gaveUp(part: Part) = parts[part.ordinal].gaveUp
     fun trying(part: Part) = parts[part.ordinal].trying
 }

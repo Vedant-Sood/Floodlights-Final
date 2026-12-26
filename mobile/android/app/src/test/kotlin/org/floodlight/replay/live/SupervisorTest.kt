@@ -43,7 +43,9 @@ class SupervisorTest {
         private var frames = 0L; private var seed = 0; private var turn = 0
         init { switch(Part.CAMERA, true); switch(Part.SOUND, true); log.clear() }
 
-        override fun mayRestart(part: Part) = part in allowed
+        var broken: Part? = null
+        override fun broken(part: Part) = part == broken
+        override fun mayRestart(part: Part) = part in allowed && part != broken
         override fun switch(part: Part, on: Boolean) {
             log += "${part.name.lowercase()} ${if (on) "on" else "off"}"
             when (part) {
@@ -154,6 +156,23 @@ class SupervisorTest {
         r.run(3000); ears.crash = true; r.run(60_000)
         assertEquals(7, r.log.size); assertTrue(r.supervisor.gaveUp(Part.SOUND)); assertEquals(Status.READY, r.s.snapshot().vision)
         val runs = ears.runs; r.run(5000); assertEquals(runs, ears.runs)
+    }
+    @Test fun aCameraThatCannotBeReleasedIsNotTriedForever() = Rig().use { r ->
+        r.run(3000); r.pictures = false
+        repeat(80) { if (r.log.isEmpty()) r.run(100) }
+        assertEquals(listOf("camera off"), r.log)
+        r.broken = Part.CAMERA; r.run(3000)
+        assertEquals("no restart", listOf("camera off"), r.log)
+        assertTrue(r.said.toString(), r.said.last().contains("Force stop") && !r.said.last().contains("Trying"))
+        assertEquals(Status.READY, r.s.snapshot().audio)
+    }
+    /** The other slow test waits for the model before each look; here every look finds it busy. */
+    @Test fun aSlowModelThatIsAlwaysBusyIsCalledSlow() = Rig().use { r ->
+        r.run(3000); val gate = CountDownLatch(1); eyes.hang = gate; r.stuck = Part.CAMERA
+        r.run(8000)
+        assertEquals("The phone is too slow to check the camera in time. Hazards ahead will be missed.", r.said.single())
+        assertEquals(emptyList<String>(), r.log)
+        eyes.hang = null; gate.countDown()
     }
     @Test fun aSlowModelIsReportedButNotRestarted() = Rig().use { r ->
         r.run(3000); eyes.slowMs = 900; r.run(10_000)

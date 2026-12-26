@@ -45,9 +45,13 @@ data class LiveSnapshot(
     val issue: FrameIssue?, val cameraStable: Boolean,
     val depth: Status?, val depthAgeMs: Long, val depthMs: Long, val terrain: List<String>,
     val audio: Status?, val audioAgeMs: Long, val audioMs: Long, val sounds: List<String>, val audioRestarts: Int,
-    /** Every sample was exactly zero, as Android delivers while the microphone is blocked. */
+    /** Every sample was exactly zero for [LiveSession.SILENT_MS]. Some working microphones do this for a moment in a very quiet room. */
     val silent: Boolean = false,
     val visionFault: Fault? = null, val depthFault: Fault? = null, val audioFault: Fault? = null,
+    /** Loudness of the last sound window, 0 for the loudest possible. */
+    val soundDb: Int = -120,
+    /** Android says that it gives the app only silence. */
+    val blocked: Boolean = false,
 )
 
 /**
@@ -70,6 +74,7 @@ class LiveSession(
     private val detector = LiveBackends.detector(clockMs, VISION_AGE_MS, inference::detect)
     private val depth = LiveBackends.depth(clockMs, DEPTH_AGE_MS, inference::depth)
     private var windowDb = -120.0
+    private var soundDb = -120 // Guarded by lock.
     private val sound = LiveBackends.audio(clockNs, AUDIO_AGE_MS * 1_000_000) { pcm ->
         var energy = 0.0
         for (x in pcm) energy += x * x
@@ -142,6 +147,8 @@ class LiveSession(
     private var sounds: List<String> = emptyList()
     private var audioRestarts = 0
     private var silent = false
+    private var zeroSinceMs = -1L
+    @Volatile var microphoneBlocked = false
     private var outputUntilNs = 0L
 
     fun cameraStart(generation: Long, landscapeHfovDeg: Double, landscapeVfovDeg: Double) {
@@ -162,7 +169,7 @@ class LiveSession(
     }
     fun audioStop() {
         audioGeneration = -1; blockMs = -1
-        synchronized(lock) { fusion.clear(); audioStatus = null; audioAt = -1; sounds = emptyList(); silent = false; arbiter.forget { it in SOUND_KEYS } }
+        synchronized(lock) { fusion.clear(); audioStatus = null; audioAt = -1; sounds = emptyList(); silent = false; zeroSinceMs = -1; arbiter.forget { it in SOUND_KEYS } }
     }
     /** Switches only the floor checks. Switching on starts them afresh, and older results are dropped. */
     fun floorChecks(on: Boolean) {
@@ -172,6 +179,7 @@ class LiveSession(
 
     /** A refusal is counted here because the refused frame is never copied or passed on. */
     fun wantsFrame(): Boolean = visionThread.idle().also {
+        if (cameraGeneration >= 0) frameMs = clockMs() // The camera works, even if this frame is not used.
         if (!it && cameraGeneration >= 0) { stats.offered.incrementAndGet(); stats.skipped.incrementAndGet() }
     }
 
@@ -420,7 +428,8 @@ class LiveSession(
             if (source != audioGeneration) return
             audioStatus = if (own) Status.BUSY else Status.READY
             audioTook = tookMs; audioAt = end
-            silent = !own && windowDb <= -120
+            if (own || windowDb > -120) zeroSinceMs = -1 else if (zeroSinceMs < 0) zeroSinceMs = end
+            silent = zeroSinceMs >= 0 && end - zeroSinceMs >= SILENT_MS; soundDb = windowDb.roundToInt()
             sounds = if (own) emptyList() else labels.filter { it.score >= 0.2 }.sortedByDescending { it.score }.take(3)
                 .map { "${it.label} ${(it.score * 100).roundToInt()} percent" }
             val events = seen?.snapshot?.events.orEmpty()
@@ -444,7 +453,8 @@ class LiveSession(
     fun missed(alert: LiveAlert) = synchronized(lock) { arbiter.missed(alert, clockMs()) }
     fun nextAlert(playing: AlertSeverity?): LiveAlert? = synchronized(lock) {
         arbiter.pop(clockMs(), playing)?.also {
-            if (!it.key.startsWith(AlertVoice.ANSWER)) { chosen = it; stats.alertChosen.add(clockMs() - it.captureMs) }
+            // Repeats of a warning that was not heard would make the first ones look slow.
+            if (!it.key.startsWith(AlertVoice.ANSWER)) { chosen = it.takeIf { !arbiter.again }; if (!arbiter.again) stats.alertChosen.add(clockMs() - it.captureMs) }
         }
     }
     /** The app asked for the tone or the speech of [alert]. Only hazard alerts are timed. */
@@ -469,16 +479,17 @@ class LiveSession(
             if (span > 0 && v == Status.READY) (completions.size - 1) * 1000.0 / span else 0.0, issue, steady,
             d, depthAge, depthTook, if (d == Status.READY) terrainText else emptyList(),
             a, audioAge, audioTook, if (a == Status.READY) sounds else emptyList(), audioRestarts, silent && a == Status.READY,
-            visionFault(v, now), depthFault(d, v, now), audioFault(a, now))
+            visionFault(v, now), depthFault(d, v, now), audioFault(a, now), soundDb, microphoneBlocked && audioStatus != null)
     }
 
     private fun arrives(lastMs: Long, now: Long, limit: Long) = lastMs >= 0 && now - lastMs <= limit
     private fun visionFault(shown: Status?, now: Long) = when {
         visionThread.runningMs(now) > STUCK_MS -> Fault.STUCK
         shown == Status.READY -> null
+        frozen -> Fault.DOWN
+        // A slow model is busy most of the time, so this comes before the check for being busy.
+        shown == Status.STALE && arrives(frameMs, now, 2 * VISION_AGE_MS) -> Fault.SLOW
         !visionThread.idle() -> Fault.HOLD
-        frozen || !arrives(frameMs, now, 2 * VISION_AGE_MS) -> Fault.DOWN
-        shown == Status.STALE -> Fault.SLOW
         else -> Fault.DOWN
     }
     private fun depthFault(shown: Status?, seeing: Status?, now: Long) = when {
@@ -545,6 +556,7 @@ class LiveSession(
         /** As in the desktop app, which allows for one dropped depth result. */
         const val DEPTH_GAP_MS = 1000L
         const val AUDIO_AGE_MS = 600L
+        const val SILENT_MS = 60_000L
         internal fun terrainRules() = SyntheticTerrainClassification(DEPTH_AGE_MS, DEPTH_GAP_MS)
         private fun soundKey(category: FixtureAudioCategory) = "${category.name.lowercase()}:unknown"
         private val SOUND_KEYS = FixtureAudioCategory.entries.map(::soundKey).toSet()

@@ -19,6 +19,9 @@ class AlertArbiter {
     private val queue = mutableListOf<Item>()
     private val played = mutableMapOf<String, Item>()
     private var sequence = 0L
+    /** The last alert from [pop] had been offered before. */
+    var again = false
+        private set
 
     /** Drops waiting alerts and cooldowns whose key matches. */
     fun forget(match: (key: String) -> Boolean) { queue.removeAll { match(it.alert.key) }; played.keys.removeAll(match) }
@@ -62,6 +65,7 @@ class AlertArbiter {
                 }
             }
             played[alert.key] = Item(alert, nowMs, item.order)
+            again = item.fromMs > 0
             return alert
         }
     }

@@ -29,6 +29,8 @@ final class AudioProbe implements Runnable {
     private final Listener listener;
     private final long token;
     private AudioRecord recorder;
+    /** Android gives this app only zeros now: the microphone is turned off, or another app has it. Known from Android 10. */
+    volatile boolean silenced;
 
     AudioProbe(long token, Executor stopExecutor, Listener listener) {
         this.token = token;
@@ -70,8 +72,13 @@ final class AudioProbe implements Runnable {
             }
             short[] samples = new short[RATE / 10];
             long readFrames = 0;
+            int reads = 0;
             try {
                 while (running.get()) {
+                    if (Build.VERSION.SDK_INT >= 29 && reads++ % 10 == 0) {
+                        android.media.AudioRecordingConfiguration now = recorder.getActiveRecordingConfiguration();
+                        silenced = now != null && now.isClientSilenced();
+                    }
                     int count = recorder.read(samples, 0, samples.length);
                     if (count > 0) {
                         if (readFrames > Long.MAX_VALUE - count) throw new IllegalStateException("audio frame counter overflow");

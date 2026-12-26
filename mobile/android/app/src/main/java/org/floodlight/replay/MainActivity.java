@@ -175,6 +175,8 @@ public final class MainActivity extends ComponentActivity {
                 return resumed && (camera ? granted(Manifest.permission.CAMERA) && !sessions.cameraReleaseFailed() && !stillCamera.getBusy()
                         : granted(Manifest.permission.RECORD_AUDIO) && !sessions.microphone.hasFailed());
             }
+            @Override public boolean microphoneBlocked() { AudioProbe probe = audioProbe; return probe != null && probe.silenced; }
+            @Override public boolean sensorBroken(boolean camera) { return camera ? sessions.cameraReleaseFailed() : sessions.microphone.hasFailed(); }
             @Override public void switchSensor(boolean camera, boolean on) {
                 if (on) startSensor(camera ? CAMERA_REQUEST : AUDIO_REQUEST);
                 else if (camera) stopCamera();

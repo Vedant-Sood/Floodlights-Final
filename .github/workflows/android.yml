@@ -145,6 +145,11 @@ jobs:
       - name: Report the failure
         if: failure()
         run: |
+          # Annotations can be read without signing in; the full log cannot.
+          summary=$(sed -n '/^There w/,$p' "$RUNNER_TEMP/connected.log" | grep -vE '^\s+at (java|android|junit|com\.android|dalvik)' | head -c 6000)
+          [ -n "$summary" ] || summary=$(tail -n 25 "$RUNNER_TEMP/connected.log" | head -c 6000)
+          summary=${summary//'%'/'%25'}; summary=${summary//$'\r'/}; summary=${summary//$'\n'/'%0A'}
+          echo "::error title=Android ${{ matrix.api }}::$summary"
           tail -n 100 "$RUNNER_TEMP/connected.log" || true
           "$ANDROID_HOME/platform-tools/adb" logcat -d -b crash || true
           cat "$RUNNER_TEMP/emulator.log" || true

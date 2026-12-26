@@ -49,7 +49,11 @@ class LivePanel(
         fun stopSensors()
         /** For restarting one source; see [Supervisor.Sources]. */
         fun mayRestart(camera: Boolean): Boolean
+        /** The source could not be released, which only closing the whole app fixes. */
+        fun sensorBroken(camera: Boolean): Boolean
         fun switchSensor(camera: Boolean, on: Boolean)
+        /** Android says that it gives the app only silence. */
+        fun microphoneBlocked(): Boolean
         fun keepScreenOn(on: Boolean)
         fun paceM(): Double?
         fun phoneHeightM(): Double
@@ -208,7 +212,7 @@ class LivePanel(
                     val asked = !borrowed // A tool that turned Assist on reports the problem itself.
                     this.failure = failure ?: "Assist is not available."
                     stop("Not available", failure ?: "")
-                    if (asked) { buzz.limited(); tell("Assist did not start. ${this.failure}") }
+                    if (asked) { buzz.limited(); insist("Assist did not start. ${this.failure}") }
                     return@post
                 }
                 begin(opened, weights!!)
@@ -220,7 +224,7 @@ class LivePanel(
 
     private fun begin(opened: LiveSession, weights: LiveModelSet) {
         session = opened; active = weights; state = State.ON
-        sensing.reset(); nextNoticeMs = 0; outputs.reset(); voice?.refusals = 0; missed.clear(); supervisor = Supervisor(parts)
+        sensing.reset(); nextNoticeMs = 0; playedNotice = null; outputs.reset(); voice?.refusals = 0; missed.clear(); supervisor = Supervisor(parts)
         opened.stats.startMs = startMs; opened.stats.loadedMs = SystemClock.elapsedRealtime()
         opened.lookForSmall(wantSmall)
         updateRanger()
@@ -300,7 +304,8 @@ class LivePanel(
         if (current.ranger != null && phoneCamera) posture.start()
     }
 
-    fun turnOn() { if (state == State.OFF) start() }
+    /** The user wants Assist, so it stays on after a tool that had turned it on. */
+    fun turnOn() { borrowed = false; if (state == State.OFF) start() }
     fun speakAlerts(on: Boolean) { speak.isChecked = on }
 
     private val allowed: Boolean get() = settingsStore.getBoolean(SPEECH_OK, false)
@@ -358,6 +363,15 @@ class LivePanel(
         if (gaps && text.length > LongAnswer.PART) { long = LongAnswer(text.take(3500), LongAnswer.LISTEN_MS); return }
         send(text.take(3500), forMs, topic)
     }
+    /** Like [tell], but also for a screen reader, and kept until a spoken command has ended. */
+    private fun insist(text: String) {
+        tell(text, 30_000)
+        if (screenReader()) { status.announce(text); return }
+        if (!listening || !allowed) return
+        if (voice == null) openVoice()
+        val now = SystemClock.elapsedRealtime()
+        waiting = LiveAlert(text, AlertSeverity.INFO, "${AlertVoice.ANSWER}:${++answers}", now, now + 30_000)
+    }
     private fun send(text: String, forMs: Long, topic: String) {
         val now = SystemClock.elapsedRealtime()
         val cue = LiveAlert(text, AlertSeverity.INFO, "${AlertVoice.ANSWER}$topic:${++answers}", now, now + forMs)
@@ -386,7 +400,7 @@ class LivePanel(
         waiting?.let { cue ->
             val output = voice
             if (output == null || cue.expiresMs < SystemClock.elapsedRealtime()) waiting = null
-            else if (output.playing == null) { waiting = null; output.play(cue) }
+            else if (output.playing == null && !listening) { waiting = null; output.play(cue) }
         }
         val current = session ?: return
         long?.next(SystemClock.elapsedRealtime(), voice?.key != null)?.let { send(it, 30_000, LONG) }
@@ -404,8 +418,10 @@ class LivePanel(
                 val output = voice
                 if (speak.isChecked && allowed && output != null) {
                     if (before?.startsWith("${AlertVoice.ANSWER}$LONG:") == true) long?.interrupted()
+                    if (before == SENSING) cutNotice()
                     if (output.play(alert)) missed.remove(id)
-                    else { current.missed(alert); missed.putIfAbsent(id, at) }
+                    // A screen reader has been given the words, so once per cooldown is enough.
+                    else if (!(outputs.silent && screenReader())) { current.missed(alert); missed.putIfAbsent(id, at) }
                 }
             } else if (!listening && voice?.play(alert) == false) long = null
         }
@@ -417,9 +433,10 @@ class LivePanel(
         current.depthEnabled = heat < 3 // THERMAL_STATUS_SEVERE
         if (heat >= 4) {
             stop("Stopped", "The phone is too hot. Let it cool down.")
-            buzz.limited(); tell("Assist stopped because the phone is too hot. Hazards are no longer checked.", 30_000)
+            buzz.limited(); insist("Assist stopped because the phone is too hot. Hazards are no longer checked.")
             return
         }
+        current.microphoneBlocked = host.microphoneBlocked()
         val shown = current.snapshot()
         put(results, render(shown, heat))
         renderRows(shown, heat)
@@ -435,6 +452,7 @@ class LivePanel(
     /** Lets a cut-off warning be offered again while it is fresh, without vibrating again. */
     private fun cutOff(alert: LiveAlert) {
         if (alert.key.startsWith("${AlertVoice.ANSWER}$LONG:")) { long?.interrupted(); return }
+        if (alert.key == SENSING) { cutNotice(); return }
         session?.missed(alert)
         if (alert.severity != AlertSeverity.INFO) missed["${alert.key} ${alert.severity}"] = SystemClock.elapsedRealtime()
     }
@@ -457,7 +475,7 @@ class LivePanel(
         if (notice.fixed && !heard) { outputs.failed(now); return }
         lastSoundNotice = notice.text
         if (!notice.fixed) buzz.unheard(notice.force)
-        if (!heard && reader) status.announce(notice.text)
+        if (reader && !(heard && output?.speaks == true)) status.announce(notice.text)
         outputs.said(notice, now)
     }
     private fun showSound() {
@@ -473,11 +491,18 @@ class LivePanel(
         override fun switch(part: Supervisor.Part, on: Boolean) {
             if (part == Supervisor.Part.FLOOR) session?.floorChecks(on) else host.switchSensor(part == Supervisor.Part.CAMERA, on)
         }
+        override fun broken(part: Supervisor.Part) = part != Supervisor.Part.FLOOR && host.sensorBroken(part == Supervisor.Part.CAMERA)
     }
     private var supervisor = Supervisor(parts)
 
     private val sensing = SensingWatch()
     private var nextNoticeMs = 0L
+    private var playedNotice: SensingWatch.Notice? = null
+    /** A hazard warning or another app ended the notice, so it is said again soon. */
+    private fun cutNotice() {
+        playedNotice?.let(sensing::unsaid); playedNotice = null
+        nextNoticeMs = SystemClock.elapsedRealtime() + 3000
+    }
 
     /** Says when the camera, floor checks or microphone stop being useful. Hazard warnings go first. */
     private fun checkSensing(s: LiveSnapshot, heat: Int, now: Long) {
@@ -486,13 +511,15 @@ class LivePanel(
         lastNotice = notice.text
         if (notice.limited) buzz.limited()
         val output = voice
-        if (speak.isChecked && allowed && output != null) {
-            val cue = LiveAlert(notice.text, AlertSeverity.INFO, SENSING, now, now + 10_000,
-                earcon = if (notice.limited) Earcon.DEGRADED else Earcon.ACK)
-            // Muted or busy output is tried again later.
-            if (!output.play(cue)) { nextNoticeMs = now + 15_000; return }
-        } else if (screenReader()) status.announce(notice.text)
+        val speaking = speak.isChecked && allowed && output != null
+        val played = speaking && output!!.play(LiveAlert(notice.text, AlertSeverity.INFO, SENSING, now, now + 10_000,
+            earcon = if (notice.limited) Earcon.DEGRADED else Earcon.ACK))
+        // A tone without words, or no sound at all, leaves the words to a screen reader.
+        if (screenReader() && !(played && output!!.speaks == true)) status.announce(notice.text)
+        // Muted or busy output is tried again later.
+        else if (speaking && !played) { nextNoticeMs = now + 15_000; return }
         sensing.said(notice, now)
+        playedNotice = notice.takeIf { played }
     }
     /** The latest message about limited or recovered sensing; for tests. */
     var lastNotice: String? = null
@@ -523,14 +550,17 @@ class LivePanel(
             else -> "Sounds: " + s.sounds.joinToString("; ") + "."
         }
         lines += String.format(Locale.US,
-            "Timing: objects %.1f per second, %d ms work, %d ms old; depth %d ms work, %d ms old; sound %d ms work, %d ms old, %d restarts. Camera steady: %s. Heat level %d.",
-            s.visionFps, s.visionMs, s.visionAgeMs, s.depthMs, s.depthAgeMs, s.audioMs, s.audioAgeMs, s.audioRestarts,
+            "Timing: objects %.1f per second, %d ms work, %d ms old; depth %d ms work, %d ms old; sound %d ms work, %d ms old, %d restarts, level %d dB. Camera steady: %s. Heat level %d.",
+            s.visionFps, s.visionMs, s.visionAgeMs, s.depthMs, s.depthAgeMs, s.audioMs, s.audioAgeMs, s.audioRestarts, s.soundDb,
             if (s.cameraStable) "yes" else "no", heat)
         return lines.joinToString("\n")
     }
 
     /** Unchanged or hidden text is left alone, so a screen reader is not disturbed. */
     private fun put(view: TextView, value: String) { if (view.text.toString() != value) view.text = value }
+
+    /** Alerts have no spoken words now, so a screen reader should give them. */
+    private val wordless: Boolean get() = !speak.isChecked || !allowed || outputs.silent || voice?.speaks == false
 
     private fun showAlert(alert: LiveAlert?) {
         val color = when (alert?.severity) {
@@ -543,10 +573,10 @@ class LivePanel(
         alertText.setTextColor(if (alert == null) Ui.TEXT else Ui.INK)
         // Without speech, let a screen reader announce alerts instead.
         alertText.accessibilityLiveRegion =
-            if (!speak.isChecked || outputs.silent) View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE else View.ACCESSIBILITY_LIVE_REGION_NONE
+            if (wordless) View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE else View.ACCESSIBILITY_LIVE_REGION_NONE
         alertText.text = alert?.text ?: NO_ALERT
         // A live region on another page is not read.
-        if (alert != null && (!speak.isChecked || outputs.silent) && !alertText.isShown) alertText.announce(alert.text)
+        if (alert != null && wordless && !alertText.isShown) alertText.announce(alert.text)
     }
 
     private fun renderRows(s: LiveSnapshot, heat: Int) {
@@ -559,7 +589,7 @@ class LivePanel(
         }
         put(objectsText, s.issue?.text ?: line(s.vision, s.objects.map { it.replace(PERCENT, "") }, "Nothing recognized"))
         put(floorText, if (heat >= 3) "Paused; the phone is hot" else line(s.depth, s.terrain, "Nothing recognized"))
-        put(soundsText, if (cameraOnly) "Off, camera only" else if (s.silent) "The microphone hears nothing at all" else line(s.audio, s.sounds, "No warning sounds recognized"))
+        put(soundsText, if (cameraOnly) "Off, camera only" else if (s.blocked) "The microphone is turned off or in use" else if (s.silent) "Nothing heard at all for a minute" else line(s.audio, s.sounds, "No warning sounds recognized"))
     }
 
     private fun runCheck() {

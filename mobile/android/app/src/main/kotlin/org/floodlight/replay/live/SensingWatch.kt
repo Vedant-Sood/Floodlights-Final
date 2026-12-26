@@ -13,7 +13,7 @@ class SensingWatch {
     class Source(val problem: String?, val back: String, val last: Boolean = false)
     class Notice(val text: String, val limited: Boolean, internal val index: Int, internal val last: Boolean = false)
 
-    private class Track { var level = 0L; var limited = false; var text = ""; var back = ""; var last = false; var saidLast = false; var saidMs = -1L }
+    private class Track { var level = 0L; var limited = false; var text = ""; var back = ""; var last = false; var saidLast = false; var saidMs = -1L; var before = -1L to false }
     private val tracks = mutableListOf<Track>()
     private var lastMs = -1L
 
@@ -41,7 +41,9 @@ class SensingWatch {
         return null
     }
 
-    fun said(notice: Notice, nowMs: Long) { tracks.getOrNull(notice.index)?.apply { saidMs = if (notice.limited) nowMs else -1; saidLast = notice.last } }
+    fun said(notice: Notice, nowMs: Long) { tracks.getOrNull(notice.index)?.apply { before = saidMs to saidLast; saidMs = if (notice.limited) nowMs else -1; saidLast = notice.last } }
+    /** The notice was cut off, so it is offered again as if it had not been said. */
+    fun unsaid(notice: Notice) { tracks.getOrNull(notice.index)?.apply { saidMs = before.first; saidLast = before.second } }
 
     companion object {
         const val HOLD = ""
@@ -53,6 +55,7 @@ class SensingWatch {
         /** Adds what is being done about a problem. */
         private fun Supervisor?.about(part: Supervisor.Part) = when {
             this == null -> ""
+            broken(part) -> " Close Floodlight with Force stop in the phone's app settings, then open it again."
             gaveUp(part) -> " Restarting did not help.$AGAIN"
             trying(part) -> " Trying to restart."
             else -> ""
@@ -81,7 +84,8 @@ class SensingWatch {
                 s.audio == Status.BUSY -> HOLD
                 s.audioFault == Fault.SLOW -> "The phone is too slow to check sounds in time. Warning sounds will be missed."
                 s.audio != Status.READY -> "The microphone is not giving results. Warning sounds will be missed." + supervisor.about(Supervisor.Part.SOUND)
-                s.silent -> "The microphone hears nothing at all. It may be turned off or in use. Warning sounds will be missed."
+                s.blocked -> "The microphone is turned off or another app is using it. Warning sounds will be missed."
+                s.silent -> "The microphone has picked up nothing at all for a minute. Unless it is very quiet here, warning sounds will be missed."
                 else -> null
             }, "The microphone is working again. It can still miss sounds.", last(Supervisor.Part.SOUND, s.audioFault, supervisor)))
     }

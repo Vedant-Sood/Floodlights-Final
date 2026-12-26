@@ -188,14 +188,17 @@ class LiveSessionTest {
     }
 
     @Volatile private var level: Short = 1000
-    @Test fun aBlockedMicrophoneIsNotTakenForQuiet() {
+    @Test fun onlyLastingSilenceIsReported() {
         session().use { s ->
             s.audioStart(5); hear(s, 5, 20)
             assertFalse(s.snapshot().silent)
-            level = 0; hear(s, 5, 20)
-            assertTrue(s.snapshot().silent)
+            level = 0; hear(s, 5, 500)
+            assertFalse("a quiet room can give exact zeros", s.snapshot().silent)
+            hear(s, 5, 150); assertTrue(s.snapshot().silent)
             level = 1; hear(s, 5, 20)
-            assertFalse("very quiet is not blocked", s.snapshot().silent)
+            assertFalse("very quiet is not silent", s.snapshot().silent)
+            assertFalse(s.snapshot().blocked); s.microphoneBlocked = true; assertTrue(s.snapshot().blocked)
+            s.audioStop(); assertFalse(s.snapshot().blocked)
         }
     }
 
