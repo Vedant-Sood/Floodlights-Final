@@ -42,7 +42,9 @@ class VoicePanel(private val context: Context, private val ui: Ui, dock: LinearL
     /** A command waiting for a yes. */
     private var asked: Command? = null
     private var askedMs = 0L
-    private val spoken by lazy { Spoken(live.findable(), tools.roomNames()) }
+    /** The latest words, kept in memory for the phone tests. */
+    var lastHeard: Heard? = null
+    val spoken by lazy { Spoken(live.findable(), tools.roomNames()) }
 
     init {
         said = ui.text(dock, "", 17f, Ui.SOFT).apply { visibility = View.GONE; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE; setPadding(ui.dp(8), ui.dp(4), ui.dp(8), 0) }
@@ -80,7 +82,7 @@ class VoicePanel(private val context: Context, private val ui: Ui, dock: LinearL
         if (state != State.LISTENING || SystemClock.elapsedRealtime() < fromMs) return
         val now = synchronized(utterance) { if (ended) return; utterance.add(sound, count).also { ended = it == Utterance.State.DONE || it == Utterance.State.SILENT } }
         if (now == Utterance.State.DONE) handler.post { if (state == State.LISTENING) finish() }
-        else if (now == Utterance.State.SILENT) handler.post { if (state == State.LISTENING) { end(); reply(NOTHING) } }
+        else if (now == Utterance.State.SILENT) handler.post { if (state == State.LISTENING) { end(); lastHeard = Heard("", null); reply(NOTHING) } }
     }
 
     private fun finish() {
@@ -106,6 +108,7 @@ class VoicePanel(private val context: Context, private val ui: Ui, dock: LinearL
 
     /** Runs a command from the words each recognizer heard, or asks first when they disagree. */
     fun heard(words: String, listed: String?) {
+        lastHeard = Heard(words, listed)
         if (words.isBlank()) { reply(NOTHING); return }
         val command = spoken.parse(words); val second = spoken.parseList(listed)
         val waiting = asked?.takeIf { SystemClock.elapsedRealtime() - askedMs < 30_000 }

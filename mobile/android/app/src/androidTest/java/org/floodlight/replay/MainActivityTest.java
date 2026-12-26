@@ -202,6 +202,37 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
     }
 
     /** Presses the button in a quiet moment. Silence must end by itself and close the microphone. */
+    /**
+     * Skipped unless debug.floodlight.listen holds a number of commands. A computer speaks each one
+     * after "listen_ready", so this uses the real microphone. Commands run and are then stopped.
+     */
+    public void testHearsCommandsSpokenAloudWhenRequested() throws Throwable {
+        String wanted = property("debug.floodlight.listen");
+        MainActivity activity = getActivity();
+        if (wanted.isEmpty() || wanted.equals("0") || !modelsPackaged(activity)) return;
+        for (String name : new String[] {"RECORD_AUDIO", "CAMERA"}) shell("pm grant org.floodlight.replay android.permission." + name);
+        View root = activity.getWindow().getDecorView();
+        for (int i = 0; i < Math.min(400, Integer.parseInt(wanted)); i++) {
+            runTestOnUiThread(() -> { activity.voicePanel.setLastHeard(null); activity.voicePanel.press(); });
+            waitForText(root, "Listening");
+            SystemClock.sleep(700);
+            report("listen_ready", "" + i);
+            org.floodlight.replay.voice.Heard[] got = {null};
+            for (long until = SystemClock.uptimeMillis() + 20_000; got[0] == null && SystemClock.uptimeMillis() < until; SystemClock.sleep(50))
+                runTestOnUiThread(() -> got[0] = activity.voicePanel.getLastHeard());
+            String result = "none";
+            if (got[0] != null) {
+                org.floodlight.replay.voice.Spoken spoken = activity.voicePanel.getSpoken();
+                org.floodlight.replay.voice.Command command = spoken.parse(got[0].getFirst());
+                boolean sure = org.floodlight.replay.voice.Spoken.Companion.sure(command, spoken.parseList(got[0].getSecond()));
+                result = command.getAction() + "|" + command.getText() + "|" + (sure ? "acts" : "asks") + "|" + got[0].getFirst() + "|" + got[0].getSecond();
+            }
+            report("listen_heard", i + "|" + result.replace('\n', ' '));
+            runTestOnUiThread(() -> { activity.voicePanel.stop(); activity.voicePanel.heard("stop", "stop"); activity.livePanel.stop(); });
+            SystemClock.sleep(1200);
+        }
+    }
+
     public void testListeningEndsAndReleasesTheMicrophone() throws Throwable {
         shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
         MainActivity activity = getActivity();
