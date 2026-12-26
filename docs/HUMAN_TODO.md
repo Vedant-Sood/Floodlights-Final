@@ -17,10 +17,12 @@ authorization before any activity outside generated or licensed offline fixtures
 Indoors or in a closed, flat space with someone beside the walker; never on a road.
 
 - Measure a pace, then compare spoken paces with a tape measure for a chair, table and stool at several distances.
-- Improve spoken commands first: they fail through the real microphone and with Indian accents. Compare other offline speech models on recordings from consenting speakers with Indian and other accents.
+- Try spoken commands with people first. Computer voices are now mostly understood through the phone microphone in a quiet room, Indian ones least. Recordings of people need their consent and any approval that applies.
 - Then give every spoken command in a quiet and a noisy place, with several voices and accents, using the volume button and a headset.
 - Ask for the bathroom, hallway, kitchen and bedroom in a real home.
 - Read real signs and pages in different light, and try Find with a cup, phone and bag.
+- With TalkBack on, mute the phone, and separately remove its English voice: every warning and every notice about limited sensing should still be read out.
+- Try headphones, Bluetooth and a phone call during a warning, and check that the five quick vibrations can be told from the others.
 - Go through every page with TalkBack, including the pace setup and the object list.
 - Follow a short planned route in a park, leave it on purpose and return.
 - Choose the clip-on camera and its connection, then measure picture delay before using it for alerts.

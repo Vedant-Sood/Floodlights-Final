@@ -101,9 +101,14 @@ A third party converted it; the original weights were not compared.
 
 The first version used Whisper tiny.en alone. Through the phone's microphone, with a computer
 speaking aloud at low volume, none of three commands was understood, and a tester reported
-that Indian accents are not understood. The present pair has not been tried through the
-microphone or with people. On six generated voices with and without steady noise, the
-yes-or-no rule in the Android README left 8 wrong actions in 720 commands, against 13 for Whisper base.en alone and 23 for
+that Indian accents are not understood. The present pair was tried on 26 December 2026 with
+six generated voices played aloud to one phone in one quiet room, 80 commands for each accent.
+Right at once, or after a "Did you say" question: US 74 and 4, UK 67 and 11, Indian 58 and 12.
+No wrong action was taken, and none of 60 ordinary sentences was taken for a command. An
+earlier run with unexplained noise and part of the present rule gave 56 and 6, 52 and 9, and 38
+and 13, with three wrong actions. The rule was adjusted on the first run and the same clips were used again,
+so expect worse results from people. No person has been tested. On six generated voices with and without steady noise, the
+first yes-or-no rule left 8 wrong actions in 720 commands, against 13 for Whisper base.en alone and 23 for
 tiny.en. The rule was designed on those same clips. On the phone's own voice, 11 of 11
 commands were understood. Treat spoken commands as unreliable.
 

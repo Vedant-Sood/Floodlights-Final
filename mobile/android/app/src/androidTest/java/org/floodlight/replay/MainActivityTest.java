@@ -228,7 +228,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
             if (got[0] != null) {
                 org.floodlight.replay.voice.Spoken spoken = activity.voicePanel.getSpoken();
                 org.floodlight.replay.voice.Command command = spoken.parse(got[0].getFirst());
-                boolean sure = org.floodlight.replay.voice.Spoken.Companion.sure(command, spoken.parseList(got[0].getSecond()));
+                org.floodlight.replay.voice.Command second = spoken.parseList(got[0].getSecond());
+                org.floodlight.replay.voice.Command rescued = org.floodlight.replay.voice.Spoken.Companion.rescued(command, second);
+                boolean sure = rescued == null && org.floodlight.replay.voice.Spoken.Companion.sure(command, second);
+                if (rescued != null) command = rescued;
                 result = command.getAction() + "|" + command.getText() + "|" + (sure ? "acts" : "asks") + "|" + got[0].getFirst() + "|" + got[0].getSecond();
             }
             report("listen_heard", i + "|" + result.replace('\n', ' '));
@@ -1030,6 +1033,11 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         shell("pm grant org.floodlight.replay android.permission.CAMERA");
         shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
         View root = activity.getWindow().getDecorView();
+        // With debug.floodlight.speak 1 warnings are spoken, so that their start can be timed.
+        if (property("debug.floodlight.speak").equals("1")) {
+            click(root, "Speak alerts");
+            waitForStart(root, "Spoken alerts: ready", "Spoken alerts: unavailable");
+        }
         String before = device(activity);
         long wall = SystemClock.elapsedRealtime(), cpu = android.os.Process.getElapsedCpuTime();
         long startWall = wall, startCpu = cpu, lowest = Long.MAX_VALUE, highest = 0;
@@ -1038,7 +1046,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         int samples = Math.min(60, Integer.parseInt(minutes)) * 4;
         String[] measured = {null};
         for (int i = 1; i <= samples; i++) {
-            SystemClock.sleep(15000);
+            if (property("debug.floodlight.speak").equals("1")) logSounds(root, 15000); else SystemClock.sleep(15000);
             String shown = waitForStart(root, "Objects: ");
             runTestOnUiThread(() -> measured[0] = activity.livePanel.measurements());
             long wallNow = SystemClock.elapsedRealtime(), cpuNow = android.os.Process.getElapsedCpuTime();
@@ -1058,6 +1066,22 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         click(root, "Stop");
         waitForText(root, "Stopped");
         waitForText(root, "Microphone: stopped. Restart the check when ready.");
+    }
+
+    /** Reports each change in what the sound model recognizes, so that a sound played nearby can be followed. */
+    private void logSounds(View root, long ms) throws Throwable {
+        String last = null;
+        for (long until = SystemClock.uptimeMillis() + ms; SystemClock.uptimeMillis() < until; SystemClock.sleep(200)) {
+            String shown = waitForStart(root, "Objects: ");
+            int from = shown.indexOf("Sounds: "), level = shown.indexOf("level ");
+            if (from < 0) continue;
+            int to = shown.indexOf('\n', from);
+            String now = shown.substring(from, to < 0 ? shown.length() : to);
+            if (now.equals(last)) continue;
+            last = now;
+            report("sound_change", new java.text.SimpleDateFormat("HH:mm:ss.S", java.util.Locale.US).format(new java.util.Date()) + " " +
+                    now + (level < 0 ? "" : " " + shown.substring(level, Math.min(shown.length(), level + 13))));
+        }
     }
 
     /** Includes the test's own work, which runs in the same process. */

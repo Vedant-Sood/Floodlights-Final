@@ -148,6 +148,46 @@ highest), object work 73, 82 and 116 ms, depth work 267, 289 and 441 ms. Memory 
 stayed 0. No spoken command was given during the run. The goal of 10 per second is still
 missed, and battery use was not measured.
 
+### Measured by the app itself, 26 December 2026
+
+The app now counts every result and keeps the p50, p95 and maximum of each stage in memory
+until it is started again. These are software times, not times to an audible sound. A ten-minute run on the
+preview build with spoken warnings on, plugged in, lying still in a dark room:
+
+| Stage, ms | p50 | p95 | Maximum | Count |
+| --- | ---: | ---: | ---: | ---: |
+| Object model work | 92 | 130 | 193 | 3,978 |
+| Object result age | 256 | 299 | 375 | 3,978 |
+| Depth model work | 333 | 348 | 380 | 923 |
+| Depth result age | 502 | 518 | 584 | 923 |
+| Sound model work | 28 | 87 | 108 | 1,250 |
+| Sound result age | 79 | 149 | 185 | 1,250 |
+| Capture to warning chosen | 101 | 163 | 163 | 6 |
+| Capture to tone requested | 161 | 229 | 229 | 6 |
+| Capture to speech requested | 660 | 724 | 724 | 6 |
+
+Models loaded in 0.8 s and the first object result came 1.5 s after Start. 6.6 object
+results per second against the goal of 10; 2,029 of 6,007 pictures were skipped while the
+model was busy, and none of the results was too old to use. Memory was 230 to 284 MiB,
+processor use 1.44 cores, battery temperature 35.0 °C before and 35.6 °C after, thermal
+status 0. Six warnings are far too few for a p95, and which sound or picture caused each was
+not recorded. Battery use was not measured.
+
+For a sound, "capture" is the end of the listening window that completed the warning, so the
+table leaves out the time needed to recognize it. A generated horn was played by a laptop
+near the phone in two three-minute runs, five times each:
+
+| Horn | During the app's own speech | Otherwise | Warned |
+| --- | ---: | ---: | ---: |
+| Quieter | 3 | 2 | 0 |
+| Laptop at full volume | 3 | 2 | 2 |
+
+The two warnings came roughly 2 and 4 seconds after the horn began, read from two clocks, so
+the goal of 1.2 s was missed. In the dark room the app spoke its reminder about limited sensing every minute
+and ignored sounds for about four to five seconds each time; the horns happened to fall into step with
+it. A warning sound during the app's own speech is missed. One generated horn says nothing
+about real vehicles.
+
 Tools on the same phone: reading a generated sign took 1.1 to 1.3 s; a spoken command 1.3
 to 1.5 s after the last word was heard; one room picture 0.14 s; planning across a made-up map of 40,000
 corners 0.2 s. A picture taken in the dark needs about 4 s for the flash, or longer with

@@ -141,6 +141,8 @@ failure paths, not just an API call.
   The desktop fusion rule is ported and matches on 2,000 generated cases. One
   microphone gives no direction, so camera warnings are never raised, lowered or
   removed by sound. Losing the microphone keeps waiting camera warnings.
+  A generated horn played near one phone was missed when quiet or during the app's
+  own speech, and took about 2 to 4 seconds otherwise; see PERFORMANCE.md.
 - [ ] **M11 — robustness.** Independently supervise capture and inference,
   report unavailable/degraded/stale states, bound restart attempts and queues,
   discard pre-restart results, preserve critical work under load, and recover
@@ -172,7 +174,9 @@ failure paths, not just an API call.
   all device and human gates, and perform no release without separate review.
   Unit tests check the merged manifest, the backup and transfer exclusions,
   palette contrast and that the packaged notices list every release library.
-  Phone tests check labels, target size and large-text layout. TalkBack review
+  Phone tests check labels, target size and large-text layout. Emulator checks run on
+  Android 8, 10, 11 and 15 without the models. Android 9 is untested because its
+  emulator crashes when the camera opens. TalkBack review
   with users, gaps in the library licenses, signing and installs on other Android
   versions remain open.
 

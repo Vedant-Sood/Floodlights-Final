@@ -277,3 +277,12 @@ job is not yet exercised on Windows and its hard-crash gap remains open.
   the user while it lasts and says when they work again. Failed starts and heat stops are
   spoken too. Checked with fakes and by stopping the microphone results on one phone; the
   real camera was not covered and no user has tried it.
+
+- Android round of 26 December 2026: sources that stop are restarted a limited number of
+  times; the app shows and vibrates when a warning cannot be heard; it measures its own
+  stages; desktop rules for sound and picture together were ported; the installed package is
+  checked. An independent review found eight problems, all fixed. A quiet room is no longer
+  reported as a blocked microphone. On one phone a really blocked microphone, a camera taken
+  away and the volume at 0 were reported. Generated voices were played to the phone's
+  microphone; see MODELS.md. Milestones that need users, labelled footage, audible timing or
+  other phones stay open.

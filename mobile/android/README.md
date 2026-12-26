@@ -58,15 +58,17 @@ stationary and supervised.
 - The app cannot listen for warning sounds while it speaks. With the microphone on, long
   answers are split into short parts with 2.5 seconds of quiet between them. A sound that
   happens only during a part is still missed. Camera warnings can interrupt an answer.
+  The reminder about limited sensing also stops listening, for about five seconds a minute.
 - **Camera only, no sounds** runs Assist without the microphone, for example to compare it
   with camera and sound together. Spoken commands still use the microphone when pressed.
 - Floor and obstacle warnings need an object result from about the same moment. If object
   detection stalls, they stop instead of using old boxes.
 - When the camera is dark, blocked or gives no results, when floor checks stop, or when the
-  microphone gives nothing, the app says so after about four seconds, with its own tone and
+  microphone is blocked, the app says so after about four seconds, with its own tone and
   one long pulse. It reminds you every minute and says when it works again. It also says when
   Assist could not start or stopped because the phone was too hot. These checks can miss
-  problems: a smeared lens or a covered microphone may still look usable.
+  problems: a smeared lens or a covered microphone may still look usable. Android 7 to 9
+  cannot tell the app that the microphone is blocked, so there it takes a minute of silence.
 - During Assist, a camera, floor check or microphone that stops giving results is restarted
   up to three times. If that does not help, the app says so and asks you to stop Assist and
   start it again. The other checks go on, except that floor warnings need object detection.

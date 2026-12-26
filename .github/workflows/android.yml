@@ -97,7 +97,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [26, 28]
+        # Not 28: its emulator stops with "FATAL Unknown format: 0x18" at the first test that opens the camera.
+        api: [26, 29, 30]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
