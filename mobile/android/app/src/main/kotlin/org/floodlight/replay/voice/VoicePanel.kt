@@ -116,8 +116,9 @@ class VoicePanel(private val context: Context, private val ui: Ui, dock: LinearL
         val command = spoken.parse(words); val second = spoken.parseList(listed)
         val waiting = asked?.takeIf { SystemClock.elapsedRealtime() - askedMs < 30_000 }
         asked = null
-        if (!Spoken.sure(command, second) && (command.action != Action.YES || waiting != null)) {
-            asked = if (command.action == Action.YES) waiting else command
+        val rescued = Spoken.rescued(command, second)
+        if (rescued != null || !Spoken.sure(command, second) && (command.action != Action.YES || waiting != null)) {
+            asked = rescued ?: if (command.action == Action.YES) waiting else command
             askedMs = SystemClock.elapsedRealtime()
             reply("Did you say: ${Spoken.wording(asked!!)}? Give another command and say yes or no.")
             return

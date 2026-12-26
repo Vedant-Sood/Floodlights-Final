@@ -189,6 +189,10 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         assertNotNull(findText(root, "Okay, I did nothing. Say the command again.")); assertFalse(speak.isChecked());
         say(activity, "Yes.");
         assertNotNull(startsWith(root, "There is no question to answer.")); assertFalse(speak.isChecked());
+        say(activity, "Burn on spoke and alert.", "turn on spoken alerts");
+        assertNotNull(findText(root, question)); assertFalse("acted on one recognizer", speak.isChecked());
+        say(activity, "No.");
+        assertFalse(speak.isChecked());
         say(activity, "Turn on spoken alerts.", null);
         assertNotNull(findText(root, question));
         say(activity, "Open settings.");

@@ -72,6 +72,13 @@ class VoiceTest {
         for (phrase in listOf("yes", "no", "stop guidance", "find my phone", "where is the bathroom", "[unk]")) assertTrue(phrase, phrase in phrases)
         assertFalse("a cut-off name is not a place", spoken.parseList("take me to the")!!.action == Action.FIND)
     }
+    @Test fun aCommandOnlyTheListHeardIsAskedAbout() {
+        fun rescued(first: String, second: String?) = Spoken.rescued(spoken.parse(first), spoken.parseList(second))
+        assertEquals(Command(Action.FIND, "hallway"), rescued("Find the whole way.", "find a hallway"))
+        assertEquals(Command(Action.START_GUIDANCE), rescued("Star guy dance.", "start guidance"))
+        for (other in listOf("yes", "no", "stop", "", "[unk]", "find a [unk]", null)) assertNull("$other", rescued("Whatever.", other))
+        assertNull("the first recognizer understood", rescued("Find my cup.", "find a bottle"))
+    }
     @Test fun unpackedNamesStayInside() {
         fun zip(name: String) = java.io.ByteArrayOutputStream().also { out -> java.util.zip.ZipOutputStream(out).use { it.putNextEntry(java.util.zip.ZipEntry(name)); it.write(7) } }.toByteArray()
         val into = java.nio.file.Files.createTempDirectory("voice").toFile()

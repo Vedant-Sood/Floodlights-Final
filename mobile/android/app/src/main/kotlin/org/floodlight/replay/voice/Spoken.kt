@@ -55,6 +55,11 @@ class Spoken(private val objects: List<String>, private val rooms: List<String>)
             Action.YES -> second == null || second.action != Action.NO
             else -> second == null || second == first || second.action == Action.UNKNOWN || second.action == Action.CANNOT_FIND
         }
+        /** A command to ask about when only the list recognizer heard one. It never runs without a yes. */
+        fun rescued(first: Command, second: Command?): Command? = second?.takeIf {
+            (first.action == Action.UNKNOWN || first.action == Action.CANNOT_FIND) &&
+                it.action !in setOf(Action.UNKNOWN, Action.CANNOT_FIND, Action.YES, Action.NO, Action.STOP, Action.DISTANCE, Action.GO_TO)
+        }
         /** How to say a command, for a question. */
         fun wording(command: Command): String = when (command.action) {
             Action.FIND -> "find the ${command.text}"
