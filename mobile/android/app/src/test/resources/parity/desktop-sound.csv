@@ -1,0 +1,1551 @@
+# case|window end ms, or reset|label=score;...|constant sample value|kind:score,...
+0|2960|Vehicle horn, car horn, honking=0.2;Smoke detector, smoke alarm=0.8;Motor vehicle (road)=0.8;Engine=0.0;Motor vehicle (road)=0.95|0.0015|
+0|3960|Vehicle horn, car horn, honking=0.0;Smoke detector, smoke alarm=0.2;Motor vehicle (road)=0.2;Shout=0.79;Siren=0.34|0.0015|
+0|4961|Vehicle horn, car horn, honking=0.79;Smoke detector, smoke alarm=0.95;Motor vehicle (road)=0.36;Siren=0.34;Speech=0.79|0.0015|
+0|reset|||
+0|5441|Vehicle horn, car horn, honking=0.34;Smoke detector, smoke alarm=0.36;Motor vehicle (road)=0.36;Siren=0.2;Vehicle horn, car horn, honking=0.95|0.003|horn:0.95
+0|5921|Vehicle horn, car horn, honking=0.8;Smoke detector, smoke alarm=0.5;Motor vehicle (road)=0.5;Car alarm=0.95;Truck=0.8|0.003|horn:0.95,alarm:0.5
+0|6401|Vehicle horn, car horn, honking=0.0;Smoke detector, smoke alarm=0.36;Motor vehicle (road)=0.5;Speech=0.34;Buzzer=0.2|0.006|alarm:0.5
+0|6881|Vehicle horn, car horn, honking=0.5;Smoke detector, smoke alarm=0.79;Motor vehicle (road)=0.0;Screaming=0.8;Speech=0.79|0.012|horn:0.95,alarm:0.79
+0|7841|Vehicle horn, car horn, honking=0.2;Smoke detector, smoke alarm=0.34;Motor vehicle (road)=0.36;Siren=0.2;Engine=0.95|0.018|engine_intensifying:0.95
+0|8321|Vehicle horn, car horn, honking=0.2;Smoke detector, smoke alarm=0.2;Motor vehicle (road)=0.34;Siren=0.0;Vehicle horn, car horn, honking=0.5|0.018|horn:0.5
+0|9322|Vehicle horn, car horn, honking=0.8;Smoke detector, smoke alarm=0.5;Motor vehicle (road)=0.79;Smoke detector, smoke alarm=0.2;Speech=0.0|0.018|horn:0.8
+0|10322|Vehicle horn, car horn, honking=0.79;Smoke detector, smoke alarm=0.36;Motor vehicle (road)=0.79;Fire engine, fire truck (siren)=0.5;Engine=0.79|0.0216|horn:0.8,alarm:0.5
+0|10802|Vehicle horn, car horn, honking=0.35;Smoke detector, smoke alarm=0.0;Motor vehicle (road)=0.35;Speech=0.36;Truck=0.35|0.02592|horn:0.8
+0|11282|Vehicle horn, car horn, honking=0.79;Smoke detector, smoke alarm=0.35;Motor vehicle (road)=0.0;Shout=0.8;Truck=0.95|0.02592|horn:0.79,alarm:0.36
+0|11762|Vehicle horn, car horn, honking=0.95;Smoke detector, smoke alarm=0.95;Motor vehicle (road)=0.95;Glass=0.2;Truck=0.5|0.031104|horn:0.95,alarm:0.95
+1|2480|Fire engine, fire truck (siren)=0.35;Siren=0.2;Screaming=0.79;Car alarm=0.35;Motor vehicle (road)=0.79|0.015|
+1|2960|Fire engine, fire truck (siren)=0.5;Siren=0.5;Screaming=0.36;Shout=0.95;Car alarm=0.34|0.03|siren:0.5,shout:0.95
+1|3440|Fire engine, fire truck (siren)=0.0;Siren=0.2;Screaming=0.36;Fire engine, fire truck (siren)=0.8;Heavy engine (low frequency)=0.36|0.018|siren:0.8,shout:0.95
+1|4441|Fire engine, fire truck (siren)=0.34;Siren=0.5;Screaming=0.35;Motor vehicle (road)=0.0;Buzzer=0.35|0.027|
+1|4921|Fire engine, fire truck (siren)=0.8;Siren=0.36;Screaming=0.8;Smoke detector, smoke alarm=0.8;Shatter=0.36|0.0162|siren:0.8,alarm:0.8,shout:0.8
+1|5921|Fire engine, fire truck (siren)=0.95;Siren=0.2;Screaming=0.35;Motor vehicle (road)=0.34;Shout=0.0|0.00972|siren:0.95,shout:0.8
+1|6401|Fire engine, fire truck (siren)=0.35;Siren=0.35;Screaming=0.35;Heavy engine (low frequency)=0.95;Speech=0.0|0.011664|siren:0.95,shout:0.8
+1|7402|Fire engine, fire truck (siren)=0.2;Siren=0.5;Screaming=0.8;Shout=0.8;Smoke detector, smoke alarm=0.36|0.017496|
+1|8362|Fire engine, fire truck (siren)=0.5;Siren=0.2;Screaming=0.79;Buzzer=0.8;Heavy engine (low frequency)=0.5|0.0209952|siren:0.5,alarm:0.8,shout:0.8
+1|8842|Fire engine, fire truck (siren)=0.8;Siren=0.34;Screaming=0.5;Fire engine, fire truck (siren)=0.36;Speech=0.79|0.0209952|siren:0.8,shout:0.8
+1|9322|Fire engine, fire truck (siren)=0.0;Siren=0.34;Screaming=0.36;Glass=0.34;Engine=0.34|0.0209952|shout:0.79
+1|9802|Fire engine, fire truck (siren)=0.79;Siren=0.95;Screaming=0.34;Smoke detector, smoke alarm=0.36;Screaming=0.2|0.01259712|siren:0.95
+1|10282|Fire engine, fire truck (siren)=0.79;Siren=0.36;Screaming=0.95;Car alarm=0.36;Truck=0.2|0.01259712|siren:0.95,shout:0.95
+1|11282|Fire engine, fire truck (siren)=0.8;Siren=0.8;Screaming=0.95;Vehicle horn, car horn, honking=0.8;Shout=0.95|0.007558272|horn:0.8,siren:0.95,shout:0.95
+2|2480|Car alarm=0.35;Vehicle horn, car horn, honking=0.8;Engine=0.2;Smoke detector, smoke alarm=0.95;Car alarm=0.79|0.015|horn:0.8
+2|2960|Car alarm=0.2;Vehicle horn, car horn, honking=0.36;Engine=0.5;Buzzer=0.0;Vehicle horn, car horn, honking=0.2|0.03|horn:0.8
+2|3440|Car alarm=0.5;Vehicle horn, car horn, honking=0.35;Engine=0.5;Vehicle horn, car horn, honking=0.2;Engine=0.79|0.045|horn:0.8
+2|3920|Car alarm=0.35;Vehicle horn, car horn, honking=0.35;Engine=0.35;Fire engine, fire truck (siren)=0.0;Car alarm=0.79|0.045|horn:0.79
+2|4400|Car alarm=0.2;Vehicle horn, car horn, honking=0.95;Engine=0.35;Smoke detector, smoke alarm=0.36;Vehicle horn, car horn, honking=0.36|0.0675|horn:0.95,engine_intensifying:0.79
+2|4880|Car alarm=0.5;Vehicle horn, car horn, honking=0.8;Engine=0.79;Engine=0.79;Motor vehicle (road)=0.5|0.10125|horn:0.95,engine_intensifying:0.79
+2|5360|Car alarm=0.8;Vehicle horn, car horn, honking=0.0;Engine=0.95;Screaming=0.34;Shout=0.8|0.10125|horn:0.95,engine_intensifying:0.95
+2|5840|Car alarm=0.2;Vehicle horn, car horn, honking=0.2;Engine=0.8;Speech=0.2;Truck=0.8|0.10125|engine_intensifying:0.95
+2|6320|Car alarm=0.95;Vehicle horn, car horn, honking=0.95;Engine=0.79;Motor vehicle (road)=0.35;Engine=0.8|0.10125|horn:0.95
+2|7280|Car alarm=0.2;Vehicle horn, car horn, honking=0.34;Engine=0.0;Car alarm=0.95;Shout=0.2|0.06075|horn:0.95
+2|8280|Car alarm=0.2;Vehicle horn, car horn, honking=0.35;Engine=0.2;Vehicle horn, car horn, honking=0.95;Engine=0.95|0.091125|horn:0.95
+2|8760|Car alarm=0.5;Vehicle horn, car horn, honking=0.5;Engine=0.36;Buzzer=0.79;Motor vehicle (road)=0.95|0.091125|horn:0.95
+2|9240|Car alarm=0.0;Vehicle horn, car horn, honking=0.0;Engine=0.0;Vehicle horn, car horn, honking=0.79;Shatter=0.36|0.10935|horn:0.95
+2|9720|Car alarm=0.8;Vehicle horn, car horn, honking=0.36;Engine=0.0;Vehicle horn, car horn, honking=0.2;Buzzer=0.79|0.13122|horn:0.8,alarm:0.79
+3|2480|Speech=0.35;Smoke detector, smoke alarm=0.95;Heavy engine (low frequency)=0.2;Speech=0.79;Motor vehicle (road)=0.5|0.012|
+3|2960|Speech=0.8;Smoke detector, smoke alarm=0.5;Heavy engine (low frequency)=0.95;Heavy engine (low frequency)=0.34;Car alarm=0.2|0.018|alarm:0.95
+3|3961|Speech=0.36;Smoke detector, smoke alarm=0.36;Heavy engine (low frequency)=0.8;Siren=0.79;Fire engine, fire truck (siren)=0.2|0.0216|
+3|4441|Speech=0.95;Smoke detector, smoke alarm=0.95;Heavy engine (low frequency)=0.8;Speech=0.95;Shatter=0.8|0.01296|alarm:0.95
+3|5441|Speech=0.0;Smoke detector, smoke alarm=0.0;Heavy engine (low frequency)=0.0;Speech=0.34;Shout=0.36|0.01296|
+3|6401|Speech=0.95;Smoke detector, smoke alarm=0.8;Heavy engine (low frequency)=0.79;Siren=0.0;Glass=0.36|0.007776|alarm:0.95,glass_break:0.8
+3|7361|Speech=0.0;Smoke detector, smoke alarm=0.95;Heavy engine (low frequency)=0.34;Smoke detector, smoke alarm=0.0;Shatter=0.36|0.0046656|alarm:0.95,glass_break:0.36
+3|7841|Speech=0.5;Smoke detector, smoke alarm=0.36;Heavy engine (low frequency)=0.34;Screaming=0.35;Motor vehicle (road)=0.0|0.00279936|alarm:0.95
+3|8321|Speech=0.8;Smoke detector, smoke alarm=0.95;Heavy engine (low frequency)=0.0;Smoke detector, smoke alarm=0.34;Siren=0.2|0.00419904|alarm:0.95
+3|8801|Speech=0.5;Smoke detector, smoke alarm=0.2;Heavy engine (low frequency)=0.5;Glass=0.8;Truck=0.5|0.00419904|
+3|9802|Speech=0.2;Smoke detector, smoke alarm=0.34;Heavy engine (low frequency)=0.34;Shatter=0.8;Car alarm=0.79|0.005038848|
+3|10282|Speech=0.8;Smoke detector, smoke alarm=0.5;Heavy engine (low frequency)=0.5;Shout=0.0;Siren=0.34|0.005038848|
+3|11242|Speech=0.95;Smoke detector, smoke alarm=0.8;Heavy engine (low frequency)=0.0;Car alarm=0.79;Motor vehicle (road)=0.5|0.0060466174|horn:0.79,alarm:0.8
+3|11722|Speech=0.95;Smoke detector, smoke alarm=0.95;Heavy engine (low frequency)=0.79;Fire engine, fire truck (siren)=0.5;Shout=0.35|0.0036279706|alarm:0.95
+4|2480|Fire engine, fire truck (siren)=0.8;Buzzer=0.5;Heavy engine (low frequency)=0.2;Buzzer=0.79;Car alarm=0.0|0.01|
+4|3440|Fire engine, fire truck (siren)=0.0;Buzzer=0.79;Heavy engine (low frequency)=0.0;Fire engine, fire truck (siren)=0.5;Smoke detector, smoke alarm=0.0|0.01|siren:0.8,alarm:0.79
+4|3920|Fire engine, fire truck (siren)=0.34;Buzzer=0.0;Heavy engine (low frequency)=0.79;Fire engine, fire truck (siren)=0.5;Engine=0.2|0.02|siren:0.8
+4|4400|Fire engine, fire truck (siren)=0.8;Buzzer=0.2;Heavy engine (low frequency)=0.35;Speech=0.5;Vehicle horn, car horn, honking=0.8|0.04|horn:0.8,siren:0.8,engine_intensifying:0.79
+4|5360|Fire engine, fire truck (siren)=0.2;Buzzer=0.79;Heavy engine (low frequency)=0.36;Engine=0.35;Buzzer=0.5|0.08|engine_intensifying:0.79
+4|5840|Fire engine, fire truck (siren)=0.0;Buzzer=0.35;Heavy engine (low frequency)=0.2;Speech=0.79;Truck=0.36|0.08|alarm:0.79
+4|6320|Fire engine, fire truck (siren)=0.95;Buzzer=0.2;Heavy engine (low frequency)=0.5;Motor vehicle (road)=0.34;Truck=0.0|0.12|engine_intensifying:0.5
+4|6800|Fire engine, fire truck (siren)=0.79;Buzzer=0.5;Heavy engine (low frequency)=0.34;Glass=0.8;Buzzer=0.79|0.12|siren:0.95,alarm:0.79
+4|7280|Fire engine, fire truck (siren)=0.0;Buzzer=0.79;Heavy engine (low frequency)=0.0;Car alarm=0.36;Screaming=0.95|0.072|alarm:0.79
+4|7760|Fire engine, fire truck (siren)=0.5;Buzzer=0.35;Heavy engine (low frequency)=0.36;Siren=0.79;Speech=0.95|0.144|siren:0.79,alarm:0.79
+4|8760|Fire engine, fire truck (siren)=0.36;Buzzer=0.5;Heavy engine (low frequency)=0.34;Car alarm=0.5;Buzzer=0.95|0.216|horn:0.5,siren:0.79,alarm:0.95
+4|9240|Fire engine, fire truck (siren)=0.0;Buzzer=0.95;Heavy engine (low frequency)=0.79;Shatter=0.0;Siren=0.0|0.432|alarm:0.95,engine_intensifying:0.79
+4|9720|Fire engine, fire truck (siren)=0.95;Buzzer=0.0;Heavy engine (low frequency)=0.79;Engine=0.35;Siren=0.79|0.648|siren:0.95,engine_intensifying:0.79
+4|10200|Fire engine, fire truck (siren)=0.8;Buzzer=0.95;Heavy engine (low frequency)=0.35;Siren=0.2;Shatter=0.34|0.648|siren:0.95,alarm:0.95,engine_intensifying:0.79
+5|2480|Glass=0.8;Smoke detector, smoke alarm=0.36;Car alarm=0.95;Smoke detector, smoke alarm=0.0;Engine=0.8|0.0012|horn:0.95
+5|reset|||
+5|2960|Glass=0.0;Smoke detector, smoke alarm=0.36;Car alarm=0.2;Truck=0.35;Car alarm=0.36|0.0024|
+5|reset|||
+5|3440|Glass=0.35;Smoke detector, smoke alarm=0.0;Car alarm=0.2;Motor vehicle (road)=0.35;Shout=0.5|0.0048|
+5|4441|Glass=0.36;Smoke detector, smoke alarm=0.5;Car alarm=0.0;Fire engine, fire truck (siren)=0.36;Glass=0.2|0.0072|
+5|4921|Glass=0.35;Smoke detector, smoke alarm=0.36;Car alarm=0.79;Speech=0.79;Buzzer=0.79|0.0072|alarm:0.79,glass_break:0.36
+5|5922|Glass=0.2;Smoke detector, smoke alarm=0.2;Car alarm=0.0;Smoke detector, smoke alarm=0.8;Shout=0.79|0.00864|
+5|6402|Glass=0.2;Smoke detector, smoke alarm=0.34;Car alarm=0.5;Shout=0.79;Heavy engine (low frequency)=0.35|0.00864|shout:0.79
+5|reset|||
+5|6882|Glass=0.79;Smoke detector, smoke alarm=0.0;Car alarm=0.0;Truck=0.8;Car alarm=0.5|0.005184|
+5|7362|Glass=0.79;Smoke detector, smoke alarm=0.0;Car alarm=0.0;Smoke detector, smoke alarm=0.36;Car alarm=0.79|0.0062208|horn:0.79,glass_break:0.79
+5|7842|Glass=0.35;Smoke detector, smoke alarm=0.8;Car alarm=0.0;Engine=0.0;Smoke detector, smoke alarm=0.36|0.0093312|alarm:0.8,glass_break:0.79
+5|8802|Glass=0.35;Smoke detector, smoke alarm=0.8;Car alarm=0.5;Fire engine, fire truck (siren)=0.95;Shatter=0.34|0.0186624|horn:0.79,alarm:0.8,glass_break:0.79
+5|9282|Glass=0.2;Smoke detector, smoke alarm=0.95;Car alarm=0.79;Motor vehicle (road)=0.8;Glass=0.36|0.0373248|horn:0.79,alarm:0.95,glass_break:0.36
+5|9762|Glass=0.35;Smoke detector, smoke alarm=0.5;Car alarm=0.5;Truck=0.8;Siren=0.79|0.0373248|horn:0.79,siren:0.95,alarm:0.95,glass_break:0.36
+5|10763|Glass=0.34;Smoke detector, smoke alarm=0.8;Car alarm=0.8;Vehicle horn, car horn, honking=0.36;Engine=0.95|0.02239488|horn:0.8
+6|2480|Buzzer=0.8;Speech=0.0;Shout=0.79;Vehicle horn, car horn, honking=0.0;Glass=0.2|0.01|
+6|3481|Buzzer=0.95;Speech=0.35;Shout=0.35;Heavy engine (low frequency)=0.2;Buzzer=0.95|0.012|
+6|3961|Buzzer=0.2;Speech=0.0;Shout=0.34;Engine=0.8;Shatter=0.5|0.018|
+6|4441|Buzzer=0.5;Speech=0.0;Shout=0.0;Speech=0.0;Motor vehicle (road)=0.2|0.018|alarm:0.95
+6|4921|Buzzer=0.36;Speech=0.35;Shout=0.95;Speech=0.34;Car alarm=0.2|0.018|alarm:0.5
+6|5921|Buzzer=0.36;Speech=0.0;Shout=0.5;Shatter=0.36;Fire engine, fire truck (siren)=0.95|0.018|alarm:0.5,shout:0.95
+6|6921|Buzzer=0.0;Speech=0.2;Shout=0.8;Siren=0.34;Vehicle horn, car horn, honking=0.2|0.036|shout:0.95
+6|7401|Buzzer=0.2;Speech=0.35;Shout=0.2;Screaming=0.0;Truck=0.0|0.072|
+6|7881|Buzzer=0.34;Speech=0.36;Shout=0.95;Smoke detector, smoke alarm=0.95;Engine=0.5|0.072|shout:0.95
+6|8361|Buzzer=0.95;Speech=0.36;Shout=0.95;Truck=0.34;Heavy engine (low frequency)=0.95|0.072|alarm:0.95,shout:0.95,engine_intensifying:0.95
+6|8841|Buzzer=0.36;Speech=0.8;Shout=0.35;Truck=0.79;Buzzer=0.36|0.0432|alarm:0.95,shout:0.95
+6|9841|Buzzer=0.36;Speech=0.2;Shout=0.2;Heavy engine (low frequency)=0.34;Smoke detector, smoke alarm=0.8|0.05184|alarm:0.95
+6|reset|||
+6|10842|Buzzer=0.0;Speech=0.8;Shout=0.0;Smoke detector, smoke alarm=0.95;Buzzer=0.95|0.07776|
+6|11802|Buzzer=0.5;Speech=0.35;Shout=0.79;Glass=0.34;Truck=0.95|0.093312|alarm:0.95
+7|2480|Shatter=0.35;Speech=0.34;Engine=0.0;Shatter=0.79;Vehicle horn, car horn, honking=0.5|0.0015|
+7|2960|Shatter=0.35;Speech=0.0;Engine=0.2;Shout=0.0;Car alarm=0.0|0.0009|glass_break:0.79
+7|3440|Shatter=0.8;Speech=0.79;Engine=0.35;Screaming=0.0;Vehicle horn, car horn, honking=0.36|0.0018|horn:0.5,glass_break:0.8
+7|3920|Shatter=0.2;Speech=0.35;Engine=0.0;Buzzer=0.8;Speech=0.36|0.0036|
+7|4400|Shatter=0.79;Speech=0.36;Engine=0.5;Smoke detector, smoke alarm=0.5;Car alarm=0.79|0.0036|horn:0.79,alarm:0.8,glass_break:0.8,engine_intensifying:0.5
+7|5401|Shatter=0.5;Speech=0.8;Engine=0.2;Shatter=0.36;Smoke detector, smoke alarm=0.34|0.00432|
+7|5881|Shatter=0.0;Speech=0.79;Engine=0.35;Heavy engine (low frequency)=0.35;Smoke detector, smoke alarm=0.95|0.002592|
+7|6361|Shatter=0.8;Speech=0.95;Engine=0.5;Heavy engine (low frequency)=0.2;Shout=0.79|0.002592|glass_break:0.8
+7|6841|Shatter=0.8;Speech=0.34;Engine=0.36;Engine=0.2;Motor vehicle (road)=0.8|0.003888|glass_break:0.8
+7|reset|||
+7|7801|Shatter=0.5;Speech=0.8;Engine=0.79;Engine=0.34;Vehicle horn, car horn, honking=0.5|0.003888|
+7|8802|Shatter=0.79;Speech=0.95;Engine=0.95;Speech=0.95;Shatter=0.95|0.005832|
+7|9282|Shatter=0.2;Speech=0.36;Engine=0.95;Screaming=0.95;Buzzer=0.8|0.005832|
+7|9762|Shatter=0.2;Speech=0.35;Engine=0.2;Smoke detector, smoke alarm=0.95;Buzzer=0.8|0.005832|alarm:0.95
+7|10763|Shatter=0.2;Speech=0.35;Engine=0.35;Smoke detector, smoke alarm=0.8;Motor vehicle (road)=0.5|0.008748|
+8|2480|Buzzer=0.79;Motor vehicle (road)=0.36;Screaming=0.5;Screaming=0.35;Engine=0.36|0.01|
+8|2960|Buzzer=0.95;Motor vehicle (road)=0.0;Screaming=0.8;Car alarm=0.79;Siren=0.0|0.02|alarm:0.95,shout:0.8
+8|3961|Buzzer=0.36;Motor vehicle (road)=0.34;Screaming=0.36;Car alarm=0.34;Motor vehicle (road)=0.36|0.024|
+8|4441|Buzzer=0.79;Motor vehicle (road)=0.95;Screaming=0.35;Smoke detector, smoke alarm=0.34;Buzzer=0.95|0.024|alarm:0.95,shout:0.36
+8|4921|Buzzer=0.79;Motor vehicle (road)=0.5;Screaming=0.0;Engine=0.0;Buzzer=0.0|0.024|alarm:0.95
+8|5881|Buzzer=0.2;Motor vehicle (road)=0.2;Screaming=0.35;Speech=0.79;Fire engine, fire truck (siren)=0.35|0.036|shout:0.35
+8|6841|Buzzer=0.8;Motor vehicle (road)=0.95;Screaming=0.8;Heavy engine (low frequency)=0.34;Siren=0.5|0.0432|siren:0.5,alarm:0.8,shout:0.8
+8|7321|Buzzer=0.8;Motor vehicle (road)=0.8;Screaming=0.95;Vehicle horn, car horn, honking=0.95;Truck=0.95|0.0648|horn:0.95,alarm:0.8,shout:0.95,engine_intensifying:0.95
+8|8321|Buzzer=0.5;Motor vehicle (road)=0.5;Screaming=0.5;Glass=0.79;Speech=0.0|0.03888|alarm:0.8,shout:0.95
+8|9322|Buzzer=0.8;Motor vehicle (road)=0.0;Screaming=0.79;Truck=0.0;Speech=0.5|0.046656|
+8|9802|Buzzer=0.5;Motor vehicle (road)=0.34;Screaming=0.34;Shout=0.35;Motor vehicle (road)=0.36|0.0279936|alarm:0.8,shout:0.79
+8|10282|Buzzer=0.34;Motor vehicle (road)=0.36;Screaming=0.79;Screaming=0.79;Shout=0.79|0.0279936|shout:0.79
+8|10762|Buzzer=0.95;Motor vehicle (road)=0.8;Screaming=0.35;Siren=0.0;Motor vehicle (road)=0.35|0.0279936|alarm:0.95,shout:0.79
+8|11722|Buzzer=0.36;Motor vehicle (road)=0.79;Screaming=0.34;Buzzer=0.35;Glass=0.34|0.0419904|alarm:0.95
+9|3001|Heavy engine (low frequency)=0.95;Glass=0.5;Smoke detector, smoke alarm=0.95;Engine=0.5;Car alarm=0.2|0.01|
+9|3481|Heavy engine (low frequency)=0.36;Glass=0.35;Smoke detector, smoke alarm=0.95;Engine=0.5;Shatter=0.95|0.012|alarm:0.95,glass_break:0.95
+9|4441|Heavy engine (low frequency)=0.79;Glass=0.0;Smoke detector, smoke alarm=0.35;Shatter=0.5;Fire engine, fire truck (siren)=0.5|0.024|alarm:0.95,glass_break:0.95
+9|5401|Heavy engine (low frequency)=0.36;Glass=0.8;Smoke detector, smoke alarm=0.36;Motor vehicle (road)=0.0;Siren=0.35|0.036|siren:0.5,alarm:0.95,glass_break:0.95,engine_intensifying:0.79
+9|5881|Heavy engine (low frequency)=0.79;Glass=0.35;Smoke detector, smoke alarm=0.35;Vehicle horn, car horn, honking=0.95;Truck=0.2|0.072|horn:0.95,alarm:0.36,glass_break:0.8,engine_intensifying:0.79
+9|6882|Heavy engine (low frequency)=0.34;Glass=0.34;Smoke detector, smoke alarm=0.0;Siren=0.35;Shatter=0.0|0.108|
+9|7362|Heavy engine (low frequency)=0.0;Glass=0.79;Smoke detector, smoke alarm=0.35;Truck=0.5;Shout=0.95|0.162|
+9|7842|Heavy engine (low frequency)=0.34;Glass=0.34;Smoke detector, smoke alarm=0.0;Heavy engine (low frequency)=0.8;Glass=0.35|0.324|glass_break:0.79
+9|8322|Heavy engine (low frequency)=0.95;Glass=0.36;Smoke detector, smoke alarm=0.2;Shout=0.95;Buzzer=0.34|0.324|shout:0.95,glass_break:0.79
+9|8802|Heavy engine (low frequency)=0.79;Glass=0.34;Smoke detector, smoke alarm=0.34;Vehicle horn, car horn, honking=0.35;Glass=0.0|0.324|engine_intensifying:0.95
+9|9282|Heavy engine (low frequency)=0.34;Glass=0.34;Smoke detector, smoke alarm=0.2;Fire engine, fire truck (siren)=0.35;Speech=0.8|0.1944|
+9|10282|Heavy engine (low frequency)=0.5;Glass=0.2;Smoke detector, smoke alarm=0.95;Buzzer=0.35;Screaming=0.79|0.23328|
+9|10762|Heavy engine (low frequency)=0.95;Glass=0.35;Smoke detector, smoke alarm=0.79;Motor vehicle (road)=0.95;Screaming=0.34|0.34992|alarm:0.95
+9|11242|Heavy engine (low frequency)=0.0;Glass=0.95;Smoke detector, smoke alarm=0.95;Buzzer=0.0;Screaming=0.34|0.209952|alarm:0.95,glass_break:0.95
+10|3001|Motor vehicle (road)=0.79;Shout=0.5;Engine=0.35;Motor vehicle (road)=0.95;Shatter=0.8|0.0012|
+10|4001|Motor vehicle (road)=0.2;Shout=0.36;Engine=0.79;Screaming=0.95;Glass=0.95|0.0018|shout:0.95,glass_break:0.95
+10|4481|Motor vehicle (road)=0.2;Shout=0.36;Engine=0.79;Screaming=0.8;Smoke detector, smoke alarm=0.5|0.0036|shout:0.95
+10|4961|Motor vehicle (road)=0.2;Shout=0.34;Engine=0.35;Car alarm=0.0;Shatter=0.8|0.0036|glass_break:0.95,engine_intensifying:0.79
+10|5441|Motor vehicle (road)=0.5;Shout=0.35;Engine=0.79;Buzzer=0.5;Speech=0.2|0.00432|alarm:0.5,shout:0.8,engine_intensifying:0.79
+10|reset|||
+10|5921|Motor vehicle (road)=0.36;Shout=0.79;Engine=0.79;Shout=0.34;Smoke detector, smoke alarm=0.36|0.00648|
+10|6401|Motor vehicle (road)=0.36;Shout=0.8;Engine=0.36;Siren=0.35;Shout=0.35|0.01296|shout:0.8
+10|6881|Motor vehicle (road)=0.8;Shout=0.5;Engine=0.2;Siren=0.79;Screaming=0.95|0.01944|siren:0.79,shout:0.95
+10|7361|Motor vehicle (road)=0.79;Shout=0.8;Engine=0.95;Shout=0.8;Buzzer=0.79|0.01944|shout:0.95
+10|8361|Motor vehicle (road)=0.2;Shout=0.36;Engine=0.79;Speech=0.34;Siren=0.8|0.01944|siren:0.8,shout:0.95
+10|9362|Motor vehicle (road)=0.5;Shout=0.79;Engine=0.5;Truck=0.2;Heavy engine (low frequency)=0.5|0.023328|
+10|9842|Motor vehicle (road)=0.35;Shout=0.2;Engine=0.0;Glass=0.2;Screaming=0.5|0.046656|shout:0.79
+10|10842|Motor vehicle (road)=0.8;Shout=0.0;Engine=0.2;Screaming=0.8;Fire engine, fire truck (siren)=0.8|0.069984|shout:0.8
+10|11322|Motor vehicle (road)=0.2;Shout=0.79;Engine=0.35;Speech=0.36;Car alarm=0.36|0.069984|shout:0.8,engine_intensifying:0.8
+11|2960|Car alarm=0.79;Siren=0.36;Heavy engine (low frequency)=0.5;Shout=0.8;Truck=0.35|0.002|
+11|3440|Car alarm=0.5;Siren=0.95;Heavy engine (low frequency)=0.5;Vehicle horn, car horn, honking=0.0;Heavy engine (low frequency)=0.36|0.003|horn:0.79,siren:0.95
+11|4440|Car alarm=0.34;Siren=0.36;Heavy engine (low frequency)=0.8;Motor vehicle (road)=0.34;Glass=0.35|0.0045|siren:0.95
+11|4920|Car alarm=0.8;Siren=0.0;Heavy engine (low frequency)=0.5;Motor vehicle (road)=0.8;Smoke detector, smoke alarm=0.95|0.00675|horn:0.8,engine_intensifying:0.8
+11|reset|||
+11|5880|Car alarm=0.0;Siren=0.95;Heavy engine (low frequency)=0.36;Speech=0.79;Glass=0.0|0.00405|
+11|6360|Car alarm=0.2;Siren=0.8;Heavy engine (low frequency)=0.36;Smoke detector, smoke alarm=0.5;Motor vehicle (road)=0.34|0.00486|siren:0.95
+11|7361|Car alarm=0.35;Siren=0.5;Heavy engine (low frequency)=0.0;Screaming=0.0;Shout=0.2|0.002916|
+11|8361|Car alarm=0.95;Siren=0.0;Heavy engine (low frequency)=0.95;Buzzer=0.35;Shatter=0.35|0.004374|horn:0.95
+11|8841|Car alarm=0.8;Siren=0.0;Heavy engine (low frequency)=0.95;Shatter=0.35;Engine=0.34|0.0026244|horn:0.95,glass_break:0.35
+11|9841|Car alarm=0.5;Siren=0.34;Heavy engine (low frequency)=0.34;Motor vehicle (road)=0.5;Smoke detector, smoke alarm=0.36|0.0026244|horn:0.95,alarm:0.36
+11|reset|||
+11|10841|Car alarm=0.79;Siren=0.0;Heavy engine (low frequency)=0.0;Fire engine, fire truck (siren)=0.2;Buzzer=0.35|0.00157464|
+11|11321|Car alarm=0.35;Siren=0.35;Heavy engine (low frequency)=0.35;Screaming=0.5;Speech=0.0|0.000944784|horn:0.79
+11|11801|Car alarm=0.34;Siren=0.34;Heavy engine (low frequency)=0.34;Buzzer=0.95;Screaming=0.35|0.001417176|alarm:0.95,shout:0.5
+11|12281|Car alarm=0.34;Siren=0.5;Heavy engine (low frequency)=0.8;Heavy engine (low frequency)=0.8;Car alarm=0.95|0.001417176|horn:0.95,siren:0.5
+12|3000|Heavy engine (low frequency)=0.79;Shatter=0.8;Smoke detector, smoke alarm=0.95;Buzzer=0.35;Shout=0.2|0.015|
+12|4000|Heavy engine (low frequency)=0.34;Shatter=0.5;Smoke detector, smoke alarm=0.95;Glass=0.79;Motor vehicle (road)=0.0|0.009|alarm:0.95,glass_break:0.8
+12|5001|Heavy engine (low frequency)=0.35;Shatter=0.34;Smoke detector, smoke alarm=0.34;Siren=0.35;Engine=0.8|0.009|
+12|reset|||
+12|6001|Heavy engine (low frequency)=0.95;Shatter=0.8;Smoke detector, smoke alarm=0.8;Fire engine, fire truck (siren)=0.35;Shout=0.8|0.009|
+12|6481|Heavy engine (low frequency)=0.8;Shatter=0.0;Smoke detector, smoke alarm=0.8;Truck=0.95;Shatter=0.34|0.0108|alarm:0.8
+12|6961|Heavy engine (low frequency)=0.5;Shatter=0.34;Smoke detector, smoke alarm=0.0;Siren=0.36;Engine=0.79|0.01296|siren:0.36
+12|7441|Heavy engine (low frequency)=0.35;Shatter=0.95;Smoke detector, smoke alarm=0.95;Buzzer=0.79;Engine=0.0|0.01296|alarm:0.95
+12|8442|Heavy engine (low frequency)=0.5;Shatter=0.0;Smoke detector, smoke alarm=0.5;Car alarm=0.95;Shatter=0.35|0.01296|horn:0.95
+12|9442|Heavy engine (low frequency)=0.5;Shatter=0.34;Smoke detector, smoke alarm=0.2;Motor vehicle (road)=0.79;Car alarm=0.34|0.01296|
+12|10442|Heavy engine (low frequency)=0.2;Shatter=0.5;Smoke detector, smoke alarm=0.5;Buzzer=0.95;Siren=0.35|0.015552|alarm:0.95,glass_break:0.5
+12|11443|Heavy engine (low frequency)=0.34;Shatter=0.2;Smoke detector, smoke alarm=0.79;Heavy engine (low frequency)=0.2;Buzzer=0.95|0.0093312|
+12|11923|Heavy engine (low frequency)=0.34;Shatter=0.36;Smoke detector, smoke alarm=0.95;Motor vehicle (road)=0.36;Engine=0.2|0.0186624|alarm:0.95
+12|12883|Heavy engine (low frequency)=0.35;Shatter=0.5;Smoke detector, smoke alarm=0.36;Engine=0.2;Vehicle horn, car horn, honking=0.0|0.0373248|alarm:0.95,glass_break:0.5
+12|13843|Heavy engine (low frequency)=0.95;Shatter=0.36;Smoke detector, smoke alarm=0.95;Fire engine, fire truck (siren)=0.2;Engine=0.8|0.0373248|alarm:0.95,glass_break:0.5,engine_intensifying:0.95
+13|3001|Car alarm=0.8;Smoke detector, smoke alarm=0.95;Heavy engine (low frequency)=0.2;Glass=0.5;Shatter=0.36|0.0012|horn:0.8
+13|3481|Car alarm=0.2;Smoke detector, smoke alarm=0.8;Heavy engine (low frequency)=0.95;Heavy engine (low frequency)=0.35;Shatter=0.2|0.00072|alarm:0.95
+13|3961|Car alarm=0.2;Smoke detector, smoke alarm=0.36;Heavy engine (low frequency)=0.5;Screaming=0.79;Siren=0.95|0.00108|alarm:0.95
+13|4961|Car alarm=0.36;Smoke detector, smoke alarm=0.95;Heavy engine (low frequency)=0.8;Vehicle horn, car horn, honking=0.0;Truck=0.95|0.000648|alarm:0.95
+13|5962|Car alarm=0.34;Smoke detector, smoke alarm=0.8;Heavy engine (low frequency)=0.95;Vehicle horn, car horn, honking=0.5;Fire engine, fire truck (siren)=0.0|0.001296|
+13|6442|Car alarm=0.34;Smoke detector, smoke alarm=0.36;Heavy engine (low frequency)=0.34;Motor vehicle (road)=0.5;Car alarm=0.0|0.001296|alarm:0.8
+13|6922|Car alarm=0.79;Smoke detector, smoke alarm=0.0;Heavy engine (low frequency)=0.34;Smoke detector, smoke alarm=0.8;Engine=0.0|0.002592|horn:0.79,alarm:0.8
+13|7402|Car alarm=0.95;Smoke detector, smoke alarm=0.79;Heavy engine (low frequency)=0.2;Screaming=0.34;Shatter=0.95|0.003888|horn:0.95,alarm:0.8
+13|8402|Car alarm=0.5;Smoke detector, smoke alarm=0.35;Heavy engine (low frequency)=0.2;Shout=0.34;Car alarm=0.34|0.005832|horn:0.95,alarm:0.8
+13|9362|Car alarm=0.79;Smoke detector, smoke alarm=0.36;Heavy engine (low frequency)=0.2;Buzzer=0.95;Shatter=0.34|0.0034992|horn:0.95,alarm:0.95
+13|9842|Car alarm=0.5;Smoke detector, smoke alarm=0.5;Heavy engine (low frequency)=0.36;Engine=0.36;Motor vehicle (road)=0.0|0.00209952|horn:0.79,alarm:0.95
+13|10322|Car alarm=0.79;Smoke detector, smoke alarm=0.2;Heavy engine (low frequency)=0.0;Engine=0.0;Screaming=0.0|0.001259712|horn:0.79
+13|10802|Car alarm=0.2;Smoke detector, smoke alarm=0.0;Heavy engine (low frequency)=0.95;Truck=0.2;Shatter=0.34|0.001889568|
+13|11762|Car alarm=0.34;Smoke detector, smoke alarm=0.35;Heavy engine (low frequency)=0.8;Vehicle horn, car horn, honking=0.36;Truck=0.8|0.003779136|horn:0.79
+14|2480|Vehicle horn, car horn, honking=0.8;Buzzer=0.5;Speech=0.5;Vehicle horn, car horn, honking=0.2;Buzzer=0.5|0.006|horn:0.8
+14|2960|Vehicle horn, car horn, honking=0.95;Buzzer=0.0;Speech=0.36;Siren=0.8;Buzzer=0.35|0.009|horn:0.95,alarm:0.5
+14|3440|Vehicle horn, car horn, honking=0.35;Buzzer=0.2;Speech=0.0;Glass=0.36;Truck=0.95|0.009|horn:0.95
+14|4441|Vehicle horn, car horn, honking=0.79;Buzzer=0.2;Speech=0.0;Fire engine, fire truck (siren)=0.79;Engine=0.79|0.0108|
+14|5441|Vehicle horn, car horn, honking=0.8;Buzzer=0.36;Speech=0.5;Buzzer=0.79;Glass=0.79|0.00648|horn:0.8
+14|5921|Vehicle horn, car horn, honking=0.0;Buzzer=0.36;Speech=0.8;Heavy engine (low frequency)=0.95;Screaming=0.95|0.00648|alarm:0.79
+14|6921|Vehicle horn, car horn, honking=0.35;Buzzer=0.79;Speech=0.2;Buzzer=0.36;Smoke detector, smoke alarm=0.8|0.01296|horn:0.8,alarm:0.8
+14|7921|Vehicle horn, car horn, honking=0.5;Buzzer=0.34;Speech=0.35;Vehicle horn, car horn, honking=0.36;Buzzer=0.8|0.015552|horn:0.5,alarm:0.8
+14|8401|Vehicle horn, car horn, honking=0.95;Buzzer=0.36;Speech=0.8;Smoke detector, smoke alarm=0.5;Screaming=0.79|0.023328|horn:0.95,alarm:0.8
+14|8881|Vehicle horn, car horn, honking=0.36;Buzzer=0.5;Speech=0.79;Shatter=0.0;Vehicle horn, car horn, honking=0.8|0.0279936|horn:0.95,alarm:0.8
+14|9361|Vehicle horn, car horn, honking=0.95;Buzzer=0.36;Speech=0.2;Buzzer=0.35;Motor vehicle (road)=0.5|0.0279936|horn:0.95,alarm:0.5
+14|9841|Vehicle horn, car horn, honking=0.5;Buzzer=0.34;Speech=0.95;Shatter=0.79;Screaming=0.5|0.0559872|horn:0.95
+14|10842|Vehicle horn, car horn, honking=0.35;Buzzer=0.2;Speech=0.95;Smoke detector, smoke alarm=0.35;Speech=0.5|0.0839808|
+14|11322|Vehicle horn, car horn, honking=0.34;Buzzer=0.34;Speech=0.2;Screaming=0.34;Siren=0.34|0.05038848|
+15|2480|Heavy engine (low frequency)=0.34;Engine=0.36;Buzzer=0.0;Glass=0.95;Car alarm=0.8|0.02|horn:0.8
+15|3440|Heavy engine (low frequency)=0.36;Engine=0.36;Buzzer=0.95;Heavy engine (low frequency)=0.36;Shout=0.79|0.03|
+15|3920|Heavy engine (low frequency)=0.79;Engine=0.36;Buzzer=0.2;Smoke detector, smoke alarm=0.79;Heavy engine (low frequency)=0.2|0.018|alarm:0.95
+15|4400|Heavy engine (low frequency)=0.8;Engine=0.2;Buzzer=0.95;Smoke detector, smoke alarm=0.5;Fire engine, fire truck (siren)=0.95|0.036|alarm:0.95
+15|5400|Heavy engine (low frequency)=0.2;Engine=0.0;Buzzer=0.5;Glass=0.8;Screaming=0.8|0.036|alarm:0.95
+15|5880|Heavy engine (low frequency)=0.95;Engine=0.0;Buzzer=0.34;Engine=0.36;Car alarm=0.35|0.0432|engine_intensifying:0.95
+15|reset|||
+15|6880|Heavy engine (low frequency)=0.2;Engine=0.95;Buzzer=0.5;Glass=0.36;Shout=0.79|0.0864|
+15|7360|Heavy engine (low frequency)=0.79;Engine=0.8;Buzzer=0.5;Screaming=0.5;Siren=0.36|0.0864|alarm:0.5,shout:0.79
+15|7840|Heavy engine (low frequency)=0.79;Engine=0.36;Buzzer=0.2;Vehicle horn, car horn, honking=0.34;Car alarm=0.5|0.1296|
+15|8840|Heavy engine (low frequency)=0.34;Engine=0.2;Buzzer=0.2;Motor vehicle (road)=0.35;Shatter=0.34|0.15552|
+15|9320|Heavy engine (low frequency)=0.95;Engine=0.34;Buzzer=0.5;Truck=0.8;Heavy engine (low frequency)=0.95|0.15552|
+15|10280|Heavy engine (low frequency)=0.36;Engine=0.79;Buzzer=0.5;Shatter=0.0;Vehicle horn, car horn, honking=0.34|0.15552|alarm:0.5
+15|10760|Heavy engine (low frequency)=0.8;Engine=0.5;Buzzer=0.79;Screaming=0.0;Heavy engine (low frequency)=0.35|0.31104|alarm:0.79,engine_intensifying:0.95
+15|11760|Heavy engine (low frequency)=0.8;Engine=0.35;Buzzer=0.79;Screaming=0.8;Vehicle horn, car horn, honking=0.8|0.31104|horn:0.8,alarm:0.79,engine_intensifying:0.8
+16|3000|Screaming=0.0;Siren=0.35;Glass=0.95;Car alarm=0.5;Shout=0.34|0.0015|
+16|4001|Screaming=0.2;Siren=0.5;Glass=0.34;Heavy engine (low frequency)=0.8;Truck=0.36|0.003|
+16|4481|Screaming=0.79;Siren=0.2;Glass=0.5;Glass=0.5;Smoke detector, smoke alarm=0.36|0.003|
+16|4961|Screaming=0.36;Siren=0.79;Glass=0.5;Fire engine, fire truck (siren)=0.2;Car alarm=0.35|0.003|siren:0.79,shout:0.79,glass_break:0.5
+16|5962|Screaming=0.5;Siren=0.36;Glass=0.36;Shatter=0.0;Glass=0.35|0.006|
+16|6442|Screaming=0.0;Siren=0.5;Glass=0.8;Heavy engine (low frequency)=0.36;Motor vehicle (road)=0.35|0.006|siren:0.5,glass_break:0.8
+16|7443|Screaming=0.79;Siren=0.95;Glass=0.79;Car alarm=0.2;Buzzer=0.95|0.0072|
+16|7923|Screaming=0.34;Siren=0.35;Glass=0.36;Buzzer=0.95;Car alarm=0.35|0.0072|siren:0.95,alarm:0.95,glass_break:0.79
+16|8403|Screaming=0.35;Siren=0.2;Glass=0.5;Motor vehicle (road)=0.36;Engine=0.35|0.0072|shout:0.79,glass_break:0.79
+16|8883|Screaming=0.5;Siren=0.8;Glass=0.34;Engine=0.79;Glass=0.5|0.00432|siren:0.8,shout:0.5,glass_break:0.5
+16|9363|Screaming=0.79;Siren=0.95;Glass=0.36;Shout=0.95;Smoke detector, smoke alarm=0.35|0.00864|siren:0.95,shout:0.95,glass_break:0.5
+16|10364|Screaming=0.5;Siren=0.0;Glass=0.35;Truck=0.0;Buzzer=0.8|0.00864|
+16|10844|Screaming=0.8;Siren=0.2;Glass=0.79;Car alarm=0.79;Screaming=0.35|0.01728|shout:0.8,glass_break:0.79
+16|11324|Screaming=0.36;Siren=0.0;Glass=0.0;Glass=0.0;Buzzer=0.8|0.02592|alarm:0.8,shout:0.8
+17|3001|Siren=0.79;Motor vehicle (road)=0.5;Fire engine, fire truck (siren)=0.95;Glass=0.5;Engine=0.5|0.002|
+17|4002|Siren=0.35;Motor vehicle (road)=0.8;Fire engine, fire truck (siren)=0.5;Shatter=0.5;Engine=0.8|0.0012|
+17|reset|||
+17|4482|Siren=0.35;Motor vehicle (road)=0.5;Fire engine, fire truck (siren)=0.36;Buzzer=0.5;Engine=0.5|0.0018|
+17|5483|Siren=0.79;Motor vehicle (road)=0.36;Fire engine, fire truck (siren)=0.34;Buzzer=0.79;Truck=0.36|0.0027|
+17|5963|Siren=0.35;Motor vehicle (road)=0.95;Fire engine, fire truck (siren)=0.95;Siren=0.79;Speech=0.35|0.0054|siren:0.95
+17|6443|Siren=0.0;Motor vehicle (road)=0.95;Fire engine, fire truck (siren)=0.95;Shatter=0.36;Vehicle horn, car horn, honking=0.2|0.00324|siren:0.95
+17|6923|Siren=0.8;Motor vehicle (road)=0.35;Fire engine, fire truck (siren)=0.35;Shout=0.36;Engine=0.34|0.003888|siren:0.95
+17|7403|Siren=0.95;Motor vehicle (road)=0.8;Fire engine, fire truck (siren)=0.79;Smoke detector, smoke alarm=0.5;Glass=0.5|0.003888|siren:0.95,glass_break:0.5
+17|reset|||
+17|8403|Siren=0.95;Motor vehicle (road)=0.0;Fire engine, fire truck (siren)=0.36;Truck=0.35;Siren=0.34|0.007776|
+17|8883|Siren=0.5;Motor vehicle (road)=0.79;Fire engine, fire truck (siren)=0.36;Siren=0.79;Screaming=0.5|0.011664|siren:0.95
+17|9883|Siren=0.95;Motor vehicle (road)=0.34;Fire engine, fire truck (siren)=0.35;Truck=0.8;Buzzer=0.35|0.011664|siren:0.95
+17|10843|Siren=0.0;Motor vehicle (road)=0.36;Fire engine, fire truck (siren)=0.34;Glass=0.5;Shout=0.0|0.023328|engine_intensifying:0.79
+17|11323|Siren=0.95;Motor vehicle (road)=0.8;Fire engine, fire truck (siren)=0.36;Fire engine, fire truck (siren)=0.79;Engine=0.2|0.0139968|siren:0.95
+17|12324|Siren=0.34;Motor vehicle (road)=0.2;Fire engine, fire truck (siren)=0.95;Shout=0.34;Car alarm=0.34|0.0139968|
+18|2480|Smoke detector, smoke alarm=0.36;Buzzer=0.5;Speech=0.79;Motor vehicle (road)=0.79;Car alarm=0.36|0.01|
+18|2960|Smoke detector, smoke alarm=0.35;Buzzer=0.0;Speech=0.34;Motor vehicle (road)=0.35;Buzzer=0.5|0.012|alarm:0.5
+18|3440|Smoke detector, smoke alarm=0.8;Buzzer=0.8;Speech=0.5;Shatter=0.35;Siren=0.35|0.018|alarm:0.8
+18|3920|Smoke detector, smoke alarm=0.8;Buzzer=0.36;Speech=0.34;Shout=0.35;Truck=0.2|0.036|alarm:0.8
+18|4920|Smoke detector, smoke alarm=0.5;Buzzer=0.79;Speech=0.35;Shatter=0.95;Heavy engine (low frequency)=0.0|0.0216|alarm:0.8,glass_break:0.95
+18|5880|Smoke detector, smoke alarm=0.79;Buzzer=0.0;Speech=0.34;Car alarm=0.79;Smoke detector, smoke alarm=0.0|0.0216|alarm:0.8
+18|6360|Smoke detector, smoke alarm=0.36;Buzzer=0.0;Speech=0.0;Truck=0.0;Glass=0.35|0.0216|alarm:0.79,glass_break:0.95
+18|6840|Smoke detector, smoke alarm=0.34;Buzzer=0.36;Speech=0.0;Engine=0.34;Car alarm=0.8|0.0432|horn:0.8,alarm:0.79
+18|reset|||
+18|7320|Smoke detector, smoke alarm=0.95;Buzzer=0.35;Speech=0.5;Smoke detector, smoke alarm=0.5;Speech=0.95|0.05184|
+18|7800|Smoke detector, smoke alarm=0.34;Buzzer=0.79;Speech=0.8;Screaming=0.5;Car alarm=0.2|0.07776|alarm:0.95
+18|8280|Smoke detector, smoke alarm=0.2;Buzzer=0.5;Speech=0.0;Siren=0.5;Truck=0.79|0.093312|alarm:0.95
+18|9281|Smoke detector, smoke alarm=0.5;Buzzer=0.2;Speech=0.34;Vehicle horn, car horn, honking=0.95;Smoke detector, smoke alarm=0.95|0.139968|horn:0.95
+18|9761|Smoke detector, smoke alarm=0.79;Buzzer=0.35;Speech=0.5;Truck=0.34;Fire engine, fire truck (siren)=0.34|0.139968|alarm:0.95
+18|10241|Smoke detector, smoke alarm=0.8;Buzzer=0.95;Speech=0.35;Truck=0.0;Siren=0.79|0.0839808|alarm:0.95
+19|2480|Heavy engine (low frequency)=0.34;Speech=0.95;Truck=0.8;Engine=0.34;Shatter=0.36|0.002|
+19|3440|Heavy engine (low frequency)=0.35;Speech=0.34;Truck=0.8;Screaming=0.95;Smoke detector, smoke alarm=0.36|0.003|
+19|reset|||
+19|4440|Heavy engine (low frequency)=0.34;Speech=0.2;Truck=0.5;Smoke detector, smoke alarm=0.35;Fire engine, fire truck (siren)=0.8|0.0018|
+19|reset|||
+19|4920|Heavy engine (low frequency)=0.34;Speech=0.2;Truck=0.8;Siren=0.36;Motor vehicle (road)=0.79|0.0018|
+19|5400|Heavy engine (low frequency)=0.95;Speech=0.2;Truck=0.79;Fire engine, fire truck (siren)=0.35;Buzzer=0.5|0.0018|siren:0.36
+19|reset|||
+19|6401|Heavy engine (low frequency)=0.5;Speech=0.8;Truck=0.36;Vehicle horn, car horn, honking=0.34;Screaming=0.0|0.00216|
+19|7402|Heavy engine (low frequency)=0.5;Speech=0.35;Truck=0.8;Shout=0.0;Smoke detector, smoke alarm=0.35|0.00324|
+19|7882|Heavy engine (low frequency)=0.5;Speech=0.79;Truck=0.2;Smoke detector, smoke alarm=0.34;Car alarm=0.2|0.003888|
+19|8362|Heavy engine (low frequency)=0.5;Speech=0.0;Truck=0.0;Buzzer=0.95;Car alarm=0.0|0.0023328|alarm:0.95
+19|9322|Heavy engine (low frequency)=0.35;Speech=0.0;Truck=0.95;Shout=0.2;Buzzer=0.34|0.00139968|
+19|10282|Heavy engine (low frequency)=0.5;Speech=0.5;Truck=0.95;Truck=0.2;Heavy engine (low frequency)=0.79|0.000839808|
+19|10762|Heavy engine (low frequency)=0.5;Speech=0.36;Truck=0.36;Shatter=0.79;Motor vehicle (road)=0.79|0.001679616|
+19|11242|Heavy engine (low frequency)=0.0;Speech=0.95;Truck=0.0;Fire engine, fire truck (siren)=0.5;Engine=0.8|0.001679616|
+19|12242|Heavy engine (low frequency)=0.2;Speech=0.8;Truck=0.35;Motor vehicle (road)=0.79;Shout=0.35|0.0010077696|
+20|3000|Car alarm=0.79;Fire engine, fire truck (siren)=0.0;Smoke detector, smoke alarm=0.35;Glass=0.8;Smoke detector, smoke alarm=0.36|0.02|
+20|3480|Car alarm=0.0;Fire engine, fire truck (siren)=0.5;Smoke detector, smoke alarm=0.0;Car alarm=0.95;Truck=0.36|0.02|horn:0.95
+20|3960|Car alarm=0.79;Fire engine, fire truck (siren)=0.0;Smoke detector, smoke alarm=0.79;Motor vehicle (road)=0.2;Engine=0.36|0.04|horn:0.95,alarm:0.79
+20|4440|Car alarm=0.79;Fire engine, fire truck (siren)=0.2;Smoke detector, smoke alarm=0.95;Car alarm=0.8;Siren=0.2|0.048|horn:0.95,alarm:0.95
+20|4920|Car alarm=0.79;Fire engine, fire truck (siren)=0.2;Smoke detector, smoke alarm=0.5;Glass=0.79;Shatter=0.34|0.0576|horn:0.8,alarm:0.95
+20|5921|Car alarm=0.95;Fire engine, fire truck (siren)=0.8;Smoke detector, smoke alarm=0.2;Smoke detector, smoke alarm=0.35;Fire engine, fire truck (siren)=0.35|0.03456|horn:0.95
+20|6881|Car alarm=0.5;Fire engine, fire truck (siren)=0.0;Smoke detector, smoke alarm=0.36;Speech=0.2;Heavy engine (low frequency)=0.36|0.03456|horn:0.95,alarm:0.36
+20|7361|Car alarm=0.36;Fire engine, fire truck (siren)=0.79;Smoke detector, smoke alarm=0.35;Vehicle horn, car horn, honking=0.0;Heavy engine (low frequency)=0.8|0.03456|horn:0.95,siren:0.8,alarm:0.36
+20|8361|Car alarm=0.36;Fire engine, fire truck (siren)=0.36;Smoke detector, smoke alarm=0.35;Engine=0.79;Smoke detector, smoke alarm=0.0|0.020736|horn:0.5,siren:0.79,alarm:0.36
+20|8841|Car alarm=0.8;Fire engine, fire truck (siren)=0.95;Smoke detector, smoke alarm=0.8;Shatter=0.35;Speech=0.2|0.020736|horn:0.8,siren:0.95,alarm:0.8
+20|9321|Car alarm=0.8;Fire engine, fire truck (siren)=0.5;Smoke detector, smoke alarm=0.0;Vehicle horn, car horn, honking=0.34;Siren=0.36|0.020736|horn:0.8,siren:0.95
+20|10321|Car alarm=0.5;Fire engine, fire truck (siren)=0.2;Smoke detector, smoke alarm=0.0;Heavy engine (low frequency)=0.36;Vehicle horn, car horn, honking=0.5|0.0248832|horn:0.8
+20|reset|||
+20|10801|Car alarm=0.0;Fire engine, fire truck (siren)=0.8;Smoke detector, smoke alarm=0.95;Motor vehicle (road)=0.8;Fire engine, fire truck (siren)=0.34|0.02985984|
+20|11281|Car alarm=0.0;Fire engine, fire truck (siren)=0.79;Smoke detector, smoke alarm=0.8;Smoke detector, smoke alarm=0.0;Siren=0.8|0.02985984|siren:0.8,alarm:0.95
+21|2480|Shout=0.35;Glass=0.36;Buzzer=0.95;Glass=0.34;Vehicle horn, car horn, honking=0.2|0.01|
+21|3480|Shout=0.2;Glass=0.35;Buzzer=0.2;Shatter=0.2;Shout=0.36|0.01|shout:0.36,glass_break:0.36
+21|3960|Shout=0.95;Glass=0.35;Buzzer=0.79;Screaming=0.0;Engine=0.36|0.006|alarm:0.95,shout:0.95,glass_break:0.36
+21|4440|Shout=0.0;Glass=0.5;Buzzer=0.36;Motor vehicle (road)=0.2;Smoke detector, smoke alarm=0.36|0.0072|alarm:0.79,glass_break:0.5
+21|reset|||
+21|4920|Shout=0.35;Glass=0.95;Buzzer=0.0;Heavy engine (low frequency)=0.34;Buzzer=0.35|0.00432|
+21|5880|Shout=0.95;Glass=0.79;Buzzer=0.8;Car alarm=0.8;Shout=0.5|0.00432|horn:0.8,alarm:0.8,shout:0.95,glass_break:0.95
+21|6360|Shout=0.36;Glass=0.34;Buzzer=0.5;Shout=0.2;Buzzer=0.5|0.005184|alarm:0.8,shout:0.95
+21|6840|Shout=0.95;Glass=0.35;Buzzer=0.5;Car alarm=0.8;Buzzer=0.2|0.010368|horn:0.8,alarm:0.8,shout:0.95,glass_break:0.79
+21|7320|Shout=0.79;Glass=0.95;Buzzer=0.8;Car alarm=0.35;Screaming=0.0|0.015552|horn:0.8,alarm:0.8,shout:0.95,glass_break:0.95
+21|7800|Shout=0.8;Glass=0.5;Buzzer=0.95;Siren=0.95;Screaming=0.36|0.0186624|alarm:0.95,shout:0.95,glass_break:0.95
+21|8280|Shout=0.2;Glass=0.79;Buzzer=0.0;Shout=0.36;Vehicle horn, car horn, honking=0.34|0.01119744|shout:0.8,glass_break:0.95
+21|9240|Shout=0.8;Glass=0.0;Buzzer=0.79;Screaming=0.36;Car alarm=0.34|0.006718464|alarm:0.95,shout:0.8
+21|10241|Shout=0.79;Glass=0.34;Buzzer=0.34;Shout=0.34;Glass=0.34|0.0040310784|
+21|10721|Shout=0.34;Glass=0.8;Buzzer=0.36;Speech=0.35;Motor vehicle (road)=0.0|0.008062157|
+22|2960|Shatter=0.35;Screaming=0.95;Fire engine, fire truck (siren)=0.8;Glass=0.36;Fire engine, fire truck (siren)=0.34|0.01|
+22|3920|Shatter=0.79;Screaming=0.95;Fire engine, fire truck (siren)=0.79;Truck=0.79;Screaming=0.8|0.012|siren:0.8,shout:0.95,glass_break:0.79
+22|4400|Shatter=0.36;Screaming=0.95;Fire engine, fire truck (siren)=0.95;Motor vehicle (road)=0.79;Speech=0.95|0.018|siren:0.95,shout:0.95,glass_break:0.79
+22|reset|||
+22|5360|Shatter=0.35;Screaming=0.5;Fire engine, fire truck (siren)=0.36;Speech=0.79;Fire engine, fire truck (siren)=0.79|0.018|
+22|reset|||
+22|6360|Shatter=0.34;Screaming=0.36;Fire engine, fire truck (siren)=0.35;Engine=0.35;Siren=0.8|0.018|
+22|6840|Shatter=0.8;Screaming=0.35;Fire engine, fire truck (siren)=0.79;Fire engine, fire truck (siren)=0.35;Buzzer=0.95|0.027|siren:0.8,shout:0.36
+22|7800|Shatter=0.2;Screaming=0.36;Fire engine, fire truck (siren)=0.2;Siren=0.95;Car alarm=0.0|0.054|siren:0.95,shout:0.36
+22|8800|Shatter=0.95;Screaming=0.79;Fire engine, fire truck (siren)=0.2;Motor vehicle (road)=0.79;Siren=0.0|0.108|shout:0.79,glass_break:0.95
+22|9280|Shatter=0.36;Screaming=0.95;Fire engine, fire truck (siren)=0.79;Buzzer=0.35;Glass=0.36|0.216|siren:0.95,shout:0.95,glass_break:0.95
+22|9760|Shatter=0.2;Screaming=0.5;Fire engine, fire truck (siren)=0.79;Smoke detector, smoke alarm=0.2;Truck=0.36|0.216|siren:0.79,shout:0.95
+22|10240|Shatter=0.95;Screaming=0.95;Fire engine, fire truck (siren)=0.34;Engine=0.0;Truck=0.36|0.1296|shout:0.95,glass_break:0.95
+22|10720|Shatter=0.34;Screaming=0.36;Fire engine, fire truck (siren)=0.2;Speech=0.2;Engine=0.34|0.1296|shout:0.95
+22|11720|Shatter=0.35;Screaming=0.2;Fire engine, fire truck (siren)=0.35;Vehicle horn, car horn, honking=0.2;Engine=0.0|0.1296|glass_break:0.95
+22|12720|Shatter=0.79;Screaming=0.79;Fire engine, fire truck (siren)=0.8;Speech=0.2;Vehicle horn, car horn, honking=0.95|0.15552|horn:0.95,siren:0.8,shout:0.79,glass_break:0.79
+23|2480|Glass=0.0;Engine=0.36;Shatter=0.34;Truck=0.35;Shatter=0.79|0.006|
+23|2960|Glass=0.34;Engine=0.36;Shatter=0.35;Fire engine, fire truck (siren)=0.2;Screaming=0.8|0.006|glass_break:0.79
+23|3440|Glass=0.36;Engine=0.35;Shatter=0.34;Screaming=0.5;Fire engine, fire truck (siren)=0.95|0.006|shout:0.8,glass_break:0.79
+23|3920|Glass=0.36;Engine=0.36;Shatter=0.34;Buzzer=0.8;Vehicle horn, car horn, honking=0.95|0.006|horn:0.95,glass_break:0.36
+23|4920|Glass=0.5;Engine=0.2;Shatter=0.95;Shatter=0.95;Smoke detector, smoke alarm=0.5|0.006|alarm:0.8,glass_break:0.95
+23|reset|||
+23|5880|Glass=0.5;Engine=0.2;Shatter=0.2;Shatter=0.36;Smoke detector, smoke alarm=0.2|0.006|
+23|reset|||
+23|6881|Glass=0.2;Engine=0.8;Shatter=0.36;Car alarm=0.35;Screaming=0.36|0.006|
+23|7841|Glass=0.95;Engine=0.5;Shatter=0.34;Shatter=0.5;Smoke detector, smoke alarm=0.36|0.006|glass_break:0.95
+23|8321|Glass=0.34;Engine=0.79;Shatter=0.35;Vehicle horn, car horn, honking=0.5;Smoke detector, smoke alarm=0.36|0.006|horn:0.5,alarm:0.36,glass_break:0.95
+23|8801|Glass=0.36;Engine=0.5;Shatter=0.8;Siren=0.35;Glass=0.5|0.012|glass_break:0.95,engine_intensifying:0.79
+23|9281|Glass=0.0;Engine=0.8;Shatter=0.34;Engine=0.36;Vehicle horn, car horn, honking=0.79|0.024|horn:0.79,engine_intensifying:0.8
+23|10241|Glass=0.95;Engine=0.34;Shatter=0.8;Smoke detector, smoke alarm=0.5;Screaming=0.95|0.024|glass_break:0.95
+23|10721|Glass=0.95;Engine=0.79;Shatter=0.5;Engine=0.0;Shatter=0.0|0.036|glass_break:0.95,engine_intensifying:0.8
+23|11201|Glass=0.34;Engine=0.0;Shatter=0.2;Speech=0.34;Shout=0.8|0.036|shout:0.95
+24|reset|||
+24|2480|Heavy engine (low frequency)=0.79;Motor vehicle (road)=0.95;Vehicle horn, car horn, honking=0.34;Shout=0.95;Shatter=0.35|0.01|
+24|3440|Heavy engine (low frequency)=0.0;Motor vehicle (road)=0.8;Vehicle horn, car horn, honking=0.95;Heavy engine (low frequency)=0.5;Vehicle horn, car horn, honking=0.0|0.012|horn:0.95
+24|3920|Heavy engine (low frequency)=0.0;Motor vehicle (road)=0.5;Vehicle horn, car horn, honking=0.95;Car alarm=0.2;Smoke detector, smoke alarm=0.95|0.0072|horn:0.95
+24|4400|Heavy engine (low frequency)=0.5;Motor vehicle (road)=0.0;Vehicle horn, car horn, honking=0.2;Car alarm=0.34;Engine=0.2|0.00864|
+24|5360|Heavy engine (low frequency)=0.34;Motor vehicle (road)=0.8;Vehicle horn, car horn, honking=0.79;Engine=0.2;Siren=0.35|0.01728|horn:0.95
+24|6361|Heavy engine (low frequency)=0.5;Motor vehicle (road)=0.2;Vehicle horn, car horn, honking=0.34;Car alarm=0.35;Screaming=0.36|0.03456|
+24|6841|Heavy engine (low frequency)=0.5;Motor vehicle (road)=0.5;Vehicle horn, car horn, honking=0.34;Engine=0.95;Heavy engine (low frequency)=0.95|0.03456|
+24|7842|Heavy engine (low frequency)=0.5;Motor vehicle (road)=0.95;Vehicle horn, car horn, honking=0.36;Vehicle horn, car horn, honking=0.95;Car alarm=0.8|0.03456|horn:0.95
+24|8322|Heavy engine (low frequency)=0.95;Motor vehicle (road)=0.34;Vehicle horn, car horn, honking=0.5;Siren=0.95;Buzzer=0.8|0.06912|horn:0.95
+24|8802|Heavy engine (low frequency)=0.36;Motor vehicle (road)=0.8;Vehicle horn, car horn, honking=0.5;Shatter=0.36;Glass=0.34|0.041472|horn:0.95
+24|9762|Heavy engine (low frequency)=0.95;Motor vehicle (road)=0.36;Vehicle horn, car horn, honking=0.2;Buzzer=0.35;Fire engine, fire truck (siren)=0.35|0.062208|siren:0.95,alarm:0.8
+24|10762|Heavy engine (low frequency)=0.0;Motor vehicle (road)=0.34;Vehicle horn, car horn, honking=0.8;Speech=0.0;Smoke detector, smoke alarm=0.0|0.124416|horn:0.8
+24|11242|Heavy engine (low frequency)=0.95;Motor vehicle (road)=0.0;Vehicle horn, car horn, honking=0.2;Shatter=0.2;Car alarm=0.5|0.186624|horn:0.8,engine_intensifying:0.95
+24|11722|Heavy engine (low frequency)=0.5;Motor vehicle (road)=0.8;Vehicle horn, car horn, honking=0.35;Siren=0.95;Fire engine, fire truck (siren)=0.5|0.2239488|horn:0.8,engine_intensifying:0.95
+25|2960|Glass=0.79;Siren=0.35;Shout=0.2;Truck=0.95;Fire engine, fire truck (siren)=0.36|0.01|
+25|3961|Glass=0.35;Siren=0.36;Shout=0.35;Smoke detector, smoke alarm=0.2;Truck=0.36|0.006|
+25|4441|Glass=0.34;Siren=0.2;Shout=0.79;Shatter=0.34;Fire engine, fire truck (siren)=0.34|0.006|shout:0.79
+25|4921|Glass=0.8;Siren=0.0;Shout=0.79;Siren=0.34;Truck=0.34|0.0072|shout:0.79,glass_break:0.8
+25|5401|Glass=0.36;Siren=0.8;Shout=0.5;Car alarm=0.79;Motor vehicle (road)=0.2|0.0072|shout:0.79,glass_break:0.8
+25|6361|Glass=0.95;Siren=0.35;Shout=0.95;Heavy engine (low frequency)=0.36;Screaming=0.8|0.00432|siren:0.8,shout:0.95,glass_break:0.95
+25|6841|Glass=0.0;Siren=0.0;Shout=0.79;Engine=0.79;Screaming=0.79|0.002592|shout:0.95
+25|7841|Glass=0.2;Siren=0.34;Shout=0.95;Truck=0.35;Shout=0.95|0.0015552|shout:0.95
+25|8842|Glass=0.34;Siren=0.34;Shout=0.79;Speech=0.2;Car alarm=0.8|0.0031104|horn:0.8
+25|9842|Glass=0.95;Siren=0.5;Shout=0.0;Screaming=0.5;Smoke detector, smoke alarm=0.5|0.00186624|shout:0.79
+25|10322|Glass=0.95;Siren=0.36;Shout=0.35;Siren=0.95;Smoke detector, smoke alarm=0.79|0.002239488|siren:0.95,alarm:0.79,shout:0.79,glass_break:0.95
+25|10802|Glass=0.79;Siren=0.0;Shout=0.34;Truck=0.79;Screaming=0.2|0.003359232|glass_break:0.95
+25|11803|Glass=0.5;Siren=0.0;Shout=0.95;Heavy engine (low frequency)=0.35;Motor vehicle (road)=0.0|0.006718464|
+25|12283|Glass=0.95;Siren=0.35;Shout=0.0;Fire engine, fire truck (siren)=0.36;Screaming=0.34|0.010077696|glass_break:0.95
+26|reset|||
+26|2960|Engine=0.5;Buzzer=0.2;Shatter=0.8;Smoke detector, smoke alarm=0.79;Truck=0.5|0.006|
+26|3440|Engine=0.36;Buzzer=0.79;Shatter=0.5;Fire engine, fire truck (siren)=0.34;Shatter=0.95|0.0072|alarm:0.79,glass_break:0.95
+26|3920|Engine=0.2;Buzzer=0.0;Shatter=0.79;Vehicle horn, car horn, honking=0.95;Shout=0.36|0.00432|horn:0.95,glass_break:0.95
+26|4920|Engine=0.2;Buzzer=0.35;Shatter=0.2;Vehicle horn, car horn, honking=0.34;Heavy engine (low frequency)=0.36|0.005184|alarm:0.79
+26|5400|Engine=0.5;Buzzer=0.8;Shatter=0.95;Buzzer=0.36;Shout=0.5|0.005184|alarm:0.8,shout:0.5,glass_break:0.95
+26|6360|Engine=0.36;Buzzer=0.2;Shatter=0.0;Buzzer=0.79;Siren=0.8|0.005184|alarm:0.8
+26|7361|Engine=0.36;Buzzer=0.8;Shatter=0.34;Glass=0.79;Car alarm=0.79|0.0031104|
+26|8321|Engine=0.34;Buzzer=0.79;Shatter=0.5;Screaming=0.95;Shatter=0.35|0.0062208|alarm:0.8,glass_break:0.79
+26|reset|||
+26|9321|Engine=0.95;Buzzer=0.0;Shatter=0.0;Engine=0.36;Motor vehicle (road)=0.95|0.00373248|
+26|10281|Engine=0.2;Buzzer=0.79;Shatter=0.2;Screaming=0.8;Siren=0.35|0.004478976|
+26|10761|Engine=0.0;Buzzer=0.95;Shatter=0.34;Heavy engine (low frequency)=0.95;Speech=0.34|0.004478976|alarm:0.95
+26|11241|Engine=0.5;Buzzer=0.35;Shatter=0.2;Buzzer=0.2;Glass=0.2|0.005374771|alarm:0.95
+26|11721|Engine=0.8;Buzzer=0.0;Shatter=0.79;Shatter=0.34;Siren=0.36|0.0064497255|
+26|12681|Engine=0.2;Buzzer=0.5;Shatter=0.2;Glass=0.95;Engine=0.5|0.0064497255|alarm:0.5,glass_break:0.95
+27|2480|Glass=0.36;Motor vehicle (road)=0.36;Siren=0.0;Shatter=0.8;Motor vehicle (road)=0.5|0.006|
+27|2960|Glass=0.35;Motor vehicle (road)=0.95;Siren=0.34;Siren=0.36;Heavy engine (low frequency)=0.79|0.012|glass_break:0.8
+27|3440|Glass=0.95;Motor vehicle (road)=0.34;Siren=0.95;Car alarm=0.36;Truck=0.95|0.0144|siren:0.95,glass_break:0.95
+27|3920|Glass=0.5;Motor vehicle (road)=0.8;Siren=0.0;Screaming=0.0;Siren=0.5|0.0144|siren:0.95,glass_break:0.95
+27|4400|Glass=0.2;Motor vehicle (road)=0.34;Siren=0.8;Car alarm=0.36;Smoke detector, smoke alarm=0.2|0.01728|horn:0.36,siren:0.95
+27|4880|Glass=0.5;Motor vehicle (road)=0.95;Siren=0.0;Truck=0.34;Motor vehicle (road)=0.36|0.01728|glass_break:0.5
+27|5360|Glass=0.8;Motor vehicle (road)=0.79;Siren=0.5;Speech=0.36;Smoke detector, smoke alarm=0.79|0.03456|siren:0.8,glass_break:0.8,engine_intensifying:0.95
+27|6360|Glass=0.5;Motor vehicle (road)=0.36;Siren=0.79;Shout=0.36;Glass=0.8|0.020736|siren:0.79,glass_break:0.8
+27|7361|Glass=0.8;Motor vehicle (road)=0.79;Siren=0.79;Engine=0.8;Shatter=0.2|0.0124416|
+27|reset|||
+27|8362|Glass=0.8;Motor vehicle (road)=0.34;Siren=0.8;Speech=0.79;Fire engine, fire truck (siren)=0.79|0.01492992|
+27|8842|Glass=0.5;Motor vehicle (road)=0.95;Siren=0.34;Engine=0.0;Heavy engine (low frequency)=0.79|0.01492992|glass_break:0.8
+27|9842|Glass=0.5;Motor vehicle (road)=0.8;Siren=0.95;Motor vehicle (road)=0.5;Buzzer=0.79|0.01492992|siren:0.95,glass_break:0.8
+27|10322|Glass=0.34;Motor vehicle (road)=0.79;Siren=0.95;Buzzer=0.35;Engine=0.79|0.01492992|siren:0.95,alarm:0.79
+27|10802|Glass=0.8;Motor vehicle (road)=0.36;Siren=0.35;Fire engine, fire truck (siren)=0.79;Buzzer=0.8|0.008957952|siren:0.95,alarm:0.8,glass_break:0.8
+28|2480|Speech=0.95;Truck=0.95;Glass=0.36;Truck=0.2;Motor vehicle (road)=0.35|0.012|
+28|3480|Speech=0.34;Truck=0.36;Glass=0.2;Motor vehicle (road)=0.5;Shatter=0.36|0.024|glass_break:0.36
+28|3960|Speech=0.0;Truck=0.5;Glass=0.8;Fire engine, fire truck (siren)=0.95;Heavy engine (low frequency)=0.34|0.048|glass_break:0.8
+28|4440|Speech=0.0;Truck=0.34;Glass=0.8;Shout=0.95;Truck=0.95|0.048|glass_break:0.8
+28|4920|Speech=0.35;Truck=0.95;Glass=0.8;Shout=0.2;Engine=0.95|0.048|glass_break:0.8
+28|5400|Speech=0.0;Truck=0.36;Glass=0.34;Shout=0.0;Glass=0.34|0.072|
+28|5880|Speech=0.36;Truck=0.79;Glass=0.8;Truck=0.5;Motor vehicle (road)=0.5|0.144|glass_break:0.8,engine_intensifying:0.95
+28|6840|Speech=0.2;Truck=0.2;Glass=0.36;Shatter=0.36;Screaming=0.36|0.144|glass_break:0.8
+28|7320|Speech=0.0;Truck=0.34;Glass=0.36;Glass=0.95;Fire engine, fire truck (siren)=0.5|0.1728|glass_break:0.95
+28|7800|Speech=0.79;Truck=0.0;Glass=0.95;Siren=0.2;Heavy engine (low frequency)=0.35|0.1728|glass_break:0.95
+28|8800|Speech=0.8;Truck=0.79;Glass=0.36;Screaming=0.95;Heavy engine (low frequency)=0.34|0.1728|glass_break:0.95
+28|9280|Speech=0.34;Truck=0.34;Glass=0.79;Screaming=0.2;Speech=0.2|0.3456|glass_break:0.95
+28|10240|Speech=0.2;Truck=0.34;Glass=0.2;Speech=0.36;Buzzer=0.36|0.3456|
+28|10720|Speech=0.5;Truck=0.79;Glass=0.36;Screaming=0.5;Siren=0.8|0.5184|glass_break:0.79
+29|2480|Speech=0.34;Truck=0.34;Engine=0.0;Car alarm=0.95;Smoke detector, smoke alarm=0.95|0.01|horn:0.95
+29|2960|Speech=0.34;Truck=0.36;Engine=0.79;Fire engine, fire truck (siren)=0.95;Heavy engine (low frequency)=0.8|0.015|
+29|3960|Speech=0.2;Truck=0.2;Engine=0.34;Glass=0.95;Speech=0.8|0.015|
+29|4440|Speech=0.36;Truck=0.5;Engine=0.79;Shatter=0.0;Glass=0.8|0.018|glass_break:0.95
+29|5400|Speech=0.79;Truck=0.34;Engine=0.95;Car alarm=0.2;Shatter=0.8|0.018|glass_break:0.95
+29|5880|Speech=0.8;Truck=0.8;Engine=0.0;Motor vehicle (road)=0.5;Siren=0.95|0.0108|
+29|6360|Speech=0.95;Truck=0.2;Engine=0.0;Truck=0.34;Speech=0.5|0.0216|
+29|6840|Speech=0.35;Truck=0.35;Engine=0.34;Siren=0.34;Shout=0.2|0.02592|
+29|7320|Speech=0.79;Truck=0.2;Engine=0.36;Shout=0.34;Smoke detector, smoke alarm=0.0|0.03888|
+29|7800|Speech=0.5;Truck=0.0;Engine=0.95;Screaming=0.5;Heavy engine (low frequency)=0.34|0.07776|engine_intensifying:0.95
+29|8801|Speech=0.2;Truck=0.5;Engine=0.5;Engine=0.35;Smoke detector, smoke alarm=0.35|0.11664|
+29|9281|Speech=0.0;Truck=0.79;Engine=0.8;Truck=0.35;Buzzer=0.8|0.23328|alarm:0.8
+29|9761|Speech=0.79;Truck=0.8;Engine=0.8;Car alarm=0.79;Heavy engine (low frequency)=0.79|0.46656|
+29|10761|Speech=0.5;Truck=0.95;Engine=0.34;Vehicle horn, car horn, honking=0.8;Screaming=0.35|0.559872|horn:0.8
+30|2480|Buzzer=0.0;Shout=0.79;Shatter=0.8;Siren=0.2;Speech=0.79|0.012|
+30|2960|Buzzer=0.95;Shout=0.5;Shatter=0.5;Buzzer=0.36;Vehicle horn, car horn, honking=0.95|0.0072|horn:0.95,shout:0.79,glass_break:0.8
+30|3440|Buzzer=0.5;Shout=0.79;Shatter=0.8;Engine=0.95;Truck=0.0|0.0072|alarm:0.95,shout:0.79,glass_break:0.8
+30|3920|Buzzer=0.2;Shout=0.34;Shatter=0.8;Glass=0.8;Smoke detector, smoke alarm=0.0|0.0072|glass_break:0.8
+30|4880|Buzzer=0.35;Shout=0.35;Shatter=0.0;Motor vehicle (road)=0.5;Engine=0.34|0.0072|alarm:0.5,shout:0.79
+30|5360|Buzzer=0.8;Shout=0.35;Shatter=0.34;Fire engine, fire truck (siren)=0.79;Truck=0.34|0.00864|alarm:0.8,shout:0.35
+30|5840|Buzzer=0.36;Shout=0.2;Shatter=0.34;Shout=0.5;Shatter=0.79|0.00864|alarm:0.8,shout:0.5
+30|6320|Buzzer=0.36;Shout=0.36;Shatter=0.34;Smoke detector, smoke alarm=0.34;Shatter=0.2|0.01728|alarm:0.8,shout:0.5
+30|6800|Buzzer=0.8;Shout=0.95;Shatter=0.34;Fire engine, fire truck (siren)=0.0;Smoke detector, smoke alarm=0.35|0.02592|alarm:0.8,shout:0.95
+30|7280|Buzzer=0.79;Shout=0.0;Shatter=0.8;Speech=0.5;Car alarm=0.0|0.02592|alarm:0.8
+30|7760|Buzzer=0.5;Shout=0.0;Shatter=0.79;Smoke detector, smoke alarm=0.0;Truck=0.35|0.015552|alarm:0.8,glass_break:0.8
+30|reset|||
+30|8240|Buzzer=0.5;Shout=0.0;Shatter=0.79;Shatter=0.35;Engine=0.36|0.023328|
+30|8720|Buzzer=0.5;Shout=0.8;Shatter=0.8;Car alarm=0.8;Smoke detector, smoke alarm=0.34|0.034992|horn:0.8,alarm:0.5,glass_break:0.8
+30|9680|Buzzer=0.0;Shout=0.36;Shatter=0.2;Siren=0.95;Heavy engine (low frequency)=0.0|0.034992|shout:0.8
+31|reset|||
+31|3000|Buzzer=0.95;Fire engine, fire truck (siren)=0.79;Shatter=0.0;Speech=0.95;Fire engine, fire truck (siren)=0.79|0.002|
+31|3480|Buzzer=0.36;Fire engine, fire truck (siren)=0.35;Shatter=0.36;Truck=0.0;Car alarm=0.35|0.002|siren:0.79,alarm:0.95
+31|4481|Buzzer=0.36;Fire engine, fire truck (siren)=0.95;Shatter=0.0;Siren=0.5;Motor vehicle (road)=0.34|0.0024|
+31|5481|Buzzer=0.5;Fire engine, fire truck (siren)=0.8;Shatter=0.95;Fire engine, fire truck (siren)=0.5;Glass=0.0|0.0036|siren:0.95,alarm:0.5
+31|6482|Buzzer=0.35;Fire engine, fire truck (siren)=0.8;Shatter=0.79;Glass=0.34;Screaming=0.0|0.00216|
+31|6962|Buzzer=0.8;Fire engine, fire truck (siren)=0.34;Shatter=0.8;Siren=0.8;Buzzer=0.79|0.00432|siren:0.8,alarm:0.8,glass_break:0.8
+31|7442|Buzzer=0.5;Fire engine, fire truck (siren)=0.36;Shatter=0.95;Glass=0.34;Shout=0.35|0.00432|siren:0.8,alarm:0.8,glass_break:0.95
+31|8442|Buzzer=0.35;Fire engine, fire truck (siren)=0.36;Shatter=0.0;Shout=0.8;Car alarm=0.36|0.00864|siren:0.8,alarm:0.8,shout:0.8
+31|8922|Buzzer=0.34;Fire engine, fire truck (siren)=0.34;Shatter=0.8;Shout=0.8;Buzzer=0.8|0.00864|alarm:0.8,shout:0.8,glass_break:0.95
+31|9402|Buzzer=0.34;Fire engine, fire truck (siren)=0.35;Shatter=0.35;Buzzer=0.35;Glass=0.5|0.01728|siren:0.36,alarm:0.8,glass_break:0.8
+31|9882|Buzzer=0.0;Fire engine, fire truck (siren)=0.35;Shatter=0.79;Siren=0.5;Smoke detector, smoke alarm=0.2|0.020736|siren:0.5,glass_break:0.8
+31|10362|Buzzer=0.95;Fire engine, fire truck (siren)=0.34;Shatter=0.95;Engine=0.36;Glass=0.95|0.0248832|alarm:0.95,glass_break:0.95
+31|10842|Buzzer=0.2;Fire engine, fire truck (siren)=0.0;Shatter=0.36;Vehicle horn, car horn, honking=0.36;Speech=0.0|0.0497664|glass_break:0.95
+31|reset|||
+31|11322|Buzzer=0.95;Fire engine, fire truck (siren)=0.5;Shatter=0.34;Smoke detector, smoke alarm=0.8;Engine=0.0|0.0746496|
+32|3001|Heavy engine (low frequency)=0.79;Fire engine, fire truck (siren)=0.5;Screaming=0.5;Smoke detector, smoke alarm=0.34;Engine=0.5|0.012|
+32|4001|Heavy engine (low frequency)=0.95;Fire engine, fire truck (siren)=0.5;Screaming=0.2;Shout=0.0;Shatter=0.0|0.012|siren:0.5
+32|4481|Heavy engine (low frequency)=0.36;Fire engine, fire truck (siren)=0.79;Screaming=0.34;Shatter=0.2;Smoke detector, smoke alarm=0.2|0.0072|siren:0.79
+32|4961|Heavy engine (low frequency)=0.8;Fire engine, fire truck (siren)=0.95;Screaming=0.95;Car alarm=0.36;Vehicle horn, car horn, honking=0.8|0.0072|horn:0.8,siren:0.95
+32|reset|||
+32|5921|Heavy engine (low frequency)=0.0;Fire engine, fire truck (siren)=0.8;Screaming=0.79;Motor vehicle (road)=0.5;Heavy engine (low frequency)=0.79|0.00432|
+32|6401|Heavy engine (low frequency)=0.79;Fire engine, fire truck (siren)=0.0;Screaming=0.5;Buzzer=0.0;Shout=0.5|0.00432|shout:0.79
+32|6881|Heavy engine (low frequency)=0.5;Fire engine, fire truck (siren)=0.79;Screaming=0.36;Screaming=0.34;Heavy engine (low frequency)=0.8|0.00648|siren:0.8,shout:0.79
+32|7361|Heavy engine (low frequency)=0.36;Fire engine, fire truck (siren)=0.35;Screaming=0.0;Shatter=0.5;Truck=0.36|0.00648|siren:0.79
+32|8362|Heavy engine (low frequency)=0.2;Fire engine, fire truck (siren)=0.95;Screaming=0.79;Motor vehicle (road)=0.34;Shatter=0.0|0.00972|
+32|8842|Heavy engine (low frequency)=0.0;Fire engine, fire truck (siren)=0.36;Screaming=0.95;Shatter=0.8;Glass=0.36|0.005832|siren:0.95,shout:0.95
+32|9322|Heavy engine (low frequency)=0.34;Fire engine, fire truck (siren)=0.2;Screaming=0.0;Siren=0.2;Smoke detector, smoke alarm=0.5|0.005832|
+32|9802|Heavy engine (low frequency)=0.95;Fire engine, fire truck (siren)=0.5;Screaming=0.36;Glass=0.36;Vehicle horn, car horn, honking=0.36|0.005832|siren:0.5,shout:0.95,glass_break:0.8
+32|10282|Heavy engine (low frequency)=0.79;Fire engine, fire truck (siren)=0.5;Screaming=0.95;Truck=0.0;Vehicle horn, car horn, honking=0.36|0.008748|horn:0.36,siren:0.5,shout:0.95
+32|11242|Heavy engine (low frequency)=0.2;Fire engine, fire truck (siren)=0.8;Screaming=0.5;Smoke detector, smoke alarm=0.8;Engine=0.95|0.013122|siren:0.8,shout:0.95,engine_intensifying:0.95
+33|2480|Fire engine, fire truck (siren)=0.34;Screaming=0.8;Siren=0.2;Heavy engine (low frequency)=0.0;Motor vehicle (road)=0.0|0.02|
+33|2960|Fire engine, fire truck (siren)=0.5;Screaming=0.35;Siren=0.36;Siren=0.2;Motor vehicle (road)=0.35|0.012|shout:0.8
+33|3961|Fire engine, fire truck (siren)=0.79;Screaming=0.35;Siren=0.79;Heavy engine (low frequency)=0.79;Siren=0.36|0.012|
+33|4441|Fire engine, fire truck (siren)=0.95;Screaming=0.35;Siren=0.36;Buzzer=0.0;Speech=0.0|0.012|siren:0.95,shout:0.35
+33|5441|Fire engine, fire truck (siren)=0.8;Screaming=0.8;Siren=0.34;Heavy engine (low frequency)=0.5;Glass=0.35|0.0144|siren:0.95,shout:0.8
+33|5921|Fire engine, fire truck (siren)=0.34;Screaming=0.36;Siren=0.34;Screaming=0.5;Speech=0.34|0.0144|shout:0.8
+33|6401|Fire engine, fire truck (siren)=0.79;Screaming=0.95;Siren=0.0;Speech=0.8;Smoke detector, smoke alarm=0.95|0.01728|siren:0.8,shout:0.95
+33|7402|Fire engine, fire truck (siren)=0.0;Screaming=0.35;Siren=0.8;Speech=0.34;Motor vehicle (road)=0.5|0.03456|
+33|7882|Fire engine, fire truck (siren)=0.2;Screaming=0.34;Siren=0.5;Siren=0.0;Heavy engine (low frequency)=0.8|0.03456|siren:0.8
+33|8362|Fire engine, fire truck (siren)=0.35;Screaming=0.79;Siren=0.36;Speech=0.95;Screaming=0.5|0.03456|siren:0.8,shout:0.79
+33|9322|Fire engine, fire truck (siren)=0.79;Screaming=0.8;Siren=0.35;Car alarm=0.79;Engine=0.2|0.03456|siren:0.79,shout:0.8
+33|9802|Fire engine, fire truck (siren)=0.36;Screaming=0.35;Siren=0.79;Engine=0.79;Shout=0.79|0.06912|siren:0.79,shout:0.8
+33|10802|Fire engine, fire truck (siren)=0.35;Screaming=0.8;Siren=0.2;Shout=0.95;Heavy engine (low frequency)=0.5|0.13824|siren:0.79,shout:0.95,engine_intensifying:0.79
+33|11803|Fire engine, fire truck (siren)=0.79;Screaming=0.36;Siren=0.8;Speech=0.5;Car alarm=0.95|0.13824|horn:0.95
+34|2480|Car alarm=0.35;Speech=0.36;Glass=0.2;Truck=0.36;Engine=0.36|0.01|
+34|reset|||
+34|2960|Car alarm=0.79;Speech=0.0;Glass=0.79;Heavy engine (low frequency)=0.34;Shatter=0.34|0.01|
+34|3440|Car alarm=0.34;Speech=0.5;Glass=0.95;Smoke detector, smoke alarm=0.95;Truck=0.95|0.015|glass_break:0.95
+34|3920|Car alarm=0.5;Speech=0.36;Glass=0.79;Siren=0.2;Screaming=0.0|0.009|horn:0.79,glass_break:0.95
+34|4400|Car alarm=0.2;Speech=0.2;Glass=0.95;Engine=0.2;Speech=0.5|0.0108|glass_break:0.95
+34|4880|Car alarm=0.2;Speech=0.2;Glass=0.95;Engine=0.95;Heavy engine (low frequency)=0.95|0.0108|glass_break:0.95
+34|5360|Car alarm=0.34;Speech=0.5;Glass=0.95;Glass=0.0;Motor vehicle (road)=0.95|0.0216|glass_break:0.95
+34|5840|Car alarm=0.2;Speech=0.35;Glass=0.5;Siren=0.8;Truck=0.34|0.0216|glass_break:0.95
+34|6800|Car alarm=0.35;Speech=0.5;Glass=0.95;Speech=0.2;Shatter=0.5|0.0324|glass_break:0.95
+34|reset|||
+34|7800|Car alarm=0.5;Speech=0.0;Glass=0.5;Truck=0.95;Glass=0.36|0.03888|
+34|8280|Car alarm=0.0;Speech=0.5;Glass=0.0;Engine=0.0;Heavy engine (low frequency)=0.34|0.03888|
+34|8760|Car alarm=0.95;Speech=0.0;Glass=0.95;Shout=0.2;Vehicle horn, car horn, honking=0.2|0.03888|horn:0.95,glass_break:0.95
+34|9761|Car alarm=0.2;Speech=0.95;Glass=0.0;Glass=0.2;Truck=0.5|0.03888|
+34|10241|Car alarm=0.0;Speech=0.2;Glass=0.34;Speech=0.36;Screaming=0.34|0.03888|
+35|3001|Shatter=0.34;Engine=0.2;Smoke detector, smoke alarm=0.79;Siren=0.34;Buzzer=0.0|0.0006|
+35|3481|Shatter=0.79;Engine=0.2;Smoke detector, smoke alarm=0.8;Car alarm=0.35;Engine=0.0|0.0009|alarm:0.8
+35|3961|Shatter=0.2;Engine=0.5;Smoke detector, smoke alarm=0.0;Siren=0.2;Car alarm=0.0|0.00135|
+35|reset|||
+35|4441|Shatter=0.95;Engine=0.2;Smoke detector, smoke alarm=0.8;Engine=0.35;Siren=0.34|0.002025|
+35|5442|Shatter=0.79;Engine=0.8;Smoke detector, smoke alarm=0.0;Heavy engine (low frequency)=0.34;Screaming=0.35|0.0030375|
+35|5922|Shatter=0.34;Engine=0.8;Smoke detector, smoke alarm=0.8;Shout=0.35;Heavy engine (low frequency)=0.36|0.0018225|shout:0.35
+35|6402|Shatter=0.34;Engine=0.5;Smoke detector, smoke alarm=0.35;Truck=0.79;Engine=0.8|0.0018225|alarm:0.8
+35|6882|Shatter=0.79;Engine=0.35;Smoke detector, smoke alarm=0.8;Glass=0.35;Siren=0.36|0.00273375|alarm:0.8
+35|7362|Shatter=0.5;Engine=0.35;Smoke detector, smoke alarm=0.36;Glass=0.35;Smoke detector, smoke alarm=0.0|0.0032805|alarm:0.8,glass_break:0.79
+35|7842|Shatter=0.8;Engine=0.0;Smoke detector, smoke alarm=0.8;Engine=0.95;Buzzer=0.5|0.0019683|alarm:0.8,glass_break:0.8
+35|8802|Shatter=0.2;Engine=0.5;Smoke detector, smoke alarm=0.35;Fire engine, fire truck (siren)=0.79;Motor vehicle (road)=0.0|0.0019683|alarm:0.8
+35|9282|Shatter=0.5;Engine=0.36;Smoke detector, smoke alarm=0.95;Truck=0.79;Screaming=0.79|0.00295245|alarm:0.95,glass_break:0.8
+35|9762|Shatter=0.8;Engine=0.5;Smoke detector, smoke alarm=0.36;Motor vehicle (road)=0.95;Fire engine, fire truck (siren)=0.8|0.00295245|siren:0.8,alarm:0.95,glass_break:0.8
+35|10242|Shatter=0.2;Engine=0.34;Smoke detector, smoke alarm=0.0;Glass=0.0;Truck=0.34|0.004428675|
+36|2480|Engine=0.0;Vehicle horn, car horn, honking=0.8;Car alarm=0.8;Glass=0.2;Truck=0.95|0.015|horn:0.8
+36|2960|Engine=0.5;Vehicle horn, car horn, honking=0.79;Car alarm=0.35;Shatter=0.79;Fire engine, fire truck (siren)=0.0|0.018|horn:0.8
+36|reset|||
+36|3960|Engine=0.35;Vehicle horn, car horn, honking=0.5;Car alarm=0.0;Motor vehicle (road)=0.35;Truck=0.35|0.0108|
+36|4440|Engine=0.95;Vehicle horn, car horn, honking=0.0;Car alarm=0.5;Smoke detector, smoke alarm=0.36;Car alarm=0.95|0.0162|horn:0.95
+36|4920|Engine=0.79;Vehicle horn, car horn, honking=0.34;Car alarm=0.34;Screaming=0.35;Truck=0.79|0.0162|
+36|5400|Engine=0.34;Vehicle horn, car horn, honking=0.36;Car alarm=0.2;Truck=0.79;Motor vehicle (road)=0.35|0.01944|horn:0.95
+36|5880|Engine=0.2;Vehicle horn, car horn, honking=0.34;Car alarm=0.34;Screaming=0.0;Shatter=0.34|0.011664|
+36|6360|Engine=0.95;Vehicle horn, car horn, honking=0.34;Car alarm=0.36;Screaming=0.0;Shatter=0.2|0.017496|horn:0.36
+36|6840|Engine=0.79;Vehicle horn, car horn, honking=0.36;Car alarm=0.95;Motor vehicle (road)=0.36;Buzzer=0.35|0.034992|horn:0.95,engine_intensifying:0.95
+36|7320|Engine=0.8;Vehicle horn, car horn, honking=0.35;Car alarm=0.2;Glass=0.8;Engine=0.79|0.0209952|horn:0.95
+36|7800|Engine=0.35;Vehicle horn, car horn, honking=0.36;Car alarm=0.36;Speech=0.36;Motor vehicle (road)=0.35|0.0209952|horn:0.95
+36|8760|Engine=0.79;Vehicle horn, car horn, honking=0.0;Car alarm=0.2;Motor vehicle (road)=0.2;Engine=0.35|0.0209952|
+36|9761|Engine=0.34;Vehicle horn, car horn, honking=0.5;Car alarm=0.35;Glass=0.5;Siren=0.2|0.0209952|
+36|10721|Engine=0.79;Vehicle horn, car horn, honking=0.0;Car alarm=0.34;Shout=0.0;Vehicle horn, car horn, honking=0.36|0.01259712|horn:0.5
+37|2480|Speech=0.2;Heavy engine (low frequency)=0.34;Car alarm=0.35;Glass=0.0;Buzzer=0.8|0.001|
+37|3481|Speech=0.79;Heavy engine (low frequency)=0.36;Car alarm=0.0;Engine=0.8;Truck=0.2|0.0006|
+37|3961|Speech=0.36;Heavy engine (low frequency)=0.5;Car alarm=0.36;Speech=0.8;Siren=0.0|0.0006|
+37|4441|Speech=0.35;Heavy engine (low frequency)=0.36;Car alarm=0.34;Fire engine, fire truck (siren)=0.2;Shatter=0.5|0.0009|
+37|4921|Speech=0.5;Heavy engine (low frequency)=0.35;Car alarm=0.95;Shout=0.8;Glass=0.5|0.00054|horn:0.95,glass_break:0.5
+37|5921|Speech=0.95;Heavy engine (low frequency)=0.0;Car alarm=0.5;Glass=0.79;Shout=0.5|0.00054|horn:0.95,shout:0.8,glass_break:0.79
+37|6922|Speech=0.2;Heavy engine (low frequency)=0.2;Car alarm=0.0;Smoke detector, smoke alarm=0.35;Glass=0.2|0.00081|
+37|7402|Speech=0.79;Heavy engine (low frequency)=0.95;Car alarm=0.79;Shatter=0.5;Truck=0.0|0.00081|
+37|7882|Speech=0.79;Heavy engine (low frequency)=0.5;Car alarm=0.2;Fire engine, fire truck (siren)=0.36;Truck=0.8|0.000972|
+37|8362|Speech=0.36;Heavy engine (low frequency)=0.36;Car alarm=0.0;Buzzer=0.95;Speech=0.79|0.000972|
+37|8842|Speech=0.5;Heavy engine (low frequency)=0.79;Car alarm=0.8;Speech=0.95;Truck=0.34|0.001458|horn:0.8
+37|9802|Speech=0.95;Heavy engine (low frequency)=0.79;Car alarm=0.34;Truck=0.0;Smoke detector, smoke alarm=0.8|0.0017496|alarm:0.95
+37|10803|Speech=0.35;Heavy engine (low frequency)=0.0;Car alarm=0.2;Buzzer=0.2;Shout=0.8|0.00104976|
+37|11804|Speech=0.8;Heavy engine (low frequency)=0.35;Car alarm=0.36;Screaming=0.8;Buzzer=0.36|0.00157464|
+38|2480|Buzzer=0.95;Screaming=0.8;Vehicle horn, car horn, honking=0.5;Screaming=0.95;Smoke detector, smoke alarm=0.35|0.01|
+38|2960|Buzzer=0.2;Screaming=0.2;Vehicle horn, car horn, honking=0.2;Shout=0.36;Screaming=0.95|0.012|shout:0.95
+38|3960|Buzzer=0.5;Screaming=0.2;Vehicle horn, car horn, honking=0.36;Buzzer=0.79;Vehicle horn, car horn, honking=0.5|0.0144|horn:0.5,alarm:0.95
+38|4440|Buzzer=0.2;Screaming=0.2;Vehicle horn, car horn, honking=0.2;Truck=0.79;Screaming=0.8|0.0144|shout:0.95
+38|5440|Buzzer=0.8;Screaming=0.36;Vehicle horn, car horn, honking=0.34;Engine=0.5;Siren=0.35|0.01728|alarm:0.8,shout:0.8
+38|5920|Buzzer=0.35;Screaming=0.79;Vehicle horn, car horn, honking=0.35;Vehicle horn, car horn, honking=0.95;Shatter=0.2|0.02592|horn:0.95,alarm:0.8,shout:0.8
+38|6880|Buzzer=0.36;Screaming=0.8;Vehicle horn, car horn, honking=0.2;Fire engine, fire truck (siren)=0.79;Siren=0.35|0.015552|siren:0.79,alarm:0.8,shout:0.8
+38|7360|Buzzer=0.79;Screaming=0.2;Vehicle horn, car horn, honking=0.36;Motor vehicle (road)=0.95;Smoke detector, smoke alarm=0.35|0.031104|horn:0.95,alarm:0.79
+38|8360|Buzzer=0.2;Screaming=0.34;Vehicle horn, car horn, honking=0.2;Buzzer=0.95;Shatter=0.79|0.046656|alarm:0.95
+38|8840|Buzzer=0.95;Screaming=0.79;Vehicle horn, car horn, honking=0.79;Shout=0.95;Motor vehicle (road)=0.79|0.069984|horn:0.79,alarm:0.95,engine_intensifying:0.95
+38|9320|Buzzer=0.34;Screaming=0.5;Vehicle horn, car horn, honking=0.5;Heavy engine (low frequency)=0.2;Screaming=0.79|0.104976|horn:0.79,shout:0.95
+38|10321|Buzzer=0.0;Screaming=0.79;Vehicle horn, car horn, honking=0.0;Shout=0.36;Fire engine, fire truck (siren)=0.95|0.0629856|
+38|11322|Buzzer=0.8;Screaming=0.95;Vehicle horn, car horn, honking=0.36;Truck=0.95;Vehicle horn, car horn, honking=0.8|0.07558272|horn:0.8
+38|11802|Buzzer=0.35;Screaming=0.5;Vehicle horn, car horn, honking=0.35;Smoke detector, smoke alarm=0.8;Speech=0.2|0.07558272|horn:0.8,alarm:0.8,shout:0.95
+39|3000|Siren=0.36;Glass=0.95;Truck=0.34;Buzzer=0.95;Heavy engine (low frequency)=0.2|0.01|
+39|3480|Siren=0.0;Glass=0.2;Truck=0.36;Smoke detector, smoke alarm=0.79;Heavy engine (low frequency)=0.35|0.015|alarm:0.95
+39|3960|Siren=0.95;Glass=0.5;Truck=0.34;Screaming=0.5;Car alarm=0.34|0.03|siren:0.95,glass_break:0.95
+39|4440|Siren=0.2;Glass=0.79;Truck=0.36;Buzzer=0.2;Smoke detector, smoke alarm=0.8|0.03|alarm:0.8,glass_break:0.79
+39|4920|Siren=0.5;Glass=0.36;Truck=0.79;Shout=0.5;Glass=0.2|0.06|siren:0.95,shout:0.5,glass_break:0.79
+39|5400|Siren=0.5;Glass=0.34;Truck=0.0;Screaming=0.79;Siren=0.0|0.09|siren:0.5,shout:0.79
+39|6400|Siren=0.36;Glass=0.5;Truck=0.0;Smoke detector, smoke alarm=0.79;Buzzer=0.5|0.18|siren:0.5,glass_break:0.5
+39|6880|Siren=0.8;Glass=0.5;Truck=0.95;Speech=0.8;Heavy engine (low frequency)=0.79|0.108|siren:0.8,glass_break:0.5
+39|7881|Siren=0.95;Glass=0.0;Truck=0.35;Car alarm=0.2;Screaming=0.35|0.216|
+39|8361|Siren=0.95;Glass=0.5;Truck=0.0;Glass=0.95;Motor vehicle (road)=0.95|0.216|siren:0.95
+39|8841|Siren=0.8;Glass=0.8;Truck=0.5;Buzzer=0.8;Speech=0.34|0.432|siren:0.95,glass_break:0.95
+39|9842|Siren=0.95;Glass=0.95;Truck=0.34;Shout=0.8;Screaming=0.36|0.864|
+39|10322|Siren=0.35;Glass=0.5;Truck=0.2;Shatter=0.8;Siren=0.95|0.864|siren:0.95,glass_break:0.95
+39|10802|Siren=0.95;Glass=0.8;Truck=0.35;Screaming=0.2;Glass=0.34|0.9|siren:0.95,glass_break:0.95
+40|2480|Screaming=0.0;Engine=0.2;Heavy engine (low frequency)=0.36;Speech=0.95;Engine=0.0|0.006|
+40|2960|Screaming=0.95;Engine=0.2;Heavy engine (low frequency)=0.8;Vehicle horn, car horn, honking=0.0;Car alarm=0.36|0.0036|
+40|3440|Screaming=0.79;Engine=0.2;Heavy engine (low frequency)=0.35;Smoke detector, smoke alarm=0.95;Heavy engine (low frequency)=0.35|0.0036|shout:0.95
+40|3920|Screaming=0.36;Engine=0.79;Heavy engine (low frequency)=0.5;Shout=0.0;Engine=0.36|0.0036|shout:0.95
+40|4400|Screaming=0.79;Engine=0.34;Heavy engine (low frequency)=0.0;Speech=0.2;Fire engine, fire truck (siren)=0.79|0.00432|shout:0.79
+40|4880|Screaming=0.0;Engine=0.79;Heavy engine (low frequency)=0.5;Car alarm=0.36;Shout=0.34|0.002592|
+40|5360|Screaming=0.95;Engine=0.5;Heavy engine (low frequency)=0.35;Glass=0.5;Engine=0.0|0.002592|shout:0.95
+40|6360|Screaming=0.34;Engine=0.5;Heavy engine (low frequency)=0.0;Smoke detector, smoke alarm=0.8;Heavy engine (low frequency)=0.79|0.005184|
+40|7361|Screaming=0.79;Engine=0.5;Heavy engine (low frequency)=0.79;Smoke detector, smoke alarm=0.5;Fire engine, fire truck (siren)=0.95|0.0062208|
+40|7841|Screaming=0.95;Engine=0.5;Heavy engine (low frequency)=0.2;Truck=0.35;Shout=0.35|0.0062208|shout:0.95
+40|8842|Screaming=0.2;Engine=0.5;Heavy engine (low frequency)=0.79;Fire engine, fire truck (siren)=0.79;Buzzer=0.2|0.0093312|
+40|9802|Screaming=0.35;Engine=0.34;Heavy engine (low frequency)=0.5;Speech=0.95;Shatter=0.0|0.0139968|
+40|10802|Screaming=0.2;Engine=0.35;Heavy engine (low frequency)=0.95;Shout=0.35;Car alarm=0.0|0.0209952|shout:0.35,engine_intensifying:0.95
+40|11282|Screaming=0.8;Engine=0.95;Heavy engine (low frequency)=0.0;Truck=0.95;Car alarm=0.8|0.0419904|horn:0.8,shout:0.8,engine_intensifying:0.95
+41|2960|Shatter=0.36;Speech=0.35;Screaming=0.2;Screaming=0.8;Motor vehicle (road)=0.95|0.0015|
+41|3961|Shatter=0.34;Speech=0.2;Screaming=0.34;Engine=0.36;Fire engine, fire truck (siren)=0.34|0.0009|
+41|4441|Shatter=0.35;Speech=0.8;Screaming=0.95;Buzzer=0.34;Smoke detector, smoke alarm=0.8|0.0018|
+41|reset|||
+41|4921|Shatter=0.2;Speech=0.8;Screaming=0.95;Motor vehicle (road)=0.0;Engine=0.2|0.00108|
+41|5881|Shatter=0.35;Speech=0.35;Screaming=0.8;Speech=0.8;Vehicle horn, car horn, honking=0.35|0.00162|shout:0.95
+41|6361|Shatter=0.35;Speech=0.2;Screaming=0.34;Smoke detector, smoke alarm=0.8;Motor vehicle (road)=0.2|0.00162|glass_break:0.35
+41|7362|Shatter=0.5;Speech=0.5;Screaming=0.0;Smoke detector, smoke alarm=0.5;Engine=0.5|0.000972|
+41|8322|Shatter=0.79;Speech=0.35;Screaming=0.95;Smoke detector, smoke alarm=0.95;Speech=0.5|0.000972|alarm:0.95,glass_break:0.79
+41|9323|Shatter=0.35;Speech=0.79;Screaming=0.36;Engine=0.36;Heavy engine (low frequency)=0.34|0.001458|
+41|9803|Shatter=0.95;Speech=0.36;Screaming=0.79;Speech=0.2;Shatter=0.36|0.0008748|shout:0.79,glass_break:0.95
+41|10283|Shatter=0.79;Speech=0.8;Screaming=0.5;Fire engine, fire truck (siren)=0.95;Siren=0.8|0.00104976|shout:0.79,glass_break:0.95
+41|reset|||
+41|10763|Shatter=0.95;Speech=0.5;Screaming=0.0;Shatter=0.5;Screaming=0.79|0.000629856|
+41|reset|||
+41|11243|Shatter=0.0;Speech=0.0;Screaming=0.79;Buzzer=0.34;Smoke detector, smoke alarm=0.35|0.000629856|
+41|12243|Shatter=0.79;Speech=0.2;Screaming=0.8;Car alarm=0.2;Siren=0.8|0.000629856|shout:0.8
+42|2480|Vehicle horn, car horn, honking=0.5;Glass=0.95;Heavy engine (low frequency)=0.2;Engine=0.8;Car alarm=0.5|0.015|
+42|3480|Vehicle horn, car horn, honking=0.79;Glass=0.8;Heavy engine (low frequency)=0.2;Engine=0.0;Truck=0.36|0.03|horn:0.79,glass_break:0.95
+42|4480|Vehicle horn, car horn, honking=0.0;Glass=0.0;Heavy engine (low frequency)=0.5;Siren=0.36;Shatter=0.79|0.036|glass_break:0.95,engine_intensifying:0.8
+42|5440|Vehicle horn, car horn, honking=0.0;Glass=0.35;Heavy engine (low frequency)=0.2;Vehicle horn, car horn, honking=0.35;Screaming=0.8|0.0216|horn:0.79,glass_break:0.8
+42|5920|Vehicle horn, car horn, honking=0.0;Glass=0.8;Heavy engine (low frequency)=0.79;Fire engine, fire truck (siren)=0.8;Vehicle horn, car horn, honking=0.0|0.0324|siren:0.8,glass_break:0.8
+42|6400|Vehicle horn, car horn, honking=0.35;Glass=0.34;Heavy engine (low frequency)=0.95;Speech=0.36;Car alarm=0.95|0.0486|horn:0.95
+42|6880|Vehicle horn, car horn, honking=0.0;Glass=0.95;Heavy engine (low frequency)=0.79;Truck=0.34;Screaming=0.2|0.0729|glass_break:0.95,engine_intensifying:0.95
+42|7840|Vehicle horn, car horn, honking=0.8;Glass=0.8;Heavy engine (low frequency)=0.2;Glass=0.79;Heavy engine (low frequency)=0.34|0.08748|horn:0.95,glass_break:0.95
+42|8320|Vehicle horn, car horn, honking=0.95;Glass=0.8;Heavy engine (low frequency)=0.95;Motor vehicle (road)=0.36;Engine=0.5|0.052488|horn:0.95,glass_break:0.95
+42|9280|Vehicle horn, car horn, honking=0.8;Glass=0.79;Heavy engine (low frequency)=0.2;Smoke detector, smoke alarm=0.34;Siren=0.2|0.0629856|horn:0.95,glass_break:0.8
+42|9760|Vehicle horn, car horn, honking=0.95;Glass=0.35;Heavy engine (low frequency)=0.8;Shout=0.95;Smoke detector, smoke alarm=0.0|0.07558272|horn:0.95,glass_break:0.8
+42|10240|Vehicle horn, car horn, honking=0.2;Glass=0.5;Heavy engine (low frequency)=0.95;Fire engine, fire truck (siren)=0.5;Smoke detector, smoke alarm=0.0|0.07558272|glass_break:0.79
+42|10720|Vehicle horn, car horn, honking=0.2;Glass=0.2;Heavy engine (low frequency)=0.34;Heavy engine (low frequency)=0.79;Car alarm=0.8|0.07558272|horn:0.95
+42|reset|||
+42|11200|Vehicle horn, car horn, honking=0.34;Glass=0.95;Heavy engine (low frequency)=0.34;Heavy engine (low frequency)=0.36;Shatter=0.34|0.09069926|
+43|2480|Car alarm=0.36;Truck=0.95;Vehicle horn, car horn, honking=0.36;Smoke detector, smoke alarm=0.35;Motor vehicle (road)=0.8|0.0006|
+43|2960|Car alarm=0.34;Truck=0.79;Vehicle horn, car horn, honking=0.36;Speech=0.79;Screaming=0.8|0.0009|horn:0.36
+43|3920|Car alarm=0.0;Truck=0.79;Vehicle horn, car horn, honking=0.0;Shout=0.34;Smoke detector, smoke alarm=0.0|0.0009|
+43|4920|Car alarm=0.95;Truck=0.8;Vehicle horn, car horn, honking=0.79;Siren=0.95;Shout=0.36|0.0018|horn:0.95,shout:0.8
+43|5920|Car alarm=0.8;Truck=0.8;Vehicle horn, car horn, honking=0.36;Buzzer=0.8;Shout=0.8|0.0018|horn:0.95,shout:0.8
+43|6921|Car alarm=0.8;Truck=0.2;Vehicle horn, car horn, honking=0.36;Fire engine, fire truck (siren)=0.5;Heavy engine (low frequency)=0.79|0.0036|horn:0.8
+43|7401|Car alarm=0.8;Truck=0.35;Vehicle horn, car horn, honking=0.34;Vehicle horn, car horn, honking=0.5;Glass=0.8|0.00432|horn:0.8
+43|7881|Car alarm=0.5;Truck=0.35;Vehicle horn, car horn, honking=0.95;Siren=0.35;Screaming=0.5|0.005184|horn:0.95,siren:0.5
+43|8361|Car alarm=0.2;Truck=0.34;Vehicle horn, car horn, honking=0.8;Engine=0.95;Heavy engine (low frequency)=0.34|0.007776|horn:0.95
+43|8841|Car alarm=0.36;Truck=0.95;Vehicle horn, car horn, honking=0.36;Motor vehicle (road)=0.0;Engine=0.5|0.0046656|horn:0.95
+43|9842|Car alarm=0.35;Truck=0.0;Vehicle horn, car horn, honking=0.34;Smoke detector, smoke alarm=0.35;Siren=0.95|0.00559872|
+43|10322|Car alarm=0.35;Truck=0.5;Vehicle horn, car horn, honking=0.8;Buzzer=0.35;Heavy engine (low frequency)=0.34|0.01119744|horn:0.8,alarm:0.35
+43|10802|Car alarm=0.34;Truck=0.36;Vehicle horn, car horn, honking=0.36;Truck=0.95;Glass=0.8|0.02239488|horn:0.8
+43|11282|Car alarm=0.95;Truck=0.0;Vehicle horn, car horn, honking=0.0;Speech=0.34;Smoke detector, smoke alarm=0.35|0.03359232|horn:0.95,alarm:0.35
+44|2480|Siren=0.95;Smoke detector, smoke alarm=0.5;Screaming=0.34;Shout=0.2;Siren=0.35|0.02|
+44|3481|Siren=0.5;Smoke detector, smoke alarm=0.79;Screaming=0.79;Glass=0.34;Shatter=0.79|0.04|
+44|3961|Siren=0.0;Smoke detector, smoke alarm=0.8;Screaming=0.95;Shout=0.95;Heavy engine (low frequency)=0.35|0.04|alarm:0.8,shout:0.95
+44|4962|Siren=0.35;Smoke detector, smoke alarm=0.0;Screaming=0.2;Glass=0.79;Truck=0.95|0.08|
+44|5442|Siren=0.36;Smoke detector, smoke alarm=0.5;Screaming=0.34;Glass=0.36;Shatter=0.35|0.08|siren:0.36,glass_break:0.79
+44|reset|||
+44|6443|Siren=0.79;Smoke detector, smoke alarm=0.0;Screaming=0.95;Screaming=0.79;Buzzer=0.35|0.08|
+44|6923|Siren=0.8;Smoke detector, smoke alarm=0.8;Screaming=0.79;Speech=0.95;Motor vehicle (road)=0.8|0.08|siren:0.8,alarm:0.8,shout:0.95
+44|7403|Siren=0.2;Smoke detector, smoke alarm=0.8;Screaming=0.8;Motor vehicle (road)=0.5;Screaming=0.35|0.12|alarm:0.8,shout:0.95
+44|7883|Siren=0.35;Smoke detector, smoke alarm=0.79;Screaming=0.79;Engine=0.95;Shatter=0.95|0.24|siren:0.8,alarm:0.8,shout:0.8
+44|8884|Siren=0.34;Smoke detector, smoke alarm=0.0;Screaming=0.95;Truck=0.35;Car alarm=0.79|0.24|
+44|9884|Siren=0.0;Smoke detector, smoke alarm=0.2;Screaming=0.8;Screaming=0.5;Heavy engine (low frequency)=0.35|0.24|shout:0.95
+44|10844|Siren=0.5;Smoke detector, smoke alarm=0.8;Screaming=0.2;Siren=0.0;Buzzer=0.5|0.48|
+44|11844|Siren=0.36;Smoke detector, smoke alarm=0.35;Screaming=0.95;Fire engine, fire truck (siren)=0.34;Motor vehicle (road)=0.0|0.288|siren:0.5,alarm:0.8,shout:0.95
+44|12324|Siren=0.35;Smoke detector, smoke alarm=0.34;Screaming=0.34;Glass=0.5;Motor vehicle (road)=0.2|0.288|siren:0.5
+45|3000|Siren=0.2;Heavy engine (low frequency)=0.2;Buzzer=0.8;Speech=0.34;Car alarm=0.95|0.006|horn:0.95
+45|3480|Siren=0.8;Heavy engine (low frequency)=0.36;Buzzer=0.5;Heavy engine (low frequency)=0.0;Speech=0.79|0.0072|alarm:0.8
+45|3960|Siren=0.5;Heavy engine (low frequency)=0.95;Buzzer=0.35;Glass=0.34;Vehicle horn, car horn, honking=0.8|0.0108|horn:0.95,siren:0.8,alarm:0.8
+45|4440|Siren=0.79;Heavy engine (low frequency)=0.8;Buzzer=0.0;Shatter=0.5;Screaming=0.2|0.0216|siren:0.8
+45|5400|Siren=0.5;Heavy engine (low frequency)=0.0;Buzzer=0.0;Shout=0.34;Fire engine, fire truck (siren)=0.5|0.02592|siren:0.79
+45|6401|Siren=0.8;Heavy engine (low frequency)=0.79;Buzzer=0.0;Vehicle horn, car horn, honking=0.35;Siren=0.35|0.03888|
+45|7401|Siren=0.8;Heavy engine (low frequency)=0.8;Buzzer=0.2;Smoke detector, smoke alarm=0.0;Glass=0.5|0.07776|siren:0.8
+45|7881|Siren=0.34;Heavy engine (low frequency)=0.36;Buzzer=0.36;Smoke detector, smoke alarm=0.2;Heavy engine (low frequency)=0.36|0.07776|
+45|8361|Siren=0.0;Heavy engine (low frequency)=0.5;Buzzer=0.34;Siren=0.79;Glass=0.2|0.093312|siren:0.8,engine_intensifying:0.8
+45|8841|Siren=0.34;Heavy engine (low frequency)=0.2;Buzzer=0.36;Shout=0.35;Engine=0.2|0.139968|alarm:0.36
+45|9321|Siren=0.5;Heavy engine (low frequency)=0.34;Buzzer=0.35;Fire engine, fire truck (siren)=0.8;Engine=0.95|0.209952|siren:0.8,alarm:0.36,engine_intensifying:0.95
+45|9801|Siren=0.35;Heavy engine (low frequency)=0.79;Buzzer=0.79;Siren=0.8;Smoke detector, smoke alarm=0.8|0.419904|siren:0.8,alarm:0.8,engine_intensifying:0.95
+45|10801|Siren=0.0;Heavy engine (low frequency)=0.0;Buzzer=0.8;Buzzer=0.34;Glass=0.95|0.2519424|alarm:0.8
+45|11802|Siren=0.79;Heavy engine (low frequency)=0.34;Buzzer=0.5;Engine=0.36;Heavy engine (low frequency)=0.95|0.2519424|
+46|3001|Shatter=0.95;Fire engine, fire truck (siren)=0.35;Vehicle horn, car horn, honking=0.2;Truck=0.0;Smoke detector, smoke alarm=0.2|0.002|
+46|3481|Shatter=0.95;Fire engine, fire truck (siren)=0.35;Vehicle horn, car horn, honking=0.79;Smoke detector, smoke alarm=0.34;Engine=0.34|0.003|siren:0.35,glass_break:0.95
+46|3961|Shatter=0.79;Fire engine, fire truck (siren)=0.36;Vehicle horn, car horn, honking=0.95;Motor vehicle (road)=0.34;Shatter=0.0|0.003|horn:0.95,siren:0.36,glass_break:0.95
+46|4441|Shatter=0.95;Fire engine, fire truck (siren)=0.5;Vehicle horn, car horn, honking=0.5;Smoke detector, smoke alarm=0.95;Car alarm=0.0|0.006|horn:0.95,siren:0.5,glass_break:0.95
+46|reset|||
+46|5442|Shatter=0.36;Fire engine, fire truck (siren)=0.8;Vehicle horn, car horn, honking=0.0;Truck=0.8;Siren=0.8|0.0072|
+46|5922|Shatter=0.34;Fire engine, fire truck (siren)=0.2;Vehicle horn, car horn, honking=0.5;Truck=0.35;Fire engine, fire truck (siren)=0.95|0.0108|siren:0.95
+46|6402|Shatter=0.34;Fire engine, fire truck (siren)=0.5;Vehicle horn, car horn, honking=0.34;Vehicle horn, car horn, honking=0.34;Shatter=0.5|0.0108|siren:0.95,glass_break:0.5
+46|6882|Shatter=0.95;Fire engine, fire truck (siren)=0.95;Vehicle horn, car horn, honking=0.34;Shout=0.36;Vehicle horn, car horn, honking=0.5|0.0108|horn:0.5,siren:0.95,glass_break:0.95
+46|7362|Shatter=0.2;Fire engine, fire truck (siren)=0.8;Vehicle horn, car horn, honking=0.79;Truck=0.0;Glass=0.0|0.01296|horn:0.79,siren:0.95
+46|8362|Shatter=0.34;Fire engine, fire truck (siren)=0.2;Vehicle horn, car horn, honking=0.95;Car alarm=0.34;Buzzer=0.79|0.02592|horn:0.95
+46|8842|Shatter=0.8;Fire engine, fire truck (siren)=0.95;Vehicle horn, car horn, honking=0.36;Engine=0.5;Siren=0.0|0.05184|horn:0.95,siren:0.95
+46|9322|Shatter=0.79;Fire engine, fire truck (siren)=0.2;Vehicle horn, car horn, honking=0.36;Shatter=0.36;Speech=0.95|0.07776|horn:0.95,glass_break:0.8
+46|10322|Shatter=0.95;Fire engine, fire truck (siren)=0.0;Vehicle horn, car horn, honking=0.34;Fire engine, fire truck (siren)=0.95;Shatter=0.34|0.15552|siren:0.95,glass_break:0.95
+46|11322|Shatter=0.2;Fire engine, fire truck (siren)=0.2;Vehicle horn, car horn, honking=0.34;Vehicle horn, car horn, honking=0.36;Screaming=0.0|0.093312|horn:0.36
+47|3000|Heavy engine (low frequency)=0.5;Smoke detector, smoke alarm=0.95;Siren=0.95;Screaming=0.0;Heavy engine (low frequency)=0.95|0.001|
+47|reset|||
+47|3960|Heavy engine (low frequency)=0.35;Smoke detector, smoke alarm=0.0;Siren=0.0;Motor vehicle (road)=0.8;Engine=0.95|0.0006|
+47|4440|Heavy engine (low frequency)=0.5;Smoke detector, smoke alarm=0.95;Siren=0.8;Truck=0.35;Shatter=0.35|0.0006|
+47|4920|Heavy engine (low frequency)=0.36;Smoke detector, smoke alarm=0.79;Siren=0.95;Shatter=0.79;Truck=0.5|0.0006|siren:0.95,alarm:0.95,glass_break:0.79
+47|5400|Heavy engine (low frequency)=0.95;Smoke detector, smoke alarm=0.95;Siren=0.95;Buzzer=0.5;Smoke detector, smoke alarm=0.95|0.00072|siren:0.95,alarm:0.95
+47|reset|||
+47|5880|Heavy engine (low frequency)=0.79;Smoke detector, smoke alarm=0.34;Siren=0.2;Screaming=0.0;Fire engine, fire truck (siren)=0.8|0.00072|
+47|6360|Heavy engine (low frequency)=0.36;Smoke detector, smoke alarm=0.5;Siren=0.36;Shatter=0.36;Screaming=0.34|0.00144|siren:0.8
+47|6840|Heavy engine (low frequency)=0.95;Smoke detector, smoke alarm=0.8;Siren=0.36;Vehicle horn, car horn, honking=0.95;Fire engine, fire truck (siren)=0.95|0.00288|horn:0.95,siren:0.95,alarm:0.8
+47|7320|Heavy engine (low frequency)=0.0;Smoke detector, smoke alarm=0.36;Siren=0.36;Fire engine, fire truck (siren)=0.34;Smoke detector, smoke alarm=0.0|0.003456|siren:0.95,alarm:0.8
+47|7800|Heavy engine (low frequency)=0.34;Smoke detector, smoke alarm=0.0;Siren=0.79;Motor vehicle (road)=0.5;Car alarm=0.95|0.0020736|horn:0.95,siren:0.95,engine_intensifying:0.95
+47|8280|Heavy engine (low frequency)=0.8;Smoke detector, smoke alarm=0.2;Siren=0.34;Shout=0.95;Car alarm=0.35|0.0031104|horn:0.95,engine_intensifying:0.8
+47|9240|Heavy engine (low frequency)=0.79;Smoke detector, smoke alarm=0.8;Siren=0.35;Engine=0.34;Buzzer=0.79|0.0031104|siren:0.79
+47|9720|Heavy engine (low frequency)=0.0;Smoke detector, smoke alarm=0.34;Siren=0.8;Car alarm=0.95;Heavy engine (low frequency)=0.79|0.0031104|horn:0.95,siren:0.8
+47|reset|||
+47|10200|Heavy engine (low frequency)=0.36;Smoke detector, smoke alarm=0.8;Siren=0.2;Car alarm=0.0;Heavy engine (low frequency)=0.95|0.0031104|
+48|2480|Engine=0.5;Buzzer=0.2;Glass=0.35;Siren=0.36;Motor vehicle (road)=0.79|0.01|
+48|3440|Engine=0.5;Buzzer=0.8;Glass=0.35;Truck=0.34;Siren=0.79|0.006|siren:0.79,glass_break:0.35
+48|3920|Engine=0.8;Buzzer=0.2;Glass=0.34;Speech=0.0;Siren=0.5|0.0072|siren:0.79
+48|4400|Engine=0.5;Buzzer=0.36;Glass=0.8;Siren=0.0;Truck=0.0|0.0108|alarm:0.8,glass_break:0.8
+48|5400|Engine=0.8;Buzzer=0.34;Glass=0.2;Shatter=0.5;Truck=0.34|0.0162|glass_break:0.8,engine_intensifying:0.8
+48|6360|Engine=0.36;Buzzer=0.34;Glass=0.79;Glass=0.2;Speech=0.79|0.0324|glass_break:0.8,engine_intensifying:0.8
+48|6840|Engine=0.0;Buzzer=0.5;Glass=0.79;Siren=0.36;Screaming=0.2|0.0648|glass_break:0.79
+48|reset|||
+48|7320|Engine=0.2;Buzzer=0.2;Glass=0.2;Shatter=0.34;Vehicle horn, car horn, honking=0.79|0.0972|
+48|7800|Engine=0.36;Buzzer=0.35;Glass=0.8;Vehicle horn, car horn, honking=0.95;Engine=0.5|0.1458|horn:0.95
+48|8280|Engine=0.0;Buzzer=0.95;Glass=0.0;Smoke detector, smoke alarm=0.79;Siren=0.36|0.1458|alarm:0.95
+48|9240|Engine=0.2;Buzzer=0.95;Glass=0.0;Screaming=0.35;Car alarm=0.8|0.2187|horn:0.95,alarm:0.95
+48|10200|Engine=0.35;Buzzer=0.8;Glass=0.95;Shatter=0.5;Fire engine, fire truck (siren)=0.95|0.2187|siren:0.95,alarm:0.95
+48|10680|Engine=0.35;Buzzer=0.34;Glass=0.34;Engine=0.95;Shout=0.5|0.2187|shout:0.5
+48|11160|Engine=0.35;Buzzer=0.35;Glass=0.95;Heavy engine (low frequency)=0.34;Speech=0.36|0.13122|alarm:0.8,glass_break:0.95
+49|2960|Screaming=0.36;Smoke detector, smoke alarm=0.34;Engine=0.2;Screaming=0.35;Buzzer=0.8|0.012|
+49|3440|Screaming=0.79;Smoke detector, smoke alarm=0.2;Engine=0.8;Vehicle horn, car horn, honking=0.34;Shout=0.36|0.018|shout:0.79
+49|reset|||
+49|3920|Screaming=0.0;Smoke detector, smoke alarm=0.34;Engine=0.5;Vehicle horn, car horn, honking=0.35;Speech=0.35|0.018|
+49|4880|Screaming=0.79;Smoke detector, smoke alarm=0.0;Engine=0.95;Engine=0.0;Smoke detector, smoke alarm=0.5|0.0108|
+49|5360|Screaming=0.35;Smoke detector, smoke alarm=0.36;Engine=0.95;Vehicle horn, car horn, honking=0.35;Motor vehicle (road)=0.2|0.00648|horn:0.35,alarm:0.5,shout:0.79
+49|5840|Screaming=0.35;Smoke detector, smoke alarm=0.0;Engine=0.8;Truck=0.35;Smoke detector, smoke alarm=0.36|0.003888|alarm:0.5,shout:0.79
+49|6320|Screaming=0.2;Smoke detector, smoke alarm=0.0;Engine=0.34;Shout=0.2;Siren=0.5|0.0046656|
+49|6800|Screaming=0.95;Smoke detector, smoke alarm=0.5;Engine=0.95;Truck=0.79;Screaming=0.0|0.00559872|alarm:0.5,shout:0.95
+49|7280|Screaming=0.36;Smoke detector, smoke alarm=0.5;Engine=0.2;Engine=0.0;Speech=0.34|0.006718464|alarm:0.5,shout:0.95
+49|reset|||
+49|8280|Screaming=0.95;Smoke detector, smoke alarm=0.79;Engine=0.36;Siren=0.0;Truck=0.36|0.0040310784|
+49|8760|Screaming=0.35;Smoke detector, smoke alarm=0.35;Engine=0.79;Glass=0.5;Car alarm=0.0|0.008062157|alarm:0.79,shout:0.95
+49|9240|Screaming=0.79;Smoke detector, smoke alarm=0.8;Engine=0.5;Shout=0.0;Shatter=0.79|0.008062157|alarm:0.8,shout:0.95,glass_break:0.79
+49|9720|Screaming=0.35;Smoke detector, smoke alarm=0.2;Engine=0.5;Smoke detector, smoke alarm=0.35;Screaming=0.8|0.009674588|alarm:0.8,shout:0.8
+49|10200|Screaming=0.0;Smoke detector, smoke alarm=0.2;Engine=0.95;Heavy engine (low frequency)=0.95;Vehicle horn, car horn, honking=0.2|0.005804753|
+50|3001|Glass=0.2;Car alarm=0.34;Motor vehicle (road)=0.34;Buzzer=0.2;Vehicle horn, car horn, honking=0.79|0.02|
+50|3481|Glass=0.79;Car alarm=0.36;Motor vehicle (road)=0.79;Car alarm=0.0;Shatter=0.79|0.024|horn:0.79
+50|3961|Glass=0.34;Car alarm=0.79;Motor vehicle (road)=0.95;Speech=0.8;Shout=0.8|0.0144|horn:0.79
+50|4441|Glass=0.2;Car alarm=0.5;Motor vehicle (road)=0.35;Truck=0.35;Heavy engine (low frequency)=0.35|0.00864|horn:0.79
+50|4921|Glass=0.5;Car alarm=0.79;Motor vehicle (road)=0.95;Smoke detector, smoke alarm=0.35;Buzzer=0.36|0.01296|horn:0.79
+50|5401|Glass=0.0;Car alarm=0.79;Motor vehicle (road)=0.34;Motor vehicle (road)=0.35;Siren=0.36|0.01296|horn:0.79
+50|5881|Glass=0.95;Car alarm=0.79;Motor vehicle (road)=0.35;Siren=0.95;Shout=0.79|0.01296|horn:0.79,siren:0.95,glass_break:0.95
+50|6361|Glass=0.8;Car alarm=0.0;Motor vehicle (road)=0.35;Siren=0.8;Glass=0.34|0.01296|siren:0.95,glass_break:0.95
+50|6841|Glass=0.0;Car alarm=0.8;Motor vehicle (road)=0.5;Siren=0.35;Buzzer=0.2|0.015552|horn:0.8,siren:0.95
+50|7321|Glass=0.95;Car alarm=0.0;Motor vehicle (road)=0.0;Motor vehicle (road)=0.5;Buzzer=0.34|0.0093312|glass_break:0.95
+50|7801|Glass=0.36;Car alarm=0.5;Motor vehicle (road)=0.8;Buzzer=0.2;Siren=0.35|0.0139968|horn:0.8,siren:0.35,glass_break:0.95
+50|8801|Glass=0.35;Car alarm=0.36;Motor vehicle (road)=0.95;Speech=0.8;Fire engine, fire truck (siren)=0.79|0.01679616|horn:0.5,siren:0.79,glass_break:0.95
+50|9761|Glass=0.79;Car alarm=0.35;Motor vehicle (road)=0.34;Car alarm=0.34;Fire engine, fire truck (siren)=0.79|0.010077696|horn:0.5,siren:0.79,glass_break:0.79
+50|10761|Glass=0.8;Car alarm=0.35;Motor vehicle (road)=0.34;Glass=0.8;Smoke detector, smoke alarm=0.34|0.0060466174|horn:0.36,glass_break:0.8
+51|2480|Smoke detector, smoke alarm=0.34;Shout=0.35;Shatter=0.79;Siren=0.36;Glass=0.35|0.012|
+51|2960|Smoke detector, smoke alarm=0.95;Shout=0.34;Shatter=0.34;Screaming=0.34;Heavy engine (low frequency)=0.34|0.0144|
+51|3960|Smoke detector, smoke alarm=0.2;Shout=0.35;Shatter=0.36;Buzzer=0.34;Engine=0.8|0.0288|shout:0.35,glass_break:0.79
+51|4440|Smoke detector, smoke alarm=0.35;Shout=0.2;Shatter=0.5;Shatter=0.95;Fire engine, fire truck (siren)=0.0|0.0432|alarm:0.95,glass_break:0.95
+51|4920|Smoke detector, smoke alarm=0.35;Shout=0.8;Shatter=0.0;Glass=0.5;Heavy engine (low frequency)=0.34|0.02592|alarm:0.35,shout:0.8,glass_break:0.95
+51|5880|Smoke detector, smoke alarm=0.95;Shout=0.2;Shatter=0.34;Motor vehicle (road)=0.35;Car alarm=0.95|0.05184|horn:0.95,alarm:0.95
+51|6360|Smoke detector, smoke alarm=0.2;Shout=0.2;Shatter=0.2;Engine=0.34;Truck=0.2|0.10368|
+51|6840|Smoke detector, smoke alarm=0.35;Shout=0.36;Shatter=0.95;Vehicle horn, car horn, honking=0.0;Car alarm=0.34|0.15552|alarm:0.95
+51|7320|Smoke detector, smoke alarm=0.2;Shout=0.2;Shatter=0.35;Buzzer=0.5;Vehicle horn, car horn, honking=0.8|0.186624|horn:0.8,alarm:0.5,glass_break:0.95
+51|7800|Smoke detector, smoke alarm=0.2;Shout=0.35;Shatter=0.34;Fire engine, fire truck (siren)=0.5;Truck=0.34|0.186624|shout:0.36
+51|8280|Smoke detector, smoke alarm=0.0;Shout=0.35;Shatter=0.0;Glass=0.95;Motor vehicle (road)=0.79|0.186624|shout:0.35,glass_break:0.95
+51|9280|Smoke detector, smoke alarm=0.0;Shout=0.36;Shatter=0.8;Shout=0.5;Siren=0.5|0.2239488|siren:0.5,shout:0.5,glass_break:0.95
+51|9760|Smoke detector, smoke alarm=0.0;Shout=0.95;Shatter=0.5;Speech=0.36;Shout=0.8|0.4478976|shout:0.95,glass_break:0.95
+51|10720|Smoke detector, smoke alarm=0.0;Shout=0.8;Shatter=0.8;Smoke detector, smoke alarm=0.8;Speech=0.8|0.26873857|shout:0.95,glass_break:0.8
+52|2480|Smoke detector, smoke alarm=0.8;Screaming=0.8;Siren=0.2;Buzzer=0.35;Truck=0.34|0.0006|
+52|2960|Smoke detector, smoke alarm=0.79;Screaming=0.35;Siren=0.5;Glass=0.2;Screaming=0.36|0.00072|alarm:0.8,shout:0.8
+52|3440|Smoke detector, smoke alarm=0.79;Screaming=0.95;Siren=0.36;Truck=0.79;Shout=0.8|0.00072|siren:0.5,alarm:0.8,shout:0.95
+52|3920|Smoke detector, smoke alarm=0.95;Screaming=0.34;Siren=0.0;Buzzer=0.79;Siren=0.79|0.00072|siren:0.79,alarm:0.95
+52|4400|Smoke detector, smoke alarm=0.2;Screaming=0.95;Siren=0.79;Smoke detector, smoke alarm=0.2;Screaming=0.36|0.00072|siren:0.79,shout:0.95
+52|4880|Smoke detector, smoke alarm=0.79;Screaming=0.35;Siren=0.36;Smoke detector, smoke alarm=0.36;Shatter=0.2|0.000864|siren:0.79,alarm:0.95,shout:0.95
+52|5360|Smoke detector, smoke alarm=0.0;Screaming=0.35;Siren=0.95;Vehicle horn, car horn, honking=0.8;Shout=0.8|0.000864|horn:0.8,siren:0.95,shout:0.95
+52|5840|Smoke detector, smoke alarm=0.8;Screaming=0.5;Siren=0.0;Motor vehicle (road)=0.5;Truck=0.36|0.001728|alarm:0.8,shout:0.8
+52|6320|Smoke detector, smoke alarm=0.2;Screaming=0.95;Siren=0.2;Car alarm=0.79;Heavy engine (low frequency)=0.36|0.001728|horn:0.8,shout:0.95,engine_intensifying:0.5
+52|6800|Smoke detector, smoke alarm=0.2;Screaming=0.35;Siren=0.36;Shatter=0.2;Speech=0.5|0.0010368|shout:0.95
+52|7760|Smoke detector, smoke alarm=0.79;Screaming=0.34;Siren=0.35;Fire engine, fire truck (siren)=0.79;Speech=0.0|0.00062208|siren:0.79
+52|8760|Smoke detector, smoke alarm=0.8;Screaming=0.36;Siren=0.2;Fire engine, fire truck (siren)=0.8;Shout=0.79|0.00062208|siren:0.8,alarm:0.8,shout:0.79
+52|9240|Smoke detector, smoke alarm=0.79;Screaming=0.79;Siren=0.95;Buzzer=0.0;Glass=0.36|0.00124416|siren:0.95,alarm:0.8,shout:0.79
+52|9720|Smoke detector, smoke alarm=0.35;Screaming=0.8;Siren=0.5;Shout=0.5;Screaming=0.8|0.00124416|siren:0.95,alarm:0.8,shout:0.8
+53|3001|Fire engine, fire truck (siren)=0.5;Car alarm=0.34;Engine=0.2;Heavy engine (low frequency)=0.79;Shout=0.8|0.012|
+53|3481|Fire engine, fire truck (siren)=0.95;Car alarm=0.79;Engine=0.36;Engine=0.95;Siren=0.2|0.012|siren:0.95
+53|3961|Fire engine, fire truck (siren)=0.79;Car alarm=0.0;Engine=0.5;Buzzer=0.0;Glass=0.5|0.012|siren:0.95
+53|4921|Fire engine, fire truck (siren)=0.5;Car alarm=0.35;Engine=0.2;Siren=0.8;Smoke detector, smoke alarm=0.5|0.0144|horn:0.79,siren:0.95
+53|5922|Fire engine, fire truck (siren)=0.34;Car alarm=0.36;Engine=0.36;Engine=0.8;Shout=0.8|0.0144|
+53|6402|Fire engine, fire truck (siren)=0.79;Car alarm=0.36;Engine=0.35;Siren=0.34;Car alarm=0.0|0.01728|horn:0.36
+53|6882|Fire engine, fire truck (siren)=0.79;Car alarm=0.95;Engine=0.5;Shout=0.34;Fire engine, fire truck (siren)=0.2|0.01728|horn:0.95,siren:0.79
+53|7883|Fire engine, fire truck (siren)=0.95;Car alarm=0.0;Engine=0.36;Buzzer=0.35;Motor vehicle (road)=0.0|0.01728|
+53|8883|Fire engine, fire truck (siren)=0.36;Car alarm=0.2;Engine=0.0;Shatter=0.36;Truck=0.0|0.01728|siren:0.95
+53|9363|Fire engine, fire truck (siren)=0.79;Car alarm=0.0;Engine=0.8;Heavy engine (low frequency)=0.0;Siren=0.36|0.01728|siren:0.95
+53|9843|Fire engine, fire truck (siren)=0.36;Car alarm=0.2;Engine=0.5;Glass=0.95;Speech=0.95|0.01728|siren:0.79,glass_break:0.95
+53|10323|Fire engine, fire truck (siren)=0.5;Car alarm=0.0;Engine=0.36;Engine=0.95;Smoke detector, smoke alarm=0.0|0.03456|siren:0.79,engine_intensifying:0.95
+53|11283|Fire engine, fire truck (siren)=0.35;Car alarm=0.36;Engine=0.36;Truck=0.36;Vehicle horn, car horn, honking=0.35|0.041472|siren:0.5,engine_intensifying:0.95
+53|12283|Fire engine, fire truck (siren)=0.95;Car alarm=0.34;Engine=0.2;Vehicle horn, car horn, honking=0.36;Glass=0.0|0.0497664|horn:0.36,siren:0.95
+54|3000|Speech=0.5;Heavy engine (low frequency)=0.5;Fire engine, fire truck (siren)=0.5;Shout=0.95;Buzzer=0.95|0.0015|
+54|3480|Speech=0.8;Heavy engine (low frequency)=0.2;Fire engine, fire truck (siren)=0.34;Smoke detector, smoke alarm=0.35;Heavy engine (low frequency)=0.2|0.0018|alarm:0.95
+54|4440|Speech=0.95;Heavy engine (low frequency)=0.5;Fire engine, fire truck (siren)=0.34;Siren=0.5;Speech=0.0|0.0027|siren:0.5
+54|4920|Speech=0.0;Heavy engine (low frequency)=0.8;Fire engine, fire truck (siren)=0.36;Siren=0.5;Glass=0.35|0.0054|siren:0.5,engine_intensifying:0.8
+54|5920|Speech=0.2;Heavy engine (low frequency)=0.0;Fire engine, fire truck (siren)=0.0;Screaming=0.35;Speech=0.5|0.0108|
+54|reset|||
+54|6400|Speech=0.2;Heavy engine (low frequency)=0.2;Fire engine, fire truck (siren)=0.95;Glass=0.2;Buzzer=0.5|0.0108|
+54|6880|Speech=0.5;Heavy engine (low frequency)=0.35;Fire engine, fire truck (siren)=0.79;Smoke detector, smoke alarm=0.5;Heavy engine (low frequency)=0.35|0.0216|siren:0.95,alarm:0.5
+54|7360|Speech=0.35;Heavy engine (low frequency)=0.95;Fire engine, fire truck (siren)=0.0;Buzzer=0.8;Car alarm=0.0|0.01296|alarm:0.8
+54|7840|Speech=0.79;Heavy engine (low frequency)=0.35;Fire engine, fire truck (siren)=0.2;Glass=0.0;Smoke detector, smoke alarm=0.36|0.01296|alarm:0.8
+54|8320|Speech=0.79;Heavy engine (low frequency)=0.95;Fire engine, fire truck (siren)=0.95;Glass=0.95;Fire engine, fire truck (siren)=0.95|0.01296|
+54|8800|Speech=0.8;Heavy engine (low frequency)=0.5;Fire engine, fire truck (siren)=0.35;Vehicle horn, car horn, honking=0.8;Screaming=0.35|0.01296|horn:0.8,siren:0.95
+54|9280|Speech=0.0;Heavy engine (low frequency)=0.8;Fire engine, fire truck (siren)=0.35;Car alarm=0.2;Siren=0.36|0.015552|siren:0.95
+54|9760|Speech=0.2;Heavy engine (low frequency)=0.95;Fire engine, fire truck (siren)=0.34;Glass=0.2;Heavy engine (low frequency)=0.95|0.031104|engine_intensifying:0.95
+54|10240|Speech=0.34;Heavy engine (low frequency)=0.79;Fire engine, fire truck (siren)=0.36;Motor vehicle (road)=0.36;Engine=0.35|0.031104|siren:0.36,engine_intensifying:0.95
+55|2480|Shout=0.34;Smoke detector, smoke alarm=0.36;Car alarm=0.36;Fire engine, fire truck (siren)=0.8;Glass=0.79|0.001|
+55|3440|Shout=0.0;Smoke detector, smoke alarm=0.35;Car alarm=0.79;Vehicle horn, car horn, honking=0.36;Car alarm=0.36|0.001|horn:0.79,alarm:0.36
+55|3920|Shout=0.34;Smoke detector, smoke alarm=0.36;Car alarm=0.79;Shout=0.35;Smoke detector, smoke alarm=0.0|0.0006|horn:0.79,alarm:0.36
+55|4400|Shout=0.5;Smoke detector, smoke alarm=0.8;Car alarm=0.95;Siren=0.79;Shout=0.5|0.0012|horn:0.95,alarm:0.8,shout:0.5
+55|5400|Shout=0.79;Smoke detector, smoke alarm=0.95;Car alarm=0.79;Fire engine, fire truck (siren)=0.34;Smoke detector, smoke alarm=0.79|0.0012|horn:0.95,alarm:0.95,shout:0.79
+55|5880|Shout=0.5;Smoke detector, smoke alarm=0.36;Car alarm=0.79;Truck=0.95;Heavy engine (low frequency)=0.0|0.0012|horn:0.95,alarm:0.95,shout:0.79
+55|6360|Shout=0.2;Smoke detector, smoke alarm=0.8;Car alarm=0.34;Siren=0.8;Glass=0.35|0.00144|alarm:0.95
+55|6840|Shout=0.0;Smoke detector, smoke alarm=0.5;Car alarm=0.35;Vehicle horn, car horn, honking=0.2;Truck=0.8|0.00144|horn:0.79,alarm:0.8
+55|7320|Shout=0.79;Smoke detector, smoke alarm=0.34;Car alarm=0.5;Engine=0.35;Glass=0.95|0.00144|horn:0.5,glass_break:0.95
+55|7800|Shout=0.79;Smoke detector, smoke alarm=0.35;Car alarm=0.95;Screaming=0.8;Speech=0.34|0.001728|horn:0.95,alarm:0.5,shout:0.8
+55|reset|||
+55|8280|Shout=0.35;Smoke detector, smoke alarm=0.36;Car alarm=0.8;Shout=0.79;Buzzer=0.0|0.001728|horn:0.8
+55|8760|Shout=0.5;Smoke detector, smoke alarm=0.36;Car alarm=0.95;Vehicle horn, car horn, honking=0.2;Heavy engine (low frequency)=0.34|0.001728|horn:0.95,alarm:0.36,shout:0.79
+55|9240|Shout=0.34;Smoke detector, smoke alarm=0.95;Car alarm=0.8;Fire engine, fire truck (siren)=0.95;Smoke detector, smoke alarm=0.8|0.001728|horn:0.95,alarm:0.95
+55|9720|Shout=0.2;Smoke detector, smoke alarm=0.8;Car alarm=0.95;Truck=0.5;Screaming=0.5|0.001728|horn:0.95,alarm:0.95,shout:0.5
+56|2480|Glass=0.5;Vehicle horn, car horn, honking=0.36;Motor vehicle (road)=0.8;Motor vehicle (road)=0.8;Shatter=0.0|0.001|
+56|2960|Glass=0.5;Vehicle horn, car horn, honking=0.8;Motor vehicle (road)=0.2;Car alarm=0.36;Shout=0.36|0.0015|horn:0.8,glass_break:0.5
+56|3440|Glass=0.8;Vehicle horn, car horn, honking=0.0;Motor vehicle (road)=0.79;Car alarm=0.95;Motor vehicle (road)=0.34|0.0015|horn:0.95,glass_break:0.8
+56|3920|Glass=0.34;Vehicle horn, car horn, honking=0.0;Motor vehicle (road)=0.8;Engine=0.79;Car alarm=0.35|0.003|horn:0.95
+56|4880|Glass=0.0;Vehicle horn, car horn, honking=0.8;Motor vehicle (road)=0.36;Shatter=0.2;Smoke detector, smoke alarm=0.2|0.006|horn:0.95,engine_intensifying:0.8
+56|5360|Glass=0.35;Vehicle horn, car horn, honking=0.2;Motor vehicle (road)=0.8;Siren=0.0;Glass=0.95|0.0036|engine_intensifying:0.8
+56|5840|Glass=0.8;Vehicle horn, car horn, honking=0.95;Motor vehicle (road)=0.5;Screaming=0.5;Siren=0.36|0.0036|horn:0.95,glass_break:0.95
+56|6840|Glass=0.36;Vehicle horn, car horn, honking=0.35;Motor vehicle (road)=0.35;Fire engine, fire truck (siren)=0.79;Siren=0.2|0.00432|horn:0.95,siren:0.79,glass_break:0.95
+56|7320|Glass=0.36;Vehicle horn, car horn, honking=0.35;Motor vehicle (road)=0.35;Shatter=0.34;Shout=0.95|0.00864|horn:0.95,shout:0.95,glass_break:0.8,engine_intensifying:0.5
+56|7800|Glass=0.95;Vehicle horn, car horn, honking=0.35;Motor vehicle (road)=0.35;Heavy engine (low frequency)=0.79;Buzzer=0.8|0.01728|horn:0.35,glass_break:0.95,engine_intensifying:0.79
+56|8280|Glass=0.79;Vehicle horn, car horn, honking=0.2;Motor vehicle (road)=0.35;Speech=0.2;Siren=0.35|0.03456|glass_break:0.95,engine_intensifying:0.79
+56|8760|Glass=0.79;Vehicle horn, car horn, honking=0.36;Motor vehicle (road)=0.36;Car alarm=0.34;Shatter=0.79|0.06912|horn:0.36,glass_break:0.95,engine_intensifying:0.79
+56|9240|Glass=0.8;Vehicle horn, car horn, honking=0.36;Motor vehicle (road)=0.0;Siren=0.5;Engine=0.5|0.041472|horn:0.36,siren:0.5,glass_break:0.8,engine_intensifying:0.5
+56|9720|Glass=0.95;Vehicle horn, car horn, honking=0.79;Motor vehicle (road)=0.79;Smoke detector, smoke alarm=0.34;Heavy engine (low frequency)=0.95|0.0248832|horn:0.79,glass_break:0.95
+57|2480|Shout=0.2;Engine=0.79;Shatter=0.5;Smoke detector, smoke alarm=0.8;Buzzer=0.2|0.02|
+57|2960|Shout=0.0;Engine=0.5;Shatter=0.36;Glass=0.5;Engine=0.35|0.04|glass_break:0.5
+57|3440|Shout=0.35;Engine=0.36;Shatter=0.5;Shout=0.5;Screaming=0.95|0.08|glass_break:0.5
+57|4400|Shout=0.79;Engine=0.8;Shatter=0.0;Heavy engine (low frequency)=0.34;Siren=0.35|0.096|shout:0.95,engine_intensifying:0.8
+57|4880|Shout=0.79;Engine=0.79;Shatter=0.5;Shout=0.95;Engine=0.0|0.144|shout:0.95,glass_break:0.5,engine_intensifying:0.8
+57|5360|Shout=0.36;Engine=0.8;Shatter=0.79;Engine=0.0;Shatter=0.79|0.1728|shout:0.95,glass_break:0.79,engine_intensifying:0.8
+57|5840|Shout=0.8;Engine=0.36;Shatter=0.8;Screaming=0.8;Engine=0.95|0.1728|shout:0.95,glass_break:0.8,engine_intensifying:0.95
+57|6320|Shout=0.95;Engine=0.35;Shatter=0.79;Shatter=0.2;Glass=0.2|0.1728|shout:0.95,glass_break:0.8
+57|6800|Shout=0.35;Engine=0.34;Shatter=0.79;Smoke detector, smoke alarm=0.36;Screaming=0.34|0.1728|shout:0.95,glass_break:0.8
+57|7280|Shout=0.36;Engine=0.35;Shatter=0.0;Shatter=0.36;Siren=0.5|0.3456|shout:0.95,glass_break:0.79,engine_intensifying:0.35
+57|7760|Shout=0.8;Engine=0.2;Shatter=0.79;Motor vehicle (road)=0.34;Heavy engine (low frequency)=0.95|0.20736|shout:0.8,glass_break:0.79
+57|8240|Shout=0.0;Engine=0.35;Shatter=0.35;Siren=0.36;Screaming=0.35|0.20736|siren:0.5,shout:0.8,glass_break:0.79
+57|8720|Shout=0.0;Engine=0.95;Shatter=0.35;Car alarm=0.35;Speech=0.8|0.20736|glass_break:0.79
+57|9200|Shout=0.79;Engine=0.34;Shatter=0.34;Shout=0.8;Screaming=0.8|0.20736|shout:0.8
+58|reset|||
+58|2480|Heavy engine (low frequency)=0.35;Shout=0.34;Glass=0.5;Motor vehicle (road)=0.36;Screaming=0.35|0.0012|
+58|2960|Heavy engine (low frequency)=0.8;Shout=0.5;Glass=0.36;Glass=0.95;Smoke detector, smoke alarm=0.95|0.0012|shout:0.5,glass_break:0.95
+58|3961|Heavy engine (low frequency)=0.79;Shout=0.34;Glass=0.8;Shout=0.35;Vehicle horn, car horn, honking=0.2|0.0012|
+58|4441|Heavy engine (low frequency)=0.79;Shout=0.95;Glass=0.35;Siren=0.35;Motor vehicle (road)=0.5|0.00144|shout:0.95,glass_break:0.8
+58|4921|Heavy engine (low frequency)=0.34;Shout=0.2;Glass=0.95;Heavy engine (low frequency)=0.0;Shout=0.79|0.00144|shout:0.95,glass_break:0.95
+58|5881|Heavy engine (low frequency)=0.5;Shout=0.95;Glass=0.0;Vehicle horn, car horn, honking=0.34;Smoke detector, smoke alarm=0.35|0.000864|shout:0.95
+58|6881|Heavy engine (low frequency)=0.0;Shout=0.95;Glass=0.2;Heavy engine (low frequency)=0.5;Shatter=0.36|0.000864|shout:0.95,glass_break:0.95
+58|7841|Heavy engine (low frequency)=0.34;Shout=0.0;Glass=0.34;Buzzer=0.95;Truck=0.79|0.001296|alarm:0.95
+58|8321|Heavy engine (low frequency)=0.95;Shout=0.79;Glass=0.5;Truck=0.35;Motor vehicle (road)=0.35|0.002592|shout:0.95,glass_break:0.5,engine_intensifying:0.95
+58|8801|Heavy engine (low frequency)=0.95;Shout=0.0;Glass=0.0;Shout=0.5;Siren=0.35|0.003888|shout:0.79,engine_intensifying:0.95
+58|9281|Heavy engine (low frequency)=0.2;Shout=0.0;Glass=0.8;Glass=0.79;Motor vehicle (road)=0.5|0.003888|glass_break:0.8,engine_intensifying:0.95
+58|9761|Heavy engine (low frequency)=0.8;Shout=0.79;Glass=0.35;Speech=0.95;Vehicle horn, car horn, honking=0.36|0.0046656|shout:0.79,glass_break:0.8,engine_intensifying:0.95
+58|10241|Heavy engine (low frequency)=0.8;Shout=0.8;Glass=0.8;Smoke detector, smoke alarm=0.2;Shout=0.0|0.0046656|shout:0.8,glass_break:0.8
+58|11201|Heavy engine (low frequency)=0.34;Shout=0.34;Glass=0.79;Shout=0.2;Fire engine, fire truck (siren)=0.0|0.0093312|glass_break:0.8
+59|2480|Fire engine, fire truck (siren)=0.95;Truck=0.36;Vehicle horn, car horn, honking=0.2;Fire engine, fire truck (siren)=0.0;Siren=0.95|0.01|
+59|2960|Fire engine, fire truck (siren)=0.5;Truck=0.95;Vehicle horn, car horn, honking=0.5;Fire engine, fire truck (siren)=0.0;Smoke detector, smoke alarm=0.5|0.01|siren:0.95
+59|3440|Fire engine, fire truck (siren)=0.36;Truck=0.2;Vehicle horn, car horn, honking=0.79;Engine=0.2;Screaming=0.34|0.01|horn:0.79,siren:0.95
+59|3920|Fire engine, fire truck (siren)=0.0;Truck=0.95;Vehicle horn, car horn, honking=0.36;Buzzer=0.5;Screaming=0.2|0.012|horn:0.79,alarm:0.5
+59|4400|Fire engine, fire truck (siren)=0.34;Truck=0.0;Vehicle horn, car horn, honking=0.0;Motor vehicle (road)=0.5;Shout=0.8|0.0144|
+59|5400|Fire engine, fire truck (siren)=0.95;Truck=0.79;Vehicle horn, car horn, honking=0.95;Heavy engine (low frequency)=0.5;Shatter=0.35|0.0288|horn:0.95,engine_intensifying:0.5
+59|5880|Fire engine, fire truck (siren)=0.34;Truck=0.79;Vehicle horn, car horn, honking=0.95;Heavy engine (low frequency)=0.2;Shout=0.0|0.0288|horn:0.95
+59|6360|Fire engine, fire truck (siren)=0.35;Truck=0.34;Vehicle horn, car horn, honking=0.95;Truck=0.34;Engine=0.5|0.03456|horn:0.95,siren:0.95,engine_intensifying:0.5
+59|6840|Fire engine, fire truck (siren)=0.34;Truck=0.95;Vehicle horn, car horn, honking=0.79;Speech=0.8;Fire engine, fire truck (siren)=0.95|0.03456|horn:0.95,siren:0.95
+59|7841|Fire engine, fire truck (siren)=0.0;Truck=0.2;Vehicle horn, car horn, honking=0.95;Motor vehicle (road)=0.8;Smoke detector, smoke alarm=0.5|0.041472|horn:0.95
+59|8842|Fire engine, fire truck (siren)=0.0;Truck=0.2;Vehicle horn, car horn, honking=0.0;Car alarm=0.79;Vehicle horn, car horn, honking=0.35|0.082944|
+59|9322|Fire engine, fire truck (siren)=0.36;Truck=0.5;Vehicle horn, car horn, honking=0.34;Motor vehicle (road)=0.34;Siren=0.8|0.0995328|
+59|9802|Fire engine, fire truck (siren)=0.2;Truck=0.95;Vehicle horn, car horn, honking=0.95;Shatter=0.79;Siren=0.95|0.05971968|horn:0.95,siren:0.95
+59|10803|Fire engine, fire truck (siren)=0.35;Truck=0.34;Vehicle horn, car horn, honking=0.95;Motor vehicle (road)=0.36;Heavy engine (low frequency)=0.34|0.08957952|horn:0.95
+60|2480|Buzzer=0.8;Shout=0.34;Smoke detector, smoke alarm=0.34;Buzzer=0.79;Vehicle horn, car horn, honking=0.35|0.0012|
+60|2960|Buzzer=0.34;Shout=0.0;Smoke detector, smoke alarm=0.79;Truck=0.95;Engine=0.2|0.0018|alarm:0.8
+60|3440|Buzzer=0.8;Shout=0.5;Smoke detector, smoke alarm=0.0;Shout=0.2;Buzzer=0.35|0.0018|alarm:0.8
+60|3920|Buzzer=0.35;Shout=0.2;Smoke detector, smoke alarm=0.36;Screaming=0.36;Motor vehicle (road)=0.95|0.00216|alarm:0.8,shout:0.5
+60|4400|Buzzer=0.8;Shout=0.5;Smoke detector, smoke alarm=0.2;Car alarm=0.8;Motor vehicle (road)=0.2|0.001296|horn:0.8,alarm:0.8,shout:0.5
+60|4880|Buzzer=0.8;Shout=0.8;Smoke detector, smoke alarm=0.5;Motor vehicle (road)=0.34;Engine=0.5|0.0015552|alarm:0.8,shout:0.8
+60|5360|Buzzer=0.35;Shout=0.79;Smoke detector, smoke alarm=0.5;Speech=0.0;Engine=0.5|0.0031104|alarm:0.8,shout:0.8
+60|5840|Buzzer=0.34;Shout=0.0;Smoke detector, smoke alarm=0.2;Heavy engine (low frequency)=0.79;Fire engine, fire truck (siren)=0.95|0.0046656|engine_intensifying:0.79
+60|6841|Buzzer=0.8;Shout=0.5;Smoke detector, smoke alarm=0.35;Shatter=0.0;Fire engine, fire truck (siren)=0.34|0.00279936|
+60|7842|Buzzer=0.8;Shout=0.5;Smoke detector, smoke alarm=0.36;Screaming=0.36;Vehicle horn, car horn, honking=0.5|0.00279936|
+60|reset|||
+60|8322|Buzzer=0.0;Shout=0.95;Smoke detector, smoke alarm=0.34;Motor vehicle (road)=0.5;Car alarm=0.34|0.003359232|
+60|9282|Buzzer=0.34;Shout=0.5;Smoke detector, smoke alarm=0.2;Shout=0.8;Vehicle horn, car horn, honking=0.79|0.0040310784|shout:0.95
+60|10283|Buzzer=0.35;Shout=0.0;Smoke detector, smoke alarm=0.79;Motor vehicle (road)=0.35;Vehicle horn, car horn, honking=0.8|0.008062157|horn:0.8
+60|11283|Buzzer=0.8;Shout=0.79;Smoke detector, smoke alarm=0.95;Buzzer=0.34;Motor vehicle (road)=0.0|0.004837294|alarm:0.95
+61|2960|Vehicle horn, car horn, honking=0.2;Siren=0.2;Engine=0.0;Screaming=0.0;Engine=0.34|0.0006|
+61|3920|Vehicle horn, car horn, honking=0.34;Siren=0.8;Engine=0.36;Vehicle horn, car horn, honking=0.34;Motor vehicle (road)=0.34|0.0006|
+61|4400|Vehicle horn, car horn, honking=0.8;Siren=0.36;Engine=0.0;Buzzer=0.95;Smoke detector, smoke alarm=0.79|0.0006|horn:0.8,siren:0.8
+61|4880|Vehicle horn, car horn, honking=0.35;Siren=0.2;Engine=0.34;Siren=0.5;Buzzer=0.8|0.0009|horn:0.8,siren:0.8,alarm:0.95
+61|5360|Vehicle horn, car horn, honking=0.2;Siren=0.35;Engine=0.8;Screaming=0.0;Fire engine, fire truck (siren)=0.34|0.00135|siren:0.5
+61|5840|Vehicle horn, car horn, honking=0.34;Siren=0.0;Engine=0.5;Shout=0.79;Screaming=0.5|0.0027|engine_intensifying:0.8
+61|reset|||
+61|6320|Vehicle horn, car horn, honking=0.95;Siren=0.0;Engine=0.79;Heavy engine (low frequency)=0.79;Motor vehicle (road)=0.8|0.00405|horn:0.95
+61|6800|Vehicle horn, car horn, honking=0.0;Siren=0.79;Engine=0.79;Buzzer=0.8;Fire engine, fire truck (siren)=0.0|0.0081|
+61|7760|Vehicle horn, car horn, honking=0.2;Siren=0.5;Engine=0.0;Fire engine, fire truck (siren)=0.2;Car alarm=0.36|0.0162|horn:0.95,siren:0.79
+61|8760|Vehicle horn, car horn, honking=0.5;Siren=0.8;Engine=0.79;Shatter=0.35;Heavy engine (low frequency)=0.2|0.0162|horn:0.5,siren:0.8,engine_intensifying:0.79
+61|reset|||
+61|9760|Vehicle horn, car horn, honking=0.36;Siren=0.8;Engine=0.34;Shout=0.35;Engine=0.5|0.0243|
+61|10240|Vehicle horn, car horn, honking=0.2;Siren=0.2;Engine=0.36;Siren=0.5;Fire engine, fire truck (siren)=0.0|0.0243|siren:0.8
+61|10720|Vehicle horn, car horn, honking=0.8;Siren=0.79;Engine=0.8;Fire engine, fire truck (siren)=0.5;Truck=0.95|0.02916|horn:0.8,siren:0.8
+61|11200|Vehicle horn, car horn, honking=0.35;Siren=0.0;Engine=0.0;Truck=0.2;Shout=0.79|0.034992|horn:0.8
+62|reset|||
+62|2480|Screaming=0.2;Truck=0.0;Buzzer=0.2;Siren=0.79;Heavy engine (low frequency)=0.35|0.01|
+62|2960|Screaming=0.35;Truck=0.34;Buzzer=0.35;Fire engine, fire truck (siren)=0.35;Vehicle horn, car horn, honking=0.8|0.012|horn:0.8,siren:0.79
+62|3440|Screaming=0.34;Truck=0.34;Buzzer=0.8;Shout=0.36;Motor vehicle (road)=0.2|0.012|alarm:0.8,shout:0.36
+62|3920|Screaming=0.2;Truck=0.35;Buzzer=0.5;Glass=0.36;Shatter=0.35|0.024|alarm:0.8
+62|4400|Screaming=0.36;Truck=0.35;Buzzer=0.0;Heavy engine (low frequency)=0.79;Siren=0.0|0.0288|shout:0.36
+62|4880|Screaming=0.0;Truck=0.34;Buzzer=0.8;Vehicle horn, car horn, honking=0.95;Siren=0.0|0.0432|horn:0.95,alarm:0.8
+62|reset|||
+62|5360|Screaming=0.0;Truck=0.34;Buzzer=0.5;Motor vehicle (road)=0.5;Smoke detector, smoke alarm=0.8|0.05184|
+62|5840|Screaming=0.35;Truck=0.79;Buzzer=0.2;Truck=0.8;Shout=0.34|0.05184|
+62|6841|Screaming=0.0;Truck=0.5;Buzzer=0.95;Truck=0.8;Smoke detector, smoke alarm=0.5|0.10368|
+62|7841|Screaming=0.95;Truck=0.79;Buzzer=0.8;Siren=0.79;Buzzer=0.79|0.20736|alarm:0.95
+62|8841|Screaming=0.95;Truck=0.34;Buzzer=0.34;Buzzer=0.5;Glass=0.95|0.20736|alarm:0.95,shout:0.95
+62|9321|Screaming=0.5;Truck=0.5;Buzzer=0.95;Heavy engine (low frequency)=0.5;Buzzer=0.34|0.248832|alarm:0.95,shout:0.95
+62|9801|Screaming=0.5;Truck=0.0;Buzzer=0.5;Engine=0.5;Fire engine, fire truck (siren)=0.95|0.248832|alarm:0.95,shout:0.95
+62|10281|Screaming=0.35;Truck=0.34;Buzzer=0.5;Car alarm=0.95;Smoke detector, smoke alarm=0.34|0.2985984|horn:0.95,alarm:0.95,shout:0.5
+63|2480|Shout=0.2;Screaming=0.0;Heavy engine (low frequency)=0.79;Motor vehicle (road)=0.35;Buzzer=0.2|0.0012|
+63|3440|Shout=0.8;Screaming=0.8;Heavy engine (low frequency)=0.35;Siren=0.35;Engine=0.36|0.0012|
+63|3920|Shout=0.34;Screaming=0.5;Heavy engine (low frequency)=0.8;Fire engine, fire truck (siren)=0.79;Speech=0.8|0.0018|siren:0.79,shout:0.8
+63|4921|Shout=0.36;Screaming=0.36;Heavy engine (low frequency)=0.5;Siren=0.35;Shout=0.34|0.0027|
+63|5401|Shout=0.2;Screaming=0.35;Heavy engine (low frequency)=0.8;Glass=0.35;Buzzer=0.2|0.0027|shout:0.36
+63|reset|||
+63|6402|Shout=0.5;Screaming=0.95;Heavy engine (low frequency)=0.0;Screaming=0.79;Car alarm=0.36|0.00324|
+63|7402|Shout=0.5;Screaming=0.2;Heavy engine (low frequency)=0.95;Buzzer=0.8;Shatter=0.34|0.00486|shout:0.95
+63|7882|Shout=0.79;Screaming=0.79;Heavy engine (low frequency)=0.5;Car alarm=0.0;Shout=0.2|0.00729|shout:0.95
+63|8842|Shout=0.35;Screaming=0.0;Heavy engine (low frequency)=0.8;Motor vehicle (road)=0.0;Heavy engine (low frequency)=0.79|0.010935|shout:0.79,engine_intensifying:0.95
+63|9843|Shout=0.2;Screaming=0.2;Heavy engine (low frequency)=0.8;Shout=0.79;Shatter=0.35|0.010935|
+63|10843|Shout=0.5;Screaming=0.95;Heavy engine (low frequency)=0.34;Speech=0.35;Vehicle horn, car horn, honking=0.8|0.006561|horn:0.8,shout:0.95
+63|11323|Shout=0.5;Screaming=0.35;Heavy engine (low frequency)=0.0;Motor vehicle (road)=0.0;Shatter=0.95|0.0039366|shout:0.95,glass_break:0.95
+63|11803|Shout=0.5;Screaming=0.79;Heavy engine (low frequency)=0.36;Screaming=0.2;Siren=0.36|0.00236196|shout:0.95
+63|12283|Shout=0.8;Screaming=0.79;Heavy engine (low frequency)=0.95;Heavy engine (low frequency)=0.35;Glass=0.0|0.00236196|shout:0.8
+64|2480|Fire engine, fire truck (siren)=0.5;Buzzer=0.5;Glass=0.0;Glass=0.35;Truck=0.8|0.0006|
+64|2960|Fire engine, fire truck (siren)=0.95;Buzzer=0.8;Glass=0.36;Heavy engine (low frequency)=0.34;Buzzer=0.95|0.00036|siren:0.95,alarm:0.95,glass_break:0.36
+64|3440|Fire engine, fire truck (siren)=0.8;Buzzer=0.0;Glass=0.2;Siren=0.95;Shout=0.8|0.000216|siren:0.95
+64|3920|Fire engine, fire truck (siren)=0.36;Buzzer=0.79;Glass=0.0;Car alarm=0.35;Siren=0.34|0.000216|siren:0.95,alarm:0.95
+64|4400|Fire engine, fire truck (siren)=0.79;Buzzer=0.36;Glass=0.36;Engine=0.34;Buzzer=0.34|0.000216|siren:0.95,alarm:0.79
+64|5360|Fire engine, fire truck (siren)=0.34;Buzzer=0.2;Glass=0.36;Vehicle horn, car horn, honking=0.36;Car alarm=0.79|0.0001296|horn:0.79,glass_break:0.36
+64|6320|Fire engine, fire truck (siren)=0.79;Buzzer=0.79;Glass=0.0;Shout=0.2;Car alarm=0.8|0.0001296|horn:0.8,siren:0.79,alarm:0.79
+64|7320|Fire engine, fire truck (siren)=0.8;Buzzer=0.8;Glass=0.0;Buzzer=0.35;Shout=0.36|7.776e-05|siren:0.8,alarm:0.8
+64|8280|Fire engine, fire truck (siren)=0.2;Buzzer=0.0;Glass=0.35;Fire engine, fire truck (siren)=0.35;Shout=0.0|0.00015552|siren:0.8
+64|8760|Fire engine, fire truck (siren)=0.79;Buzzer=0.95;Glass=0.5;Engine=0.8;Buzzer=0.0|0.00015552|siren:0.8,alarm:0.95,glass_break:0.5
+64|9760|Fire engine, fire truck (siren)=0.2;Buzzer=0.95;Glass=0.5;Smoke detector, smoke alarm=0.2;Speech=0.35|0.000186624|alarm:0.95,glass_break:0.5
+64|10720|Fire engine, fire truck (siren)=0.2;Buzzer=0.5;Glass=0.79;Smoke detector, smoke alarm=0.2;Fire engine, fire truck (siren)=0.2|0.000279936|alarm:0.95,glass_break:0.79
+64|11200|Fire engine, fire truck (siren)=0.35;Buzzer=0.0;Glass=0.2;Siren=0.35;Speech=0.36|0.0003359232|
+64|11680|Fire engine, fire truck (siren)=0.5;Buzzer=0.5;Glass=0.2;Shout=0.5;Smoke detector, smoke alarm=0.8|0.0005038848|siren:0.5,alarm:0.8
+65|2480|Engine=0.34;Shout=0.35;Shatter=0.8;Shout=0.35;Fire engine, fire truck (siren)=0.34|0.0006|
+65|3440|Engine=0.36;Shout=0.8;Shatter=0.5;Fire engine, fire truck (siren)=0.8;Buzzer=0.34|0.0006|shout:0.8,glass_break:0.8
+65|4441|Engine=0.34;Shout=0.0;Shatter=0.95;Motor vehicle (road)=0.36;Truck=0.95|0.0009|
+65|4921|Engine=0.8;Shout=0.2;Shatter=0.2;Fire engine, fire truck (siren)=0.2;Buzzer=0.95|0.0018|
+65|5401|Engine=0.79;Shout=0.0;Shatter=0.79;Motor vehicle (road)=0.2;Speech=0.8|0.00216|glass_break:0.95
+65|5881|Engine=0.79;Shout=0.5;Shatter=0.0;Vehicle horn, car horn, honking=0.34;Truck=0.95|0.00324|
+65|6361|Engine=0.36;Shout=0.35;Shatter=0.8;Smoke detector, smoke alarm=0.5;Engine=0.79|0.00486|shout:0.5,glass_break:0.8,engine_intensifying:0.79
+65|6841|Engine=0.35;Shout=0.8;Shatter=0.95;Glass=0.95;Buzzer=0.5|0.00972|alarm:0.5,shout:0.8,glass_break:0.95,engine_intensifying:0.79
+65|7841|Engine=0.79;Shout=0.79;Shatter=0.5;Car alarm=0.2;Heavy engine (low frequency)=0.35|0.01944|shout:0.8,glass_break:0.95,engine_intensifying:0.79
+65|8321|Engine=0.8;Shout=0.5;Shatter=0.35;Car alarm=0.36;Siren=0.34|0.01944|shout:0.8,glass_break:0.95,engine_intensifying:0.8
+65|8801|Engine=0.0;Shout=0.36;Shatter=0.2;Vehicle horn, car horn, honking=0.35;Shout=0.35|0.011664|horn:0.36,shout:0.79
+65|9801|Engine=0.2;Shout=0.36;Shatter=0.36;Siren=0.35;Shout=0.5|0.023328|shout:0.5,glass_break:0.36
+65|10281|Engine=0.34;Shout=0.0;Shatter=0.34;Buzzer=0.34;Shout=0.2|0.046656|
+65|10761|Engine=0.5;Shout=0.79;Shatter=0.35;Glass=0.8;Smoke detector, smoke alarm=0.2|0.069984|shout:0.79,glass_break:0.8
+66|2480|Smoke detector, smoke alarm=0.5;Glass=0.95;Fire engine, fire truck (siren)=0.8;Shatter=0.36;Shout=0.34|0.0006|
+66|3481|Smoke detector, smoke alarm=0.36;Glass=0.2;Fire engine, fire truck (siren)=0.79;Heavy engine (low frequency)=0.35;Vehicle horn, car horn, honking=0.2|0.00072|
+66|4481|Smoke detector, smoke alarm=0.5;Glass=0.79;Fire engine, fire truck (siren)=0.36;Glass=0.36;Smoke detector, smoke alarm=0.0|0.00144|siren:0.79,alarm:0.5
+66|4961|Smoke detector, smoke alarm=0.34;Glass=0.0;Fire engine, fire truck (siren)=0.95;Speech=0.36;Glass=0.36|0.00288|siren:0.95,glass_break:0.79
+66|5962|Smoke detector, smoke alarm=0.2;Glass=0.95;Fire engine, fire truck (siren)=0.35;Fire engine, fire truck (siren)=0.95;Car alarm=0.0|0.00288|
+66|6962|Smoke detector, smoke alarm=0.5;Glass=0.35;Fire engine, fire truck (siren)=0.34;Fire engine, fire truck (siren)=0.2;Speech=0.36|0.00288|glass_break:0.95
+66|7963|Smoke detector, smoke alarm=0.79;Glass=0.2;Fire engine, fire truck (siren)=0.34;Motor vehicle (road)=0.34;Shatter=0.95|0.00576|
+66|8964|Smoke detector, smoke alarm=0.2;Glass=0.5;Fire engine, fire truck (siren)=0.36;Glass=0.5;Motor vehicle (road)=0.2|0.006912|
+66|9965|Smoke detector, smoke alarm=0.95;Glass=0.2;Fire engine, fire truck (siren)=0.34;Motor vehicle (road)=0.79;Truck=0.5|0.013824|
+66|10445|Smoke detector, smoke alarm=0.79;Glass=0.36;Fire engine, fire truck (siren)=0.2;Truck=0.95;Screaming=0.34|0.013824|alarm:0.95
+66|11445|Smoke detector, smoke alarm=0.79;Glass=0.8;Fire engine, fire truck (siren)=0.8;Buzzer=0.34;Fire engine, fire truck (siren)=0.2|0.0165888|alarm:0.95,glass_break:0.8
+66|12446|Smoke detector, smoke alarm=0.34;Glass=0.2;Fire engine, fire truck (siren)=0.35;Vehicle horn, car horn, honking=0.8;Shout=0.0|0.00995328|horn:0.8
+66|13446|Smoke detector, smoke alarm=0.36;Glass=0.5;Fire engine, fire truck (siren)=0.95;Vehicle horn, car horn, honking=0.95;Fire engine, fire truck (siren)=0.34|0.011943936|horn:0.95,siren:0.95
+66|13926|Smoke detector, smoke alarm=0.79;Glass=0.0;Fire engine, fire truck (siren)=0.34;Truck=0.34;Buzzer=0.95|0.023887873|alarm:0.95
+67|2480|Fire engine, fire truck (siren)=0.8;Shatter=0.36;Speech=0.8;Siren=0.0;Smoke detector, smoke alarm=0.0|0.012|
+67|3480|Fire engine, fire truck (siren)=0.95;Shatter=0.8;Speech=0.2;Vehicle horn, car horn, honking=0.8;Car alarm=0.2|0.018|horn:0.8,siren:0.95,glass_break:0.8
+67|3960|Fire engine, fire truck (siren)=0.2;Shatter=0.95;Speech=0.36;Motor vehicle (road)=0.2;Car alarm=0.95|0.036|horn:0.95,glass_break:0.95
+67|4440|Fire engine, fire truck (siren)=0.2;Shatter=0.35;Speech=0.0;Smoke detector, smoke alarm=0.79;Siren=0.0|0.036|glass_break:0.95
+67|5400|Fire engine, fire truck (siren)=0.36;Shatter=0.36;Speech=0.79;Shatter=0.95;Motor vehicle (road)=0.79|0.036|glass_break:0.95
+67|6401|Fire engine, fire truck (siren)=0.79;Shatter=0.79;Speech=0.34;Glass=0.5;Buzzer=0.5|0.0432|
+67|6881|Fire engine, fire truck (siren)=0.95;Shatter=0.2;Speech=0.79;Screaming=0.8;Heavy engine (low frequency)=0.0|0.0648|siren:0.95
+67|7882|Fire engine, fire truck (siren)=0.79;Shatter=0.2;Speech=0.2;Shatter=0.2;Truck=0.5|0.0648|
+67|8362|Fire engine, fire truck (siren)=0.95;Shatter=0.5;Speech=0.2;Heavy engine (low frequency)=0.5;Shout=0.2|0.0648|siren:0.95
+67|9362|Fire engine, fire truck (siren)=0.95;Shatter=0.2;Speech=0.0;Screaming=0.0;Shatter=0.35|0.0648|siren:0.95,glass_break:0.5
+67|9842|Fire engine, fire truck (siren)=0.2;Shatter=0.0;Speech=0.79;Vehicle horn, car horn, honking=0.8;Car alarm=0.36|0.0648|horn:0.8
+67|10322|Fire engine, fire truck (siren)=0.35;Shatter=0.79;Speech=0.8;Siren=0.2;Screaming=0.36|0.0972|siren:0.95,glass_break:0.79
+67|11282|Fire engine, fire truck (siren)=0.34;Shatter=0.34;Speech=0.36;Fire engine, fire truck (siren)=0.95;Speech=0.95|0.0972|siren:0.95
+67|12283|Fire engine, fire truck (siren)=0.36;Shatter=0.8;Speech=0.79;Buzzer=0.8;Motor vehicle (road)=0.0|0.0972|
+68|3000|Shout=0.5;Heavy engine (low frequency)=0.35;Motor vehicle (road)=0.36;Glass=0.79;Engine=0.8|0.01|
+68|3480|Shout=0.5;Heavy engine (low frequency)=0.79;Motor vehicle (road)=0.35;Engine=0.34;Smoke detector, smoke alarm=0.36|0.015|shout:0.5
+68|3960|Shout=0.5;Heavy engine (low frequency)=0.5;Motor vehicle (road)=0.35;Shatter=0.34;Glass=0.36|0.03|shout:0.5,glass_break:0.79
+68|4960|Shout=0.0;Heavy engine (low frequency)=0.35;Motor vehicle (road)=0.36;Motor vehicle (road)=0.79;Buzzer=0.0|0.018|
+68|5440|Shout=0.34;Heavy engine (low frequency)=0.36;Motor vehicle (road)=0.2;Glass=0.95;Siren=0.34|0.018|glass_break:0.95
+68|5920|Shout=0.8;Heavy engine (low frequency)=0.2;Motor vehicle (road)=0.35;Siren=0.5;Truck=0.95|0.0108|
+68|6920|Shout=0.0;Heavy engine (low frequency)=0.8;Motor vehicle (road)=0.79;Glass=0.34;Vehicle horn, car horn, honking=0.5|0.0216|
+68|7920|Shout=0.5;Heavy engine (low frequency)=0.0;Motor vehicle (road)=0.2;Fire engine, fire truck (siren)=0.36;Motor vehicle (road)=0.95|0.0432|siren:0.5,shout:0.8,engine_intensifying:0.95
+68|8921|Shout=0.8;Heavy engine (low frequency)=0.95;Motor vehicle (road)=0.0;Heavy engine (low frequency)=0.2;Shatter=0.2|0.0432|
+68|9921|Shout=0.5;Heavy engine (low frequency)=0.35;Motor vehicle (road)=0.36;Speech=0.34;Truck=0.36|0.0648|shout:0.8
+68|10401|Shout=0.36;Heavy engine (low frequency)=0.35;Motor vehicle (road)=0.2;Buzzer=0.35;Smoke detector, smoke alarm=0.35|0.0648|shout:0.8
+68|10881|Shout=0.36;Heavy engine (low frequency)=0.79;Motor vehicle (road)=0.95;Heavy engine (low frequency)=0.35;Shout=0.0|0.07776|shout:0.5
+68|11361|Shout=0.36;Heavy engine (low frequency)=0.36;Motor vehicle (road)=0.35;Vehicle horn, car horn, honking=0.8;Truck=0.35|0.07776|horn:0.8,shout:0.36
+68|11841|Shout=0.95;Heavy engine (low frequency)=0.36;Motor vehicle (road)=0.79;Shatter=0.8;Buzzer=0.36|0.046656|shout:0.95
+69|3000|Car alarm=0.79;Shatter=0.2;Vehicle horn, car horn, honking=0.5;Car alarm=0.36;Shout=0.8|0.001|
+69|4000|Car alarm=0.95;Shatter=0.79;Vehicle horn, car horn, honking=0.36;Engine=0.35;Motor vehicle (road)=0.8|0.001|horn:0.95
+69|5001|Car alarm=0.0;Shatter=0.36;Vehicle horn, car horn, honking=0.0;Vehicle horn, car horn, honking=0.2;Speech=0.79|0.001|
+69|5481|Car alarm=0.35;Shatter=0.35;Vehicle horn, car horn, honking=0.35;Fire engine, fire truck (siren)=0.35;Screaming=0.34|0.001|glass_break:0.36
+69|5961|Car alarm=0.5;Shatter=0.35;Vehicle horn, car horn, honking=0.5;Truck=0.2;Siren=0.36|0.001|horn:0.5,siren:0.36,glass_break:0.36
+69|6441|Car alarm=0.95;Shatter=0.79;Vehicle horn, car horn, honking=0.35;Motor vehicle (road)=0.8;Engine=0.95|0.0012|horn:0.95,glass_break:0.79
+69|6921|Car alarm=0.8;Shatter=0.0;Vehicle horn, car horn, honking=0.0;Screaming=0.5;Siren=0.79|0.0018|horn:0.95,siren:0.79
+69|7881|Car alarm=0.2;Shatter=0.5;Vehicle horn, car horn, honking=0.34;Smoke detector, smoke alarm=0.5;Truck=0.95|0.00216|glass_break:0.79
+69|8361|Car alarm=0.79;Shatter=0.8;Vehicle horn, car horn, honking=0.34;Engine=0.8;Smoke detector, smoke alarm=0.95|0.001296|horn:0.8,alarm:0.95,glass_break:0.8
+69|9321|Car alarm=0.8;Shatter=0.35;Vehicle horn, car horn, honking=0.8;Siren=0.95;Vehicle horn, car horn, honking=0.35|0.001296|horn:0.8,glass_break:0.8
+69|9801|Car alarm=0.0;Shatter=0.36;Vehicle horn, car horn, honking=0.35;Truck=0.36;Shatter=0.2|0.0007776|horn:0.8,glass_break:0.8
+69|10281|Car alarm=0.2;Shatter=0.0;Vehicle horn, car horn, honking=0.79;Siren=0.5;Shatter=0.79|0.0007776|horn:0.8,siren:0.95,glass_break:0.79
+69|10761|Car alarm=0.8;Shatter=0.35;Vehicle horn, car horn, honking=0.95;Truck=0.0;Siren=0.5|0.0007776|horn:0.95,siren:0.5,glass_break:0.79
+69|11241|Car alarm=0.79;Shatter=0.34;Vehicle horn, car horn, honking=0.36;Glass=0.0;Engine=0.0|0.00093312|horn:0.95
+70|3000|Motor vehicle (road)=0.79;Vehicle horn, car horn, honking=0.95;Smoke detector, smoke alarm=0.0;Engine=0.8;Vehicle horn, car horn, honking=0.5|0.015|horn:0.95
+70|3480|Motor vehicle (road)=0.8;Vehicle horn, car horn, honking=0.35;Smoke detector, smoke alarm=0.79;Vehicle horn, car horn, honking=0.0;Engine=0.34|0.015|horn:0.95
+70|3960|Motor vehicle (road)=0.35;Vehicle horn, car horn, honking=0.35;Smoke detector, smoke alarm=0.79;Vehicle horn, car horn, honking=0.95;Engine=0.34|0.015|horn:0.95,alarm:0.79
+70|4960|Motor vehicle (road)=0.5;Vehicle horn, car horn, honking=0.35;Smoke detector, smoke alarm=0.79;Speech=0.35;Siren=0.34|0.018|horn:0.95,alarm:0.79
+70|5440|Motor vehicle (road)=0.0;Vehicle horn, car horn, honking=0.0;Smoke detector, smoke alarm=0.36;Screaming=0.35;Shatter=0.34|0.018|alarm:0.79
+70|5920|Motor vehicle (road)=0.34;Vehicle horn, car horn, honking=0.35;Smoke detector, smoke alarm=0.2;Buzzer=0.8;Vehicle horn, car horn, honking=0.34|0.0108|horn:0.35,alarm:0.8
+70|6400|Motor vehicle (road)=0.2;Vehicle horn, car horn, honking=0.0;Smoke detector, smoke alarm=0.0;Siren=0.79;Vehicle horn, car horn, honking=0.35|0.0108|horn:0.35
+70|7401|Motor vehicle (road)=0.5;Vehicle horn, car horn, honking=0.34;Smoke detector, smoke alarm=0.36;Truck=0.35;Fire engine, fire truck (siren)=0.35|0.0108|
+70|7881|Motor vehicle (road)=0.2;Vehicle horn, car horn, honking=0.36;Smoke detector, smoke alarm=0.35;Fire engine, fire truck (siren)=0.36;Shout=0.5|0.0216|siren:0.36,alarm:0.36
+70|8841|Motor vehicle (road)=0.36;Vehicle horn, car horn, honking=0.79;Smoke detector, smoke alarm=0.36;Fire engine, fire truck (siren)=0.34;Car alarm=0.79|0.0432|horn:0.79,alarm:0.36
+70|9842|Motor vehicle (road)=0.79;Vehicle horn, car horn, honking=0.79;Smoke detector, smoke alarm=0.34;Speech=0.5;Siren=0.95|0.0432|
+70|10842|Motor vehicle (road)=0.35;Vehicle horn, car horn, honking=0.2;Smoke detector, smoke alarm=0.5;Siren=0.35;Heavy engine (low frequency)=0.5|0.0432|siren:0.95
+70|11322|Motor vehicle (road)=0.5;Vehicle horn, car horn, honking=0.34;Smoke detector, smoke alarm=0.2;Truck=0.5;Siren=0.0|0.0864|
+70|11802|Motor vehicle (road)=0.2;Vehicle horn, car horn, honking=0.0;Smoke detector, smoke alarm=0.79;Fire engine, fire truck (siren)=0.8;Motor vehicle (road)=0.8|0.1728|siren:0.8,alarm:0.79,engine_intensifying:0.8
+71|3000|Heavy engine (low frequency)=0.95;Speech=0.5;Fire engine, fire truck (siren)=0.36;Siren=0.5;Motor vehicle (road)=0.2|0.01|
+71|3480|Heavy engine (low frequency)=0.36;Speech=0.79;Fire engine, fire truck (siren)=0.8;Motor vehicle (road)=0.0;Siren=0.95|0.01|siren:0.95
+71|3960|Heavy engine (low frequency)=0.36;Speech=0.5;Fire engine, fire truck (siren)=0.8;Speech=0.34;Vehicle horn, car horn, honking=0.0|0.02|siren:0.95
+71|reset|||
+71|4440|Heavy engine (low frequency)=0.35;Speech=0.2;Fire engine, fire truck (siren)=0.0;Screaming=0.8;Speech=0.5|0.012|
+71|5441|Heavy engine (low frequency)=0.34;Speech=0.36;Fire engine, fire truck (siren)=0.95;Shatter=0.35;Motor vehicle (road)=0.2|0.0072|
+71|6442|Heavy engine (low frequency)=0.34;Speech=0.2;Fire engine, fire truck (siren)=0.2;Screaming=0.34;Glass=0.34|0.00432|
+71|7442|Heavy engine (low frequency)=0.5;Speech=0.0;Fire engine, fire truck (siren)=0.0;Glass=0.95;Siren=0.0|0.00648|
+71|8442|Heavy engine (low frequency)=0.35;Speech=0.5;Fire engine, fire truck (siren)=0.95;Motor vehicle (road)=0.5;Vehicle horn, car horn, honking=0.35|0.007776|
+71|9443|Heavy engine (low frequency)=0.79;Speech=0.8;Fire engine, fire truck (siren)=0.0;Motor vehicle (road)=0.5;Glass=0.8|0.0046656|
+71|10403|Heavy engine (low frequency)=0.36;Speech=0.8;Fire engine, fire truck (siren)=0.5;Engine=0.34;Heavy engine (low frequency)=0.2|0.0046656|
+71|11363|Heavy engine (low frequency)=0.95;Speech=0.2;Fire engine, fire truck (siren)=0.8;Speech=0.2;Motor vehicle (road)=0.8|0.0093312|siren:0.8,engine_intensifying:0.95
+71|11843|Heavy engine (low frequency)=0.34;Speech=0.5;Fire engine, fire truck (siren)=0.95;Shatter=0.8;Motor vehicle (road)=0.2|0.0093312|siren:0.95
+71|12323|Heavy engine (low frequency)=0.34;Speech=0.0;Fire engine, fire truck (siren)=0.5;Shout=0.79;Heavy engine (low frequency)=0.34|0.0093312|siren:0.95
+71|13323|Heavy engine (low frequency)=0.0;Speech=0.36;Fire engine, fire truck (siren)=0.8;Speech=0.95;Engine=0.34|0.0093312|siren:0.95
+72|2480|Truck=0.79;Siren=0.95;Vehicle horn, car horn, honking=0.34;Motor vehicle (road)=0.8;Speech=0.35|0.001|
+72|2960|Truck=0.34;Siren=0.36;Vehicle horn, car horn, honking=0.8;Heavy engine (low frequency)=0.79;Buzzer=0.2|0.0015|horn:0.8,siren:0.95
+72|3920|Truck=0.0;Siren=0.2;Vehicle horn, car horn, honking=0.36;Shout=0.79;Car alarm=0.95|0.003|horn:0.95
+72|reset|||
+72|4400|Truck=0.2;Siren=0.35;Vehicle horn, car horn, honking=0.34;Heavy engine (low frequency)=0.79;Truck=0.36|0.006|
+72|5401|Truck=0.8;Siren=0.5;Vehicle horn, car horn, honking=0.95;Speech=0.79;Buzzer=0.5|0.006|horn:0.95
+72|reset|||
+72|5881|Truck=0.95;Siren=0.34;Vehicle horn, car horn, honking=0.0;Siren=0.36;Engine=0.36|0.009|
+72|6882|Truck=0.0;Siren=0.2;Vehicle horn, car horn, honking=0.0;Glass=0.0;Smoke detector, smoke alarm=0.36|0.009|
+72|7842|Truck=0.35;Siren=0.79;Vehicle horn, car horn, honking=0.2;Fire engine, fire truck (siren)=0.35;Screaming=0.2|0.0054|
+72|8322|Truck=0.34;Siren=0.35;Vehicle horn, car horn, honking=0.35;Smoke detector, smoke alarm=0.36;Car alarm=0.2|0.00324|siren:0.79,alarm:0.36
+72|9323|Truck=0.79;Siren=0.2;Vehicle horn, car horn, honking=0.8;Engine=0.35;Buzzer=0.35|0.00486|horn:0.8
+72|9803|Truck=0.8;Siren=0.0;Vehicle horn, car horn, honking=0.35;Car alarm=0.35;Fire engine, fire truck (siren)=0.8|0.00972|horn:0.8
+72|10283|Truck=0.8;Siren=0.5;Vehicle horn, car horn, honking=0.0;Shatter=0.2;Engine=0.8|0.01458|siren:0.8
+72|10763|Truck=0.0;Siren=0.2;Vehicle horn, car horn, honking=0.35;Engine=0.95;Truck=0.36|0.02187|horn:0.35
+72|11763|Truck=0.95;Siren=0.0;Vehicle horn, car horn, honking=0.2;Engine=0.95;Motor vehicle (road)=0.35|0.02187|engine_intensifying:0.95
+73|2480|Engine=0.95;Heavy engine (low frequency)=0.0;Buzzer=0.79;Buzzer=0.2;Engine=0.34|0.002|
+73|2960|Engine=0.79;Heavy engine (low frequency)=0.2;Buzzer=0.8;Shout=0.34;Glass=0.36|0.0012|alarm:0.8
+73|3920|Engine=0.35;Heavy engine (low frequency)=0.79;Buzzer=0.95;Motor vehicle (road)=0.95;Shout=0.2|0.00072|alarm:0.95
+73|4400|Engine=0.95;Heavy engine (low frequency)=0.0;Buzzer=0.0;Car alarm=0.95;Fire engine, fire truck (siren)=0.0|0.000432|horn:0.95
+73|4880|Engine=0.8;Heavy engine (low frequency)=0.5;Buzzer=0.0;Fire engine, fire truck (siren)=0.5;Truck=0.2|0.000648|
+73|5360|Engine=0.0;Heavy engine (low frequency)=0.8;Buzzer=0.34;Fire engine, fire truck (siren)=0.5;Motor vehicle (road)=0.34|0.000648|siren:0.5
+73|6361|Engine=0.0;Heavy engine (low frequency)=0.35;Buzzer=0.34;Car alarm=0.0;Smoke detector, smoke alarm=0.0|0.000648|
+73|6841|Engine=0.35;Heavy engine (low frequency)=0.35;Buzzer=0.95;Shout=0.8;Engine=0.8|0.0007776|
+73|7841|Engine=0.35;Heavy engine (low frequency)=0.35;Buzzer=0.95;Glass=0.35;Truck=0.0|0.0011664|alarm:0.95
+73|8321|Engine=0.35;Heavy engine (low frequency)=0.36;Buzzer=0.79;Car alarm=0.8;Heavy engine (low frequency)=0.34|0.0011664|horn:0.8,alarm:0.95
+73|8801|Engine=0.35;Heavy engine (low frequency)=0.36;Buzzer=0.2;Motor vehicle (road)=0.5;Heavy engine (low frequency)=0.8|0.00069984|
+73|9801|Engine=0.5;Heavy engine (low frequency)=0.34;Buzzer=0.95;Shout=0.79;Engine=0.2|0.00104976|alarm:0.95
+73|10761|Engine=0.36;Heavy engine (low frequency)=0.0;Buzzer=0.5;Screaming=0.36;Motor vehicle (road)=0.95|0.00104976|alarm:0.95,shout:0.79
+73|11762|Engine=0.2;Heavy engine (low frequency)=0.2;Buzzer=0.0;Siren=0.36;Vehicle horn, car horn, honking=0.0|0.00104976|
+74|2960|Motor vehicle (road)=0.8;Buzzer=0.35;Shatter=0.2;Truck=0.34;Siren=0.34|0.0006|
+74|3440|Motor vehicle (road)=0.5;Buzzer=0.0;Shatter=0.5;Engine=0.36;Vehicle horn, car horn, honking=0.95|0.0006|horn:0.95
+74|3920|Motor vehicle (road)=0.79;Buzzer=0.35;Shatter=0.35;Glass=0.0;Buzzer=0.35|0.0012|alarm:0.35,glass_break:0.5
+74|4400|Motor vehicle (road)=0.5;Buzzer=0.0;Shatter=0.36;Screaming=0.2;Buzzer=0.35|0.00144|alarm:0.35,glass_break:0.5
+74|5400|Motor vehicle (road)=0.2;Buzzer=0.34;Shatter=0.34;Engine=0.8;Vehicle horn, car horn, honking=0.34|0.000864|
+74|5880|Motor vehicle (road)=0.8;Buzzer=0.5;Shatter=0.5;Glass=0.79;Screaming=0.0|0.0005184|alarm:0.5,glass_break:0.79
+74|6360|Motor vehicle (road)=0.36;Buzzer=0.95;Shatter=0.5;Buzzer=0.5;Heavy engine (low frequency)=0.5|0.0005184|alarm:0.95,glass_break:0.79
+74|6840|Motor vehicle (road)=0.8;Buzzer=0.79;Shatter=0.5;Glass=0.34;Speech=0.79|0.0007776|alarm:0.95,glass_break:0.79
+74|7841|Motor vehicle (road)=0.2;Buzzer=0.34;Shatter=0.8;Speech=0.95;Screaming=0.5|0.00093312|
+74|8321|Motor vehicle (road)=0.5;Buzzer=0.35;Shatter=0.2;Shatter=0.95;Truck=0.5|0.00139968|glass_break:0.95
+74|9281|Motor vehicle (road)=0.35;Buzzer=0.0;Shatter=0.79;Buzzer=0.2;Glass=0.2|0.00139968|glass_break:0.95
+74|reset|||
+74|9761|Motor vehicle (road)=0.79;Buzzer=0.79;Shatter=0.0;Glass=0.35;Truck=0.95|0.00139968|
+74|10241|Motor vehicle (road)=0.8;Buzzer=0.36;Shatter=0.35;Truck=0.79;Vehicle horn, car horn, honking=0.95|0.00139968|horn:0.95,alarm:0.79,glass_break:0.35
+74|10721|Motor vehicle (road)=0.2;Buzzer=0.2;Shatter=0.34;Vehicle horn, car horn, honking=0.95;Truck=0.79|0.000839808|horn:0.95
+75|2480|Buzzer=0.8;Car alarm=0.5;Glass=0.79;Motor vehicle (road)=0.95;Speech=0.35|0.002|
+75|3480|Buzzer=0.34;Car alarm=0.79;Glass=0.5;Shout=0.8;Vehicle horn, car horn, honking=0.0|0.004|horn:0.79,glass_break:0.79
+75|4481|Buzzer=0.34;Car alarm=0.95;Glass=0.5;Shout=0.8;Screaming=0.95|0.0048|horn:0.95
+75|4961|Buzzer=0.0;Car alarm=0.2;Glass=0.79;Speech=0.34;Screaming=0.35|0.0096|shout:0.95,glass_break:0.79
+75|5441|Buzzer=0.34;Car alarm=0.8;Glass=0.36;Glass=0.0;Smoke detector, smoke alarm=0.8|0.0096|horn:0.95,glass_break:0.79
+75|6441|Buzzer=0.35;Car alarm=0.35;Glass=0.95;Motor vehicle (road)=0.95;Vehicle horn, car horn, honking=0.0|0.0096|horn:0.8,alarm:0.8,glass_break:0.95
+75|7442|Buzzer=0.79;Car alarm=0.95;Glass=0.35;Heavy engine (low frequency)=0.34;Glass=0.0|0.0096|horn:0.95
+75|8402|Buzzer=0.2;Car alarm=0.34;Glass=0.95;Screaming=0.34;Fire engine, fire truck (siren)=0.0|0.0096|glass_break:0.95
+75|9362|Buzzer=0.35;Car alarm=0.2;Glass=0.2;Truck=0.8;Motor vehicle (road)=0.0|0.01152|alarm:0.79
+75|9842|Buzzer=0.0;Car alarm=0.5;Glass=0.34;Shatter=0.79;Vehicle horn, car horn, honking=0.36|0.006912|glass_break:0.95
+75|10842|Buzzer=0.2;Car alarm=0.35;Glass=0.2;Truck=0.79;Vehicle horn, car horn, honking=0.95|0.013824|horn:0.95
+75|11322|Buzzer=0.79;Car alarm=0.2;Glass=0.95;Screaming=0.35;Engine=0.0|0.0082944|glass_break:0.95
+75|11802|Buzzer=0.36;Car alarm=0.5;Glass=0.8;Speech=0.2;Car alarm=0.95|0.0165888|horn:0.95,alarm:0.79,glass_break:0.95
+75|12282|Buzzer=0.79;Car alarm=0.0;Glass=0.5;Glass=0.0;Engine=0.79|0.01990656|alarm:0.79,glass_break:0.95
+76|2480|Motor vehicle (road)=0.36;Buzzer=0.35;Truck=0.5;Smoke detector, smoke alarm=0.36;Engine=0.2|0.006|
+76|3480|Motor vehicle (road)=0.36;Buzzer=0.35;Truck=0.36;Screaming=0.34;Engine=0.35|0.009|alarm:0.36
+76|3960|Motor vehicle (road)=0.35;Buzzer=0.36;Truck=0.0;Engine=0.5;Siren=0.2|0.009|alarm:0.36
+76|4920|Motor vehicle (road)=0.5;Buzzer=0.2;Truck=0.8;Speech=0.36;Engine=0.2|0.009|
+76|5920|Motor vehicle (road)=0.8;Buzzer=0.8;Truck=0.36;Vehicle horn, car horn, honking=0.2;Shout=0.5|0.0108|alarm:0.8
+76|6400|Motor vehicle (road)=0.95;Buzzer=0.34;Truck=0.36;Heavy engine (low frequency)=0.34;Screaming=0.0|0.0108|
+76|7400|Motor vehicle (road)=0.0;Buzzer=0.34;Truck=0.95;Fire engine, fire truck (siren)=0.95;Shout=0.8|0.0162|shout:0.8
+76|8401|Motor vehicle (road)=0.0;Buzzer=0.34;Truck=0.8;Fire engine, fire truck (siren)=0.35;Smoke detector, smoke alarm=0.35|0.00972|
+76|8881|Motor vehicle (road)=0.0;Buzzer=0.5;Truck=0.95;Speech=0.5;Shout=0.5|0.00972|alarm:0.5
+76|9361|Motor vehicle (road)=0.34;Buzzer=0.5;Truck=0.79;Siren=0.79;Vehicle horn, car horn, honking=0.5|0.01944|siren:0.79,alarm:0.5
+76|9841|Motor vehicle (road)=0.5;Buzzer=0.35;Truck=0.36;Vehicle horn, car horn, honking=0.95;Shout=0.95|0.023328|horn:0.95,alarm:0.5,shout:0.95
+76|10321|Motor vehicle (road)=0.36;Buzzer=0.5;Truck=0.36;Engine=0.8;Screaming=0.36|0.046656|alarm:0.5,shout:0.95,engine_intensifying:0.8
+76|10801|Motor vehicle (road)=0.0;Buzzer=0.79;Truck=0.8;Vehicle horn, car horn, honking=0.95;Smoke detector, smoke alarm=0.34|0.0279936|horn:0.95,alarm:0.79
+76|11281|Motor vehicle (road)=0.36;Buzzer=0.79;Truck=0.5;Speech=0.95;Smoke detector, smoke alarm=0.2|0.0559872|alarm:0.79,engine_intensifying:0.8
+77|3001|Buzzer=0.95;Shout=0.5;Engine=0.35;Buzzer=0.0;Glass=0.0|0.006|
+77|3481|Buzzer=0.0;Shout=0.34;Engine=0.95;Speech=0.36;Heavy engine (low frequency)=0.79|0.0072|
+77|4482|Buzzer=0.0;Shout=0.0;Engine=0.95;Motor vehicle (road)=0.35;Shout=0.95|0.0144|
+77|5482|Buzzer=0.36;Shout=0.8;Engine=0.0;Screaming=0.8;Buzzer=0.35|0.00864|shout:0.95
+77|6442|Buzzer=0.0;Shout=0.2;Engine=0.95;Glass=0.79;Vehicle horn, car horn, honking=0.95|0.01296|horn:0.95
+77|6922|Buzzer=0.5;Shout=0.5;Engine=0.5;Shout=0.95;Engine=0.5|0.007776|alarm:0.5,shout:0.95
+77|7923|Buzzer=0.0;Shout=0.35;Engine=0.0;Screaming=0.79;Smoke detector, smoke alarm=0.34|0.007776|
+77|8403|Buzzer=0.79;Shout=0.36;Engine=0.2;Car alarm=0.8;Fire engine, fire truck (siren)=0.5|0.011664|horn:0.8,shout:0.79
+77|9363|Buzzer=0.79;Shout=0.0;Engine=0.95;Car alarm=0.0;Truck=0.5|0.011664|alarm:0.79
+77|9843|Buzzer=0.2;Shout=0.5;Engine=0.34;Glass=0.95;Fire engine, fire truck (siren)=0.36|0.017496|siren:0.5,shout:0.5
+77|10323|Buzzer=0.5;Shout=0.95;Engine=0.5;Screaming=0.2;Speech=0.0|0.034992|alarm:0.79,shout:0.95,engine_intensifying:0.95
+77|10803|Buzzer=0.79;Shout=0.79;Engine=0.79;Speech=0.0;Motor vehicle (road)=0.95|0.069984|alarm:0.79,shout:0.95,engine_intensifying:0.95
+77|11283|Buzzer=0.2;Shout=0.36;Engine=0.79;Buzzer=0.79;Truck=0.0|0.0839808|alarm:0.79,shout:0.95,engine_intensifying:0.95
+77|11763|Buzzer=0.35;Shout=0.2;Engine=0.34;Shatter=0.36;Smoke detector, smoke alarm=0.8|0.05038848|alarm:0.8
+78|2480|Buzzer=0.34;Motor vehicle (road)=0.36;Smoke detector, smoke alarm=0.2;Speech=0.2;Heavy engine (low frequency)=0.34|0.015|
+78|2960|Buzzer=0.8;Motor vehicle (road)=0.79;Smoke detector, smoke alarm=0.0;Screaming=0.35;Speech=0.79|0.009|
+78|3440|Buzzer=0.0;Motor vehicle (road)=0.35;Smoke detector, smoke alarm=0.79;Shatter=0.79;Screaming=0.5|0.0135|alarm:0.8,shout:0.5
+78|4441|Buzzer=0.95;Motor vehicle (road)=0.0;Smoke detector, smoke alarm=0.5;Fire engine, fire truck (siren)=0.35;Truck=0.35|0.027|
+78|5401|Buzzer=0.5;Motor vehicle (road)=0.35;Smoke detector, smoke alarm=0.79;Speech=0.95;Car alarm=0.35|0.0324|alarm:0.95
+78|6401|Buzzer=0.8;Motor vehicle (road)=0.36;Smoke detector, smoke alarm=0.36;Shout=0.34;Screaming=0.36|0.0324|alarm:0.95
+78|7402|Buzzer=0.34;Motor vehicle (road)=0.36;Smoke detector, smoke alarm=0.5;Siren=0.2;Screaming=0.34|0.0324|
+78|8402|Buzzer=0.8;Motor vehicle (road)=0.34;Smoke detector, smoke alarm=0.95;Motor vehicle (road)=0.8;Glass=0.8|0.03888|alarm:0.95
+78|8882|Buzzer=0.95;Motor vehicle (road)=0.35;Smoke detector, smoke alarm=0.34;Heavy engine (low frequency)=0.34;Smoke detector, smoke alarm=0.35|0.03888|alarm:0.95
+78|9362|Buzzer=0.35;Motor vehicle (road)=0.8;Smoke detector, smoke alarm=0.8;Glass=0.79;Siren=0.34|0.03888|alarm:0.95,glass_break:0.8
+78|10322|Buzzer=0.8;Motor vehicle (road)=0.79;Smoke detector, smoke alarm=0.5;Shout=0.79;Glass=0.2|0.046656|alarm:0.95
+78|10802|Buzzer=0.5;Motor vehicle (road)=0.35;Smoke detector, smoke alarm=0.8;Fire engine, fire truck (siren)=0.0;Speech=0.2|0.046656|alarm:0.8
+78|11802|Buzzer=0.34;Motor vehicle (road)=0.95;Smoke detector, smoke alarm=0.8;Fire engine, fire truck (siren)=0.95;Vehicle horn, car horn, honking=0.5|0.046656|alarm:0.8
+78|12282|Buzzer=0.34;Motor vehicle (road)=0.35;Smoke detector, smoke alarm=0.36;Shout=0.34;Buzzer=0.95|0.069984|alarm:0.95
+79|2480|Truck=0.95;Motor vehicle (road)=0.2;Speech=0.79;Engine=0.2;Vehicle horn, car horn, honking=0.34|0.0012|
+79|2960|Truck=0.0;Motor vehicle (road)=0.95;Speech=0.34;Smoke detector, smoke alarm=0.95;Buzzer=0.8|0.00072|
+79|reset|||
+79|3440|Truck=0.35;Motor vehicle (road)=0.95;Speech=0.79;Screaming=0.34;Siren=0.2|0.00072|
+79|3920|Truck=0.35;Motor vehicle (road)=0.95;Speech=0.35;Shatter=0.95;Screaming=0.2|0.000432|
+79|4400|Truck=0.2;Motor vehicle (road)=0.0;Speech=0.8;Engine=0.35;Screaming=0.8|0.0002592|
+79|5401|Truck=0.35;Motor vehicle (road)=0.35;Speech=0.95;Engine=0.36;Screaming=0.35|0.0002592|
+79|6401|Truck=0.2;Motor vehicle (road)=0.95;Speech=0.8;Engine=0.0;Smoke detector, smoke alarm=0.79|0.00015552|
+79|7401|Truck=0.95;Motor vehicle (road)=0.36;Speech=0.95;Heavy engine (low frequency)=0.95;Screaming=0.5|0.00023328|shout:0.5
+79|7881|Truck=0.2;Motor vehicle (road)=0.36;Speech=0.8;Shatter=0.5;Engine=0.79|0.000139968|
+79|8361|Truck=0.35;Motor vehicle (road)=0.5;Speech=0.36;Siren=0.36;Motor vehicle (road)=0.2|0.000279936|
+79|8841|Truck=0.36;Motor vehicle (road)=0.36;Speech=0.34;Speech=0.36;Siren=0.8|0.000559872|siren:0.8,engine_intensifying:0.79
+79|9321|Truck=0.8;Motor vehicle (road)=0.2;Speech=0.35;Shout=0.8;Glass=0.34|0.0006718464|
+79|9801|Truck=0.34;Motor vehicle (road)=0.95;Speech=0.36;Shout=0.5;Engine=0.34|0.0008062157|shout:0.8,engine_intensifying:0.95
+79|10281|Truck=0.5;Motor vehicle (road)=0.95;Speech=0.5;Motor vehicle (road)=0.95;Vehicle horn, car horn, honking=0.95|0.0016124314|horn:0.95,engine_intensifying:0.95
+80|2960|Glass=0.79;Screaming=0.5;Car alarm=0.36;Speech=0.35;Shatter=0.79|0.015|
+80|3440|Glass=0.35;Screaming=0.8;Car alarm=0.34;Smoke detector, smoke alarm=0.95;Engine=0.8|0.03|shout:0.8,glass_break:0.79
+80|4440|Glass=0.34;Screaming=0.34;Car alarm=0.95;Screaming=0.34;Speech=0.95|0.03|horn:0.95
+80|4920|Glass=0.95;Screaming=0.0;Car alarm=0.8;Vehicle horn, car horn, honking=0.0;Screaming=0.79|0.018|horn:0.95,shout:0.8,glass_break:0.95
+80|5880|Glass=0.79;Screaming=0.2;Car alarm=0.79;Smoke detector, smoke alarm=0.34;Shout=0.35|0.036|horn:0.95,shout:0.79,glass_break:0.95
+80|6360|Glass=0.0;Screaming=0.2;Car alarm=0.34;Screaming=0.79;Shatter=0.34|0.036|shout:0.79
+80|7361|Glass=0.79;Screaming=0.34;Car alarm=0.5;Screaming=0.8;Truck=0.8|0.036|
+80|7841|Glass=0.8;Screaming=0.34;Car alarm=0.79;Siren=0.2;Fire engine, fire truck (siren)=0.0|0.036|horn:0.79,glass_break:0.8
+80|8321|Glass=0.2;Screaming=0.0;Car alarm=0.79;Siren=0.2;Truck=0.95|0.0432|horn:0.79
+80|9322|Glass=0.35;Screaming=0.95;Car alarm=0.2;Buzzer=0.35;Truck=0.0|0.0432|
+80|9802|Glass=0.34;Screaming=0.36;Car alarm=0.36;Fire engine, fire truck (siren)=0.8;Shout=0.2|0.05184|shout:0.95
+80|10282|Glass=0.95;Screaming=0.5;Car alarm=0.2;Smoke detector, smoke alarm=0.34;Glass=0.35|0.07776|shout:0.95,glass_break:0.95
+80|10762|Glass=0.0;Screaming=0.2;Car alarm=0.95;Siren=0.35;Truck=0.0|0.046656|horn:0.95,siren:0.8
+80|11242|Glass=0.8;Screaming=0.79;Car alarm=0.79;Truck=0.34;Vehicle horn, car horn, honking=0.2|0.093312|horn:0.95,shout:0.79,glass_break:0.95
+81|2480|Siren=0.5;Glass=0.0;Buzzer=0.95;Vehicle horn, car horn, honking=0.95;Smoke detector, smoke alarm=0.2|0.001|horn:0.95
+81|3480|Siren=0.36;Glass=0.79;Buzzer=0.2;Car alarm=0.8;Glass=0.35|0.002|horn:0.95,siren:0.5
+81|3960|Siren=0.0;Glass=0.34;Buzzer=0.2;Smoke detector, smoke alarm=0.0;Engine=0.0|0.003|
+81|4440|Siren=0.35;Glass=0.0;Buzzer=0.5;Siren=0.2;Screaming=0.2|0.003|siren:0.36
+81|5441|Siren=0.35;Glass=0.35;Buzzer=0.95;Screaming=0.35;Heavy engine (low frequency)=0.5|0.003|
+81|6441|Siren=0.0;Glass=0.8;Buzzer=0.95;Buzzer=0.36;Speech=0.35|0.003|alarm:0.95,glass_break:0.8
+81|7442|Siren=0.8;Glass=0.95;Buzzer=0.5;Fire engine, fire truck (siren)=0.79;Engine=0.0|0.0036|
+81|7922|Siren=0.35;Glass=0.36;Buzzer=0.34;Fire engine, fire truck (siren)=0.79;Heavy engine (low frequency)=0.8|0.0036|siren:0.8,glass_break:0.95
+81|reset|||
+81|8402|Siren=0.0;Glass=0.95;Buzzer=0.2;Smoke detector, smoke alarm=0.2;Truck=0.95|0.0036|
+81|8882|Siren=0.35;Glass=0.5;Buzzer=0.2;Siren=0.5;Fire engine, fire truck (siren)=0.79|0.0054|glass_break:0.95
+81|reset|||
+81|9362|Siren=0.5;Glass=0.34;Buzzer=0.2;Truck=0.8;Motor vehicle (road)=0.0|0.0081|
+81|10363|Siren=0.95;Glass=0.8;Buzzer=0.79;Speech=0.95;Truck=0.35|0.0081|
+81|10843|Siren=0.34;Glass=0.8;Buzzer=0.2;Speech=0.0;Truck=0.34|0.01215|glass_break:0.8
+81|11843|Siren=0.2;Glass=0.34;Buzzer=0.0;Shatter=0.0;Car alarm=0.79|0.00729|
+82|2480|Fire engine, fire truck (siren)=0.8;Screaming=0.35;Shout=0.8;Smoke detector, smoke alarm=0.95;Speech=0.34|0.01|
+82|2960|Fire engine, fire truck (siren)=0.2;Screaming=0.34;Shout=0.2;Vehicle horn, car horn, honking=0.95;Speech=0.2|0.015|horn:0.95
+82|3961|Fire engine, fire truck (siren)=0.0;Screaming=0.35;Shout=0.95;Motor vehicle (road)=0.36;Glass=0.5|0.009|
+82|4441|Fire engine, fire truck (siren)=0.0;Screaming=0.35;Shout=0.34;Speech=0.79;Engine=0.79|0.018|shout:0.95
+82|4921|Fire engine, fire truck (siren)=0.0;Screaming=0.36;Shout=0.34;Car alarm=0.36;Buzzer=0.79|0.036|shout:0.95
+82|5401|Fire engine, fire truck (siren)=0.0;Screaming=0.79;Shout=0.0;Fire engine, fire truck (siren)=0.95;Engine=0.0|0.0216|shout:0.79
+82|5881|Fire engine, fire truck (siren)=0.95;Screaming=0.36;Shout=0.8;Shout=0.79;Smoke detector, smoke alarm=0.34|0.02592|siren:0.95,shout:0.8
+82|6361|Fire engine, fire truck (siren)=0.95;Screaming=0.2;Shout=0.95;Screaming=0.79;Heavy engine (low frequency)=0.2|0.015552|siren:0.95,shout:0.95
+82|6841|Fire engine, fire truck (siren)=0.36;Screaming=0.36;Shout=0.5;Motor vehicle (road)=0.8;Screaming=0.2|0.0093312|siren:0.95,shout:0.95
+82|7841|Fire engine, fire truck (siren)=0.34;Screaming=0.5;Shout=0.95;Shout=0.79;Glass=0.2|0.01119744|shout:0.95
+82|8321|Fire engine, fire truck (siren)=0.79;Screaming=0.95;Shout=0.0;Siren=0.35;Buzzer=0.0|0.01119744|siren:0.79,shout:0.95
+82|8801|Fire engine, fire truck (siren)=0.79;Screaming=0.8;Shout=0.36;Heavy engine (low frequency)=0.2;Glass=0.36|0.006718464|siren:0.79,shout:0.95
+82|9281|Fire engine, fire truck (siren)=0.8;Screaming=0.2;Shout=0.95;Shatter=0.79;Screaming=0.36|0.006718464|siren:0.8,shout:0.95,glass_break:0.79
+82|9761|Fire engine, fire truck (siren)=0.79;Screaming=0.5;Shout=0.2;Buzzer=0.8;Shout=0.2|0.013436928|siren:0.8,shout:0.95
+83|2480|Smoke detector, smoke alarm=0.2;Buzzer=0.34;Shatter=0.8;Smoke detector, smoke alarm=0.2;Engine=0.35|0.015|
+83|2960|Smoke detector, smoke alarm=0.0;Buzzer=0.79;Shatter=0.5;Screaming=0.5;Motor vehicle (road)=0.79|0.018|glass_break:0.8
+83|3960|Smoke detector, smoke alarm=0.5;Buzzer=0.79;Shatter=0.2;Screaming=0.34;Buzzer=0.95|0.027|alarm:0.95
+83|4440|Smoke detector, smoke alarm=0.5;Buzzer=0.2;Shatter=0.2;Engine=0.2;Shatter=0.79|0.0405|alarm:0.95,glass_break:0.79
+83|4920|Smoke detector, smoke alarm=0.0;Buzzer=0.95;Shatter=0.35;Buzzer=0.36;Vehicle horn, car horn, honking=0.79|0.0486|alarm:0.95,glass_break:0.79
+83|5400|Smoke detector, smoke alarm=0.0;Buzzer=0.2;Shatter=0.8;Motor vehicle (road)=0.36;Engine=0.36|0.0486|glass_break:0.8
+83|6360|Smoke detector, smoke alarm=0.79;Buzzer=0.0;Shatter=0.34;Shatter=0.0;Motor vehicle (road)=0.35|0.0486|alarm:0.95
+83|6840|Smoke detector, smoke alarm=0.8;Buzzer=0.35;Shatter=0.95;Heavy engine (low frequency)=0.95;Vehicle horn, car horn, honking=0.2|0.0729|alarm:0.8,glass_break:0.95
+83|7320|Smoke detector, smoke alarm=0.0;Buzzer=0.95;Shatter=0.8;Screaming=0.79;Motor vehicle (road)=0.95|0.0729|alarm:0.95,glass_break:0.95
+83|7800|Smoke detector, smoke alarm=0.35;Buzzer=0.95;Shatter=0.95;Engine=0.0;Truck=0.8|0.10935|alarm:0.95,glass_break:0.95
+83|8280|Smoke detector, smoke alarm=0.34;Buzzer=0.2;Shatter=0.36;Car alarm=0.36;Buzzer=0.2|0.164025|glass_break:0.95
+83|8760|Smoke detector, smoke alarm=0.34;Buzzer=0.34;Shatter=0.2;Engine=0.0;Vehicle horn, car horn, honking=0.95|0.164025|horn:0.95
+83|9761|Smoke detector, smoke alarm=0.5;Buzzer=0.36;Shatter=0.95;Glass=0.5;Car alarm=0.5|0.164025|
+83|10721|Smoke detector, smoke alarm=0.5;Buzzer=0.2;Shatter=0.8;Motor vehicle (road)=0.79;Buzzer=0.35|0.098415|alarm:0.5,glass_break:0.95
+84|2480|Motor vehicle (road)=0.79;Screaming=0.34;Heavy engine (low frequency)=0.95;Smoke detector, smoke alarm=0.2;Vehicle horn, car horn, honking=0.0|0.01|
+84|3481|Motor vehicle (road)=0.5;Screaming=0.95;Heavy engine (low frequency)=0.35;Fire engine, fire truck (siren)=0.5;Car alarm=0.8|0.01|horn:0.8
+84|4481|Motor vehicle (road)=0.2;Screaming=0.0;Heavy engine (low frequency)=0.34;Buzzer=0.35;Speech=0.5|0.006|
+84|5441|Motor vehicle (road)=0.34;Screaming=0.34;Heavy engine (low frequency)=0.8;Truck=0.5;Engine=0.8|0.006|
+84|5921|Motor vehicle (road)=0.95;Screaming=0.34;Heavy engine (low frequency)=0.0;Siren=0.36;Vehicle horn, car horn, honking=0.36|0.006|
+84|6881|Motor vehicle (road)=0.5;Screaming=0.5;Heavy engine (low frequency)=0.36;Motor vehicle (road)=0.8;Smoke detector, smoke alarm=0.5|0.006|
+84|reset|||
+84|7361|Motor vehicle (road)=0.36;Screaming=0.35;Heavy engine (low frequency)=0.95;Glass=0.36;Screaming=0.8|0.006|
+84|7841|Motor vehicle (road)=0.79;Screaming=0.35;Heavy engine (low frequency)=0.5;Speech=0.8;Shout=0.5|0.006|shout:0.8
+84|8321|Motor vehicle (road)=0.0;Screaming=0.34;Heavy engine (low frequency)=0.5;Glass=0.2;Fire engine, fire truck (siren)=0.0|0.012|
+84|reset|||
+84|9281|Motor vehicle (road)=0.34;Screaming=0.35;Heavy engine (low frequency)=0.36;Smoke detector, smoke alarm=0.34;Engine=0.0|0.012|
+84|9761|Motor vehicle (road)=0.8;Screaming=0.34;Heavy engine (low frequency)=0.79;Heavy engine (low frequency)=0.35;Speech=0.2|0.012|
+84|10762|Motor vehicle (road)=0.79;Screaming=0.95;Heavy engine (low frequency)=0.8;Glass=0.5;Buzzer=0.34|0.0072|
+84|11242|Motor vehicle (road)=0.0;Screaming=0.79;Heavy engine (low frequency)=0.2;Siren=0.36;Motor vehicle (road)=0.2|0.0144|shout:0.95
+84|reset|||
+84|11722|Motor vehicle (road)=0.2;Screaming=0.2;Heavy engine (low frequency)=0.79;Car alarm=0.36;Buzzer=0.5|0.0216|
+85|3001|Shatter=0.2;Shout=0.2;Motor vehicle (road)=0.8;Motor vehicle (road)=0.36;Glass=0.79|0.0015|
+85|4001|Shatter=0.95;Shout=0.36;Motor vehicle (road)=0.95;Speech=0.2;Shout=0.95|0.0009|glass_break:0.95
+85|4481|Shatter=0.36;Shout=0.5;Motor vehicle (road)=0.95;Car alarm=0.5;Fire engine, fire truck (siren)=0.95|0.00135|shout:0.95,glass_break:0.95
+85|4961|Shatter=0.95;Shout=0.95;Motor vehicle (road)=0.79;Vehicle horn, car horn, honking=0.8;Smoke detector, smoke alarm=0.34|0.00135|horn:0.8,shout:0.95,glass_break:0.95
+85|5441|Shatter=0.8;Shout=0.79;Motor vehicle (road)=0.2;Smoke detector, smoke alarm=0.34;Motor vehicle (road)=0.79|0.00135|shout:0.95,glass_break:0.95
+85|6442|Shatter=0.8;Shout=0.0;Motor vehicle (road)=0.36;Siren=0.95;Buzzer=0.2|0.00162|
+85|6922|Shatter=0.8;Shout=0.5;Motor vehicle (road)=0.35;Truck=0.35;Shatter=0.35|0.00243|glass_break:0.8
+85|7402|Shatter=0.35;Shout=0.5;Motor vehicle (road)=0.34;Heavy engine (low frequency)=0.34;Vehicle horn, car horn, honking=0.8|0.002916|horn:0.8,shout:0.5,glass_break:0.8
+85|7882|Shatter=0.5;Shout=0.35;Motor vehicle (road)=0.2;Heavy engine (low frequency)=0.2;Shatter=0.34|0.005832|shout:0.5,glass_break:0.8
+85|8842|Shatter=0.79;Shout=0.34;Motor vehicle (road)=0.36;Speech=0.79;Car alarm=0.35|0.008748|horn:0.8,glass_break:0.79
+85|9322|Shatter=0.5;Shout=0.8;Motor vehicle (road)=0.79;Shout=0.35;Car alarm=0.0|0.017496|shout:0.8,glass_break:0.79,engine_intensifying:0.79
+85|10282|Shatter=0.95;Shout=0.79;Motor vehicle (road)=0.5;Heavy engine (low frequency)=0.79;Siren=0.5|0.017496|shout:0.8,glass_break:0.95,engine_intensifying:0.79
+85|10762|Shatter=0.0;Shout=0.0;Motor vehicle (road)=0.35;Vehicle horn, car horn, honking=0.36;Car alarm=0.5|0.017496|engine_intensifying:0.79
+85|11242|Shatter=0.5;Shout=0.35;Motor vehicle (road)=0.95;Buzzer=0.79;Car alarm=0.35|0.017496|horn:0.5,shout:0.79,glass_break:0.95
+86|2480|Speech=0.35;Motor vehicle (road)=0.8;Glass=0.36;Screaming=0.35;Truck=0.95|0.01|
+86|3481|Speech=0.95;Motor vehicle (road)=0.95;Glass=0.36;Buzzer=0.0;Shatter=0.8|0.01|
+86|4482|Speech=0.95;Motor vehicle (road)=0.34;Glass=0.34;Fire engine, fire truck (siren)=0.5;Speech=0.8|0.012|
+86|4962|Speech=0.79;Motor vehicle (road)=0.5;Glass=0.34;Buzzer=0.34;Vehicle horn, car horn, honking=0.95|0.018|horn:0.95
+86|5442|Speech=0.8;Motor vehicle (road)=0.5;Glass=0.79;Truck=0.2;Engine=0.0|0.036|
+86|5922|Speech=0.95;Motor vehicle (road)=0.95;Glass=0.2;Vehicle horn, car horn, honking=0.35;Siren=0.79|0.0216|horn:0.95
+86|6402|Speech=0.79;Motor vehicle (road)=0.0;Glass=0.79;Glass=0.2;Smoke detector, smoke alarm=0.79|0.02592|glass_break:0.79
+86|6882|Speech=0.36;Motor vehicle (road)=0.79;Glass=0.79;Engine=0.79;Heavy engine (low frequency)=0.2|0.02592|glass_break:0.79
+86|reset|||
+86|7362|Speech=0.0;Motor vehicle (road)=0.35;Glass=0.36;Speech=0.35;Engine=0.0|0.05184|
+86|8322|Speech=0.36;Motor vehicle (road)=0.79;Glass=0.36;Fire engine, fire truck (siren)=0.8;Car alarm=0.0|0.05184|glass_break:0.36
+86|9282|Speech=0.0;Motor vehicle (road)=0.95;Glass=0.95;Fire engine, fire truck (siren)=0.5;Glass=0.5|0.05184|siren:0.8,glass_break:0.95
+86|9762|Speech=0.35;Motor vehicle (road)=0.95;Glass=0.8;Shout=0.79;Fire engine, fire truck (siren)=0.35|0.05184|siren:0.8,glass_break:0.95
+86|10722|Speech=0.2;Motor vehicle (road)=0.8;Glass=0.5;Vehicle horn, car horn, honking=0.36;Engine=0.8|0.07776|glass_break:0.95
+86|11682|Speech=0.36;Motor vehicle (road)=0.79;Glass=0.35;Buzzer=0.8;Heavy engine (low frequency)=0.35|0.11664|glass_break:0.8,engine_intensifying:0.95
+87|2480|Smoke detector, smoke alarm=0.2;Speech=0.36;Motor vehicle (road)=0.79;Shatter=0.36;Screaming=0.95|0.0015|
+87|3481|Smoke detector, smoke alarm=0.0;Speech=0.95;Motor vehicle (road)=0.95;Fire engine, fire truck (siren)=0.34;Shout=0.5|0.00225|
+87|4441|Smoke detector, smoke alarm=0.95;Speech=0.8;Motor vehicle (road)=0.2;Fire engine, fire truck (siren)=0.36;Screaming=0.36|0.0027|shout:0.5
+87|4921|Smoke detector, smoke alarm=0.36;Speech=0.36;Motor vehicle (road)=0.36;Heavy engine (low frequency)=0.34;Shout=0.34|0.0027|alarm:0.95
+87|5401|Smoke detector, smoke alarm=0.79;Speech=0.95;Motor vehicle (road)=0.2;Buzzer=0.79;Engine=0.2|0.00405|alarm:0.95
+87|5881|Smoke detector, smoke alarm=0.0;Speech=0.2;Motor vehicle (road)=0.35;Shout=0.34;Shatter=0.36|0.00405|
+87|6881|Smoke detector, smoke alarm=0.5;Speech=0.0;Motor vehicle (road)=0.36;Motor vehicle (road)=0.36;Shatter=0.0|0.006075|alarm:0.79,engine_intensifying:0.36
+87|7361|Smoke detector, smoke alarm=0.2;Speech=0.95;Motor vehicle (road)=0.2;Buzzer=0.34;Shatter=0.5|0.006075|glass_break:0.5
+87|7841|Smoke detector, smoke alarm=0.34;Speech=0.79;Motor vehicle (road)=0.79;Speech=0.0;Smoke detector, smoke alarm=0.2|0.003645|
+87|8321|Smoke detector, smoke alarm=0.95;Speech=0.2;Motor vehicle (road)=0.36;Motor vehicle (road)=0.2;Speech=0.35|0.003645|
+87|8801|Smoke detector, smoke alarm=0.95;Speech=0.79;Motor vehicle (road)=0.36;Shatter=0.0;Heavy engine (low frequency)=0.35|0.003645|alarm:0.95
+87|9281|Smoke detector, smoke alarm=0.34;Speech=0.95;Motor vehicle (road)=0.35;Truck=0.2;Motor vehicle (road)=0.2|0.0054675|
+87|9761|Smoke detector, smoke alarm=0.79;Speech=0.79;Motor vehicle (road)=0.8;Shout=0.35;Siren=0.79|0.0054675|alarm:0.95
+87|10762|Smoke detector, smoke alarm=0.35;Speech=0.95;Motor vehicle (road)=0.34;Shatter=0.95;Screaming=0.5|0.0032805|
+88|2480|Engine=0.35;Speech=0.5;Fire engine, fire truck (siren)=0.34;Screaming=0.2;Heavy engine (low frequency)=0.36|0.02|
+88|reset|||
+88|3440|Engine=0.5;Speech=0.36;Fire engine, fire truck (siren)=0.79;Shout=0.36;Smoke detector, smoke alarm=0.34|0.024|
+88|reset|||
+88|3920|Engine=0.36;Speech=0.79;Fire engine, fire truck (siren)=0.5;Glass=0.8;Speech=0.95|0.0144|
+88|4880|Engine=0.2;Speech=0.35;Fire engine, fire truck (siren)=0.8;Fire engine, fire truck (siren)=0.36;Engine=0.79|0.00864|siren:0.8
+88|5881|Engine=0.8;Speech=0.5;Fire engine, fire truck (siren)=0.34;Heavy engine (low frequency)=0.34;Smoke detector, smoke alarm=0.36|0.005184|
+88|6841|Engine=0.36;Speech=0.95;Fire engine, fire truck (siren)=0.34;Screaming=0.0;Speech=0.36|0.0062208|
+88|7842|Engine=0.5;Speech=0.79;Fire engine, fire truck (siren)=0.79;Engine=0.34;Truck=0.35|0.00746496|
+88|8802|Engine=0.34;Speech=0.95;Fire engine, fire truck (siren)=0.2;Vehicle horn, car horn, honking=0.35;Screaming=0.34|0.00746496|
+88|9282|Engine=0.95;Speech=0.79;Fire engine, fire truck (siren)=0.95;Shout=0.8;Motor vehicle (road)=0.36|0.004478976|siren:0.95
+88|10242|Engine=0.34;Speech=0.34;Fire engine, fire truck (siren)=0.36;Screaming=0.35;Fire engine, fire truck (siren)=0.0|0.004478976|siren:0.95,shout:0.8
+88|11242|Engine=0.36;Speech=0.5;Fire engine, fire truck (siren)=0.2;Truck=0.2;Glass=0.95|0.004478976|
+88|reset|||
+88|11722|Engine=0.95;Speech=0.5;Fire engine, fire truck (siren)=0.79;Vehicle horn, car horn, honking=0.0;Screaming=0.5|0.008957952|
+88|12202|Engine=0.79;Speech=0.95;Fire engine, fire truck (siren)=0.79;Motor vehicle (road)=0.5;Screaming=0.5|0.005374771|siren:0.79,shout:0.5
+88|12682|Engine=0.34;Speech=0.2;Fire engine, fire truck (siren)=0.2;Heavy engine (low frequency)=0.79;Shout=0.35|0.005374771|shout:0.5
+89|2480|Screaming=0.95;Vehicle horn, car horn, honking=0.8;Engine=0.0;Glass=0.95;Shatter=0.0|0.002|horn:0.8
+89|2960|Screaming=0.0;Vehicle horn, car horn, honking=0.95;Engine=0.79;Heavy engine (low frequency)=0.95;Smoke detector, smoke alarm=0.5|0.003|horn:0.95
+89|3920|Screaming=0.0;Vehicle horn, car horn, honking=0.36;Engine=0.0;Engine=0.79;Vehicle horn, car horn, honking=0.5|0.003|horn:0.95
+89|4921|Screaming=0.35;Vehicle horn, car horn, honking=0.34;Engine=0.2;Speech=0.8;Car alarm=0.5|0.0045|
+89|reset|||
+89|5921|Screaming=0.79;Vehicle horn, car horn, honking=0.95;Engine=0.36;Speech=0.8;Smoke detector, smoke alarm=0.35|0.0045|horn:0.95
+89|reset|||
+89|6401|Screaming=0.36;Vehicle horn, car horn, honking=0.95;Engine=0.34;Glass=0.36;Smoke detector, smoke alarm=0.79|0.0045|horn:0.95
+89|6881|Screaming=0.5;Vehicle horn, car horn, honking=0.36;Engine=0.35;Buzzer=0.35;Speech=0.2|0.0027|horn:0.95,alarm:0.79,shout:0.5
+89|7361|Screaming=0.2;Vehicle horn, car horn, honking=0.2;Engine=0.79;Screaming=0.34;Buzzer=0.8|0.0027|alarm:0.8
+89|7841|Screaming=0.8;Vehicle horn, car horn, honking=0.35;Engine=0.8;Shatter=0.2;Smoke detector, smoke alarm=0.2|0.00162|horn:0.36,shout:0.8
+89|8321|Screaming=0.0;Vehicle horn, car horn, honking=0.5;Engine=0.2;Shatter=0.36;Heavy engine (low frequency)=0.2|0.00162|horn:0.5
+89|9281|Screaming=0.95;Vehicle horn, car horn, honking=0.5;Engine=0.35;Motor vehicle (road)=0.79;Glass=0.35|0.00162|horn:0.5,shout:0.95,glass_break:0.36
+89|9761|Screaming=0.35;Vehicle horn, car horn, honking=0.34;Engine=0.34;Motor vehicle (road)=0.8;Screaming=0.5|0.00324|shout:0.95,engine_intensifying:0.8
+89|10762|Screaming=0.79;Vehicle horn, car horn, honking=0.8;Engine=0.79;Glass=0.35;Truck=0.35|0.00324|horn:0.8
+89|11242|Screaming=0.5;Vehicle horn, car horn, honking=0.36;Engine=0.5;Car alarm=0.2;Speech=0.36|0.001944|horn:0.8,shout:0.79
+90|2480|Vehicle horn, car horn, honking=0.35;Engine=0.5;Shout=0.95;Fire engine, fire truck (siren)=0.35;Smoke detector, smoke alarm=0.35|0.0006|
+90|reset|||
+90|2960|Vehicle horn, car horn, honking=0.5;Engine=0.8;Shout=0.35;Smoke detector, smoke alarm=0.0;Speech=0.5|0.00072|
+90|3440|Vehicle horn, car horn, honking=0.36;Engine=0.2;Shout=0.79;Smoke detector, smoke alarm=0.5;Motor vehicle (road)=0.95|0.000864|horn:0.5,shout:0.79
+90|4441|Vehicle horn, car horn, honking=0.36;Engine=0.95;Shout=0.5;Heavy engine (low frequency)=0.8;Motor vehicle (road)=0.34|0.000864|
+90|4921|Vehicle horn, car horn, honking=0.34;Engine=0.36;Shout=0.79;Engine=0.36;Speech=0.34|0.000864|shout:0.79
+90|5922|Vehicle horn, car horn, honking=0.5;Engine=0.36;Shout=0.8;Screaming=0.79;Speech=0.2|0.001296|
+90|6402|Vehicle horn, car horn, honking=0.79;Engine=0.34;Shout=0.5;Engine=0.95;Shatter=0.35|0.001296|horn:0.79,shout:0.8
+90|6882|Vehicle horn, car horn, honking=0.95;Engine=0.34;Shout=0.79;Vehicle horn, car horn, honking=0.0;Screaming=0.79|0.001944|horn:0.95,shout:0.8
+90|7883|Vehicle horn, car horn, honking=0.34;Engine=0.95;Shout=0.34;Motor vehicle (road)=0.8;Truck=0.5|0.002916|
+90|8363|Vehicle horn, car horn, honking=0.95;Engine=0.2;Shout=0.2;Motor vehicle (road)=0.79;Vehicle horn, car horn, honking=0.79|0.004374|horn:0.95
+90|9364|Vehicle horn, car horn, honking=0.35;Engine=0.95;Shout=0.34;Shatter=0.8;Engine=0.2|0.006561|
+90|9844|Vehicle horn, car horn, honking=0.79;Engine=0.2;Shout=0.35;Car alarm=0.34;Engine=0.35|0.0078732|horn:0.79
+90|10324|Vehicle horn, car horn, honking=0.36;Engine=0.8;Shout=0.2;Heavy engine (low frequency)=0.8;Truck=0.36|0.0078732|horn:0.79
+90|10804|Vehicle horn, car horn, honking=0.5;Engine=0.5;Shout=0.5;Smoke detector, smoke alarm=0.34;Truck=0.34|0.00944784|horn:0.79,shout:0.5
+91|3000|Fire engine, fire truck (siren)=0.0;Car alarm=0.95;Glass=0.95;Car alarm=0.0;Smoke detector, smoke alarm=0.36|0.01|horn:0.95
+91|3480|Fire engine, fire truck (siren)=0.0;Car alarm=0.0;Glass=0.35;Siren=0.8;Screaming=0.0|0.01|glass_break:0.95
+91|4481|Fire engine, fire truck (siren)=0.8;Car alarm=0.5;Glass=0.35;Speech=0.36;Engine=0.0|0.01|
+91|4961|Fire engine, fire truck (siren)=0.34;Car alarm=0.8;Glass=0.95;Heavy engine (low frequency)=0.2;Shatter=0.36|0.02|horn:0.8,glass_break:0.95
+91|5441|Fire engine, fire truck (siren)=0.36;Car alarm=0.8;Glass=0.35;Screaming=0.35;Engine=0.5|0.024|horn:0.8,siren:0.8,glass_break:0.95
+91|5921|Fire engine, fire truck (siren)=0.5;Car alarm=0.0;Glass=0.34;Truck=0.5;Car alarm=0.79|0.0288|horn:0.8,siren:0.5
+91|6922|Fire engine, fire truck (siren)=0.36;Car alarm=0.0;Glass=0.35;Car alarm=0.5;Glass=0.36|0.01728|
+91|7882|Fire engine, fire truck (siren)=0.0;Car alarm=0.2;Glass=0.34;Vehicle horn, car horn, honking=0.2;Heavy engine (low frequency)=0.36|0.010368|
+91|8882|Fire engine, fire truck (siren)=0.2;Car alarm=0.79;Glass=0.36;Buzzer=0.0;Smoke detector, smoke alarm=0.5|0.010368|horn:0.79,glass_break:0.36
+91|9882|Fire engine, fire truck (siren)=0.95;Car alarm=0.2;Glass=0.95;Motor vehicle (road)=0.5;Fire engine, fire truck (siren)=0.79|0.0124416|glass_break:0.95
+91|10362|Fire engine, fire truck (siren)=0.34;Car alarm=0.36;Glass=0.95;Engine=0.79;Glass=0.0|0.0124416|horn:0.79,glass_break:0.95
+91|10842|Fire engine, fire truck (siren)=0.36;Car alarm=0.79;Glass=0.2;Shatter=0.95;Car alarm=0.36|0.0186624|horn:0.79,siren:0.95,glass_break:0.95
+91|11322|Fire engine, fire truck (siren)=0.5;Car alarm=0.95;Glass=0.34;Speech=0.95;Car alarm=0.95|0.0279936|horn:0.95,siren:0.5
+91|11802|Fire engine, fire truck (siren)=0.36;Car alarm=0.36;Glass=0.95;Engine=0.0;Vehicle horn, car horn, honking=0.0|0.0279936|horn:0.95,siren:0.5,glass_break:0.95
+92|2480|Engine=0.5;Heavy engine (low frequency)=0.79;Smoke detector, smoke alarm=0.34;Screaming=0.5;Shout=0.2|0.01|
+92|3481|Engine=0.95;Heavy engine (low frequency)=0.79;Smoke detector, smoke alarm=0.95;Shatter=0.8;Screaming=0.35|0.015|
+92|3961|Engine=0.79;Heavy engine (low frequency)=0.5;Smoke detector, smoke alarm=0.35;Heavy engine (low frequency)=0.8;Car alarm=0.36|0.03|alarm:0.95
+92|4441|Engine=0.95;Heavy engine (low frequency)=0.95;Smoke detector, smoke alarm=0.0;Siren=0.35;Heavy engine (low frequency)=0.0|0.018|
+92|5401|Engine=0.5;Heavy engine (low frequency)=0.79;Smoke detector, smoke alarm=0.79;Fire engine, fire truck (siren)=0.8;Smoke detector, smoke alarm=0.35|0.036|siren:0.8,alarm:0.79,engine_intensifying:0.95
+92|5881|Engine=0.5;Heavy engine (low frequency)=0.8;Smoke detector, smoke alarm=0.2;Shout=0.5;Truck=0.8|0.054|
+92|6361|Engine=0.36;Heavy engine (low frequency)=0.34;Smoke detector, smoke alarm=0.95;Siren=0.0;Buzzer=0.95|0.081|alarm:0.95,engine_intensifying:0.8
+92|7362|Engine=0.34;Heavy engine (low frequency)=0.2;Smoke detector, smoke alarm=0.2;Shatter=0.8;Car alarm=0.0|0.1215|
+92|7842|Engine=0.34;Heavy engine (low frequency)=0.5;Smoke detector, smoke alarm=0.34;Smoke detector, smoke alarm=0.0;Speech=0.35|0.1458|
+92|reset|||
+92|8322|Engine=0.2;Heavy engine (low frequency)=0.79;Smoke detector, smoke alarm=0.79;Truck=0.5;Shout=0.79|0.08748|
+92|8802|Engine=0.34;Heavy engine (low frequency)=0.0;Smoke detector, smoke alarm=0.5;Shout=0.5;Siren=0.5|0.13122|alarm:0.79,shout:0.79
+92|9282|Engine=0.35;Heavy engine (low frequency)=0.8;Smoke detector, smoke alarm=0.2;Screaming=0.8;Engine=0.0|0.157464|shout:0.8
+92|9762|Engine=0.35;Heavy engine (low frequency)=0.5;Smoke detector, smoke alarm=0.2;Shout=0.34;Heavy engine (low frequency)=0.36|0.157464|
+92|10242|Engine=0.34;Heavy engine (low frequency)=0.79;Smoke detector, smoke alarm=0.79;Screaming=0.35;Shout=0.0|0.314928|shout:0.8,engine_intensifying:0.8
+93|2960|Shout=0.36;Glass=0.34;Speech=0.95;Shout=0.0;Fire engine, fire truck (siren)=0.35|0.001|
+93|3960|Shout=0.95;Glass=0.79;Speech=0.95;Motor vehicle (road)=0.95;Glass=0.0|0.002|shout:0.95
+93|4440|Shout=0.5;Glass=0.34;Speech=0.95;Speech=0.34;Smoke detector, smoke alarm=0.2|0.004|shout:0.95
+93|4920|Shout=0.95;Glass=0.8;Speech=0.35;Truck=0.5;Shout=0.8|0.0024|shout:0.95,glass_break:0.8
+93|5400|Shout=0.34;Glass=0.2;Speech=0.8;Siren=0.34;Speech=0.34|0.00144|
+93|5880|Shout=0.34;Glass=0.34;Speech=0.36;Vehicle horn, car horn, honking=0.2;Glass=0.36|0.00144|glass_break:0.8
+93|6880|Shout=0.34;Glass=0.0;Speech=0.34;Buzzer=0.79;Truck=0.8|0.000864|
+93|7840|Shout=0.5;Glass=0.36;Speech=0.79;Fire engine, fire truck (siren)=0.34;Siren=0.5|0.0010368|glass_break:0.36
+93|8840|Shout=0.35;Glass=0.2;Speech=0.79;Fire engine, fire truck (siren)=0.95;Vehicle horn, car horn, honking=0.79|0.0020736|siren:0.95,shout:0.5
+93|9840|Shout=0.79;Glass=0.95;Speech=0.2;Heavy engine (low frequency)=0.8;Screaming=0.36|0.00124416|shout:0.79,glass_break:0.95
+93|10320|Shout=0.0;Glass=0.35;Speech=0.35;Heavy engine (low frequency)=0.35;Shatter=0.5|0.00186624|glass_break:0.95
+93|10800|Shout=0.5;Glass=0.35;Speech=0.35;Truck=0.2;Glass=0.79|0.00373248|shout:0.79,glass_break:0.95
+93|11800|Shout=0.35;Glass=0.34;Speech=0.2;Speech=0.0;Shout=0.0|0.00373248|shout:0.5
+93|12280|Shout=0.2;Glass=0.5;Speech=0.8;Shout=0.0;Vehicle horn, car horn, honking=0.5|0.004478976|glass_break:0.79
+94|2480|Heavy engine (low frequency)=0.2;Fire engine, fire truck (siren)=0.79;Shatter=0.36;Glass=0.95;Motor vehicle (road)=0.95|0.001|
+94|2960|Heavy engine (low frequency)=0.79;Fire engine, fire truck (siren)=0.95;Shatter=0.35;Smoke detector, smoke alarm=0.79;Speech=0.79|0.0012|siren:0.95,glass_break:0.95
+94|3961|Heavy engine (low frequency)=0.36;Fire engine, fire truck (siren)=0.95;Shatter=0.35;Siren=0.79;Glass=0.35|0.0018|
+94|4921|Heavy engine (low frequency)=0.36;Fire engine, fire truck (siren)=0.36;Shatter=0.95;Glass=0.5;Vehicle horn, car horn, honking=0.0|0.0036|siren:0.95,glass_break:0.95
+94|5922|Heavy engine (low frequency)=0.8;Fire engine, fire truck (siren)=0.35;Shatter=0.36;Vehicle horn, car horn, honking=0.79;Motor vehicle (road)=0.8|0.0036|
+94|6402|Heavy engine (low frequency)=0.35;Fire engine, fire truck (siren)=0.95;Shatter=0.36;Truck=0.0;Car alarm=0.8|0.0054|horn:0.8,siren:0.95,glass_break:0.36
+94|7362|Heavy engine (low frequency)=0.95;Fire engine, fire truck (siren)=0.95;Shatter=0.36;Heavy engine (low frequency)=0.34;Shout=0.35|0.0054|siren:0.95,glass_break:0.36
+94|7842|Heavy engine (low frequency)=0.8;Fire engine, fire truck (siren)=0.35;Shatter=0.0;Motor vehicle (road)=0.79;Fire engine, fire truck (siren)=0.5|0.0081|siren:0.95,engine_intensifying:0.95
+94|8322|Heavy engine (low frequency)=0.5;Fire engine, fire truck (siren)=0.79;Shatter=0.95;Heavy engine (low frequency)=0.8;Smoke detector, smoke alarm=0.95|0.0081|siren:0.95,glass_break:0.95
+94|9323|Heavy engine (low frequency)=0.36;Fire engine, fire truck (siren)=0.5;Shatter=0.2;Glass=0.79;Speech=0.0|0.01215|
+94|10324|Heavy engine (low frequency)=0.79;Fire engine, fire truck (siren)=0.79;Shatter=0.36;Truck=0.35;Siren=0.36|0.01215|
+94|10804|Heavy engine (low frequency)=0.35;Fire engine, fire truck (siren)=0.79;Shatter=0.5;Heavy engine (low frequency)=0.2;Buzzer=0.8|0.0243|siren:0.79,glass_break:0.5
+94|11284|Heavy engine (low frequency)=0.36;Fire engine, fire truck (siren)=0.36;Shatter=0.34;Truck=0.35;Fire engine, fire truck (siren)=0.0|0.0486|siren:0.79
+94|reset|||
+94|11764|Heavy engine (low frequency)=0.95;Fire engine, fire truck (siren)=0.2;Shatter=0.8;Smoke detector, smoke alarm=0.79;Buzzer=0.95|0.0729|
+95|3001|Glass=0.5;Smoke detector, smoke alarm=0.0;Car alarm=0.36;Shatter=0.5;Heavy engine (low frequency)=0.79|0.01|
+95|4001|Glass=0.8;Smoke detector, smoke alarm=0.35;Car alarm=0.35;Truck=0.35;Fire engine, fire truck (siren)=0.95|0.012|horn:0.36,glass_break:0.8
+95|4481|Glass=0.95;Smoke detector, smoke alarm=0.0;Car alarm=0.8;Screaming=0.8;Shatter=0.36|0.012|horn:0.8,glass_break:0.95
+95|4961|Glass=0.35;Smoke detector, smoke alarm=0.79;Car alarm=0.79;Screaming=0.5;Engine=0.95|0.0072|horn:0.8,alarm:0.79,shout:0.8,glass_break:0.95
+95|5441|Glass=0.8;Smoke detector, smoke alarm=0.34;Car alarm=0.8;Siren=0.8;Speech=0.0|0.00864|horn:0.8,glass_break:0.95
+95|5921|Glass=0.34;Smoke detector, smoke alarm=0.95;Car alarm=0.36;Heavy engine (low frequency)=0.35;Engine=0.2|0.00864|horn:0.8,alarm:0.95
+95|6401|Glass=0.34;Smoke detector, smoke alarm=0.2;Car alarm=0.5;Car alarm=0.95;Shout=0.35|0.010368|horn:0.95
+95|6881|Glass=0.79;Smoke detector, smoke alarm=0.34;Car alarm=0.8;Vehicle horn, car horn, honking=0.34;Siren=0.79|0.010368|horn:0.95
+95|7361|Glass=0.2;Smoke detector, smoke alarm=0.34;Car alarm=0.5;Glass=0.79;Vehicle horn, car horn, honking=0.35|0.0124416|horn:0.95,glass_break:0.79
+95|7841|Glass=0.35;Smoke detector, smoke alarm=0.34;Car alarm=0.34;Engine=0.36;Shout=0.34|0.0124416|glass_break:0.79
+95|8321|Glass=0.5;Smoke detector, smoke alarm=0.0;Car alarm=0.34;Buzzer=0.8;Siren=0.0|0.00746496|glass_break:0.79
+95|8801|Glass=0.0;Smoke detector, smoke alarm=0.35;Car alarm=0.0;Motor vehicle (road)=0.36;Vehicle horn, car horn, honking=0.36|0.008957952|alarm:0.8
+95|9281|Glass=0.2;Smoke detector, smoke alarm=0.35;Car alarm=0.0;Shatter=0.79;Vehicle horn, car horn, honking=0.34|0.017915905|alarm:0.8,glass_break:0.79
+95|10241|Glass=0.0;Smoke detector, smoke alarm=0.36;Car alarm=0.95;Siren=0.34;Speech=0.95|0.03583181|horn:0.95,alarm:0.36
+96|3000|Car alarm=0.79;Fire engine, fire truck (siren)=0.36;Shout=0.5;Shatter=0.0;Vehicle horn, car horn, honking=0.5|0.0015|
+96|3480|Car alarm=0.35;Fire engine, fire truck (siren)=0.95;Shout=0.36;Screaming=0.8;Car alarm=0.2|0.0018|horn:0.79,siren:0.95,shout:0.8
+96|3960|Car alarm=0.0;Fire engine, fire truck (siren)=0.79;Shout=0.5;Fire engine, fire truck (siren)=0.36;Motor vehicle (road)=0.36|0.00108|siren:0.95,shout:0.8
+96|4961|Car alarm=0.35;Fire engine, fire truck (siren)=0.79;Shout=0.36;Motor vehicle (road)=0.35;Shatter=0.36|0.000648|
+96|5441|Car alarm=0.35;Fire engine, fire truck (siren)=0.5;Shout=0.5;Heavy engine (low frequency)=0.79;Screaming=0.95|0.000648|horn:0.35,siren:0.79,shout:0.95
+96|5921|Car alarm=0.8;Fire engine, fire truck (siren)=0.79;Shout=0.35;Shatter=0.79;Shout=0.34|0.0003888|horn:0.8,siren:0.79,shout:0.95,glass_break:0.79
+96|6922|Car alarm=0.8;Fire engine, fire truck (siren)=0.95;Shout=0.34;Speech=0.95;Buzzer=0.79|0.0007776|horn:0.8
+96|7922|Car alarm=0.2;Fire engine, fire truck (siren)=0.5;Shout=0.5;Speech=0.2;Engine=0.36|0.00093312|siren:0.95
+96|8402|Car alarm=0.36;Fire engine, fire truck (siren)=0.0;Shout=0.8;Screaming=0.5;Speech=0.36|0.00139968|horn:0.8,shout:0.8
+96|9402|Car alarm=0.79;Fire engine, fire truck (siren)=0.5;Shout=0.8;Shatter=0.0;Speech=0.35|0.000839808|horn:0.79,siren:0.5,shout:0.8
+96|9882|Car alarm=0.34;Fire engine, fire truck (siren)=0.34;Shout=0.8;Heavy engine (low frequency)=0.5;Shatter=0.35|0.000839808|shout:0.8
+96|10362|Car alarm=0.8;Fire engine, fire truck (siren)=0.95;Shout=0.2;Truck=0.2;Motor vehicle (road)=0.34|0.000839808|horn:0.8,siren:0.95
+96|10842|Car alarm=0.34;Fire engine, fire truck (siren)=0.8;Shout=0.8;Shout=0.0;Vehicle horn, car horn, honking=0.5|0.0010077696|horn:0.8,siren:0.95,shout:0.8
+96|11322|Car alarm=0.79;Fire engine, fire truck (siren)=0.34;Shout=0.95;Vehicle horn, car horn, honking=0.2;Speech=0.5|0.0010077696|horn:0.8,shout:0.95
+97|2960|Screaming=0.8;Siren=0.5;Smoke detector, smoke alarm=0.95;Glass=0.5;Motor vehicle (road)=0.34|0.002|
+97|3960|Screaming=0.95;Siren=0.5;Smoke detector, smoke alarm=0.35;Motor vehicle (road)=0.5;Fire engine, fire truck (siren)=0.36|0.0012|siren:0.5,alarm:0.95,shout:0.95
+97|4440|Screaming=0.8;Siren=0.5;Smoke detector, smoke alarm=0.36;Truck=0.35;Smoke detector, smoke alarm=0.5|0.0012|siren:0.5,alarm:0.95,shout:0.95
+97|4920|Screaming=0.8;Siren=0.5;Smoke detector, smoke alarm=0.34;Car alarm=0.35;Shatter=0.5|0.0012|siren:0.5,shout:0.95
+97|5921|Screaming=0.5;Siren=0.2;Smoke detector, smoke alarm=0.79;Truck=0.8;Speech=0.8|0.0024|
+97|6401|Screaming=0.0;Siren=0.2;Smoke detector, smoke alarm=0.0;Smoke detector, smoke alarm=0.95;Motor vehicle (road)=0.36|0.0024|alarm:0.95
+97|6881|Screaming=0.95;Siren=0.5;Smoke detector, smoke alarm=0.8;Siren=0.5;Speech=0.34|0.00288|alarm:0.95,shout:0.95
+97|7361|Screaming=0.0;Siren=0.79;Smoke detector, smoke alarm=0.2;Speech=0.8;Glass=0.79|0.003456|siren:0.79
+97|8321|Screaming=0.35;Siren=0.95;Smoke detector, smoke alarm=0.36;Speech=0.5;Heavy engine (low frequency)=0.35|0.006912|siren:0.95,alarm:0.8,shout:0.95
+97|8801|Screaming=0.5;Siren=0.2;Smoke detector, smoke alarm=0.34;Car alarm=0.34;Smoke detector, smoke alarm=0.79|0.010368|alarm:0.79,shout:0.5
+97|9801|Screaming=0.8;Siren=0.34;Smoke detector, smoke alarm=0.35;Shout=0.79;Screaming=0.95|0.010368|alarm:0.79,shout:0.95
+97|10802|Screaming=0.79;Siren=0.2;Smoke detector, smoke alarm=0.5;Glass=0.5;Car alarm=0.5|0.0124416|
+97|11282|Screaming=0.95;Siren=0.5;Smoke detector, smoke alarm=0.34;Truck=0.79;Heavy engine (low frequency)=0.0|0.00746496|shout:0.95
+97|12283|Screaming=0.2;Siren=0.95;Smoke detector, smoke alarm=0.95;Vehicle horn, car horn, honking=0.0;Shatter=0.8|0.01119744|
+98|3001|Fire engine, fire truck (siren)=0.5;Shout=0.35;Engine=0.2;Shout=0.35;Car alarm=0.79|0.006|
+98|3481|Fire engine, fire truck (siren)=0.0;Shout=0.0;Engine=0.35;Car alarm=0.95;Smoke detector, smoke alarm=0.79|0.006|horn:0.95
+98|3961|Fire engine, fire truck (siren)=0.5;Shout=0.0;Engine=0.95;Shout=0.5;Glass=0.36|0.006|siren:0.5,shout:0.5
+98|4441|Fire engine, fire truck (siren)=0.0;Shout=0.95;Engine=0.36;Heavy engine (low frequency)=0.95;Shout=0.34|0.006|shout:0.95
+98|reset|||
+98|4921|Fire engine, fire truck (siren)=0.5;Shout=0.34;Engine=0.95;Truck=0.34;Shout=0.95|0.0072|
+98|5401|Fire engine, fire truck (siren)=0.8;Shout=0.95;Engine=0.34;Speech=0.95;Engine=0.34|0.0072|siren:0.8,shout:0.95
+98|5881|Fire engine, fire truck (siren)=0.79;Shout=0.35;Engine=0.34;Vehicle horn, car horn, honking=0.35;Shout=0.79|0.0144|siren:0.8,shout:0.95
+98|6361|Fire engine, fire truck (siren)=0.2;Shout=0.79;Engine=0.8;Shout=0.8;Car alarm=0.36|0.0288|horn:0.36,shout:0.95
+98|7361|Fire engine, fire truck (siren)=0.35;Shout=0.36;Engine=0.35;Buzzer=0.8;Glass=0.95|0.03456|siren:0.79,shout:0.8,engine_intensifying:0.8
+98|7841|Fire engine, fire truck (siren)=0.79;Shout=0.2;Engine=0.34;Screaming=0.36;Fire engine, fire truck (siren)=0.35|0.020736|siren:0.79,shout:0.8
+98|8841|Fire engine, fire truck (siren)=0.79;Shout=0.95;Engine=0.2;Car alarm=0.35;Vehicle horn, car horn, honking=0.8|0.031104|horn:0.8,siren:0.79,shout:0.95
+98|9841|Fire engine, fire truck (siren)=0.36;Shout=0.34;Engine=0.8;Motor vehicle (road)=0.8;Car alarm=0.34|0.031104|siren:0.79
+98|10321|Fire engine, fire truck (siren)=0.36;Shout=0.34;Engine=0.34;Car alarm=0.8;Truck=0.34|0.031104|horn:0.8,siren:0.79
+98|10801|Fire engine, fire truck (siren)=0.95;Shout=0.35;Engine=0.8;Engine=0.79;Motor vehicle (road)=0.2|0.031104|siren:0.95
+99|2480|Shout=0.95;Fire engine, fire truck (siren)=0.5;Engine=0.79;Screaming=0.35;Engine=0.95|0.0006|
+99|3481|Shout=0.35;Fire engine, fire truck (siren)=0.35;Engine=0.35;Fire engine, fire truck (siren)=0.8;Shatter=0.95|0.0012|
+99|3961|Shout=0.5;Fire engine, fire truck (siren)=0.0;Engine=0.95;Fire engine, fire truck (siren)=0.35;Vehicle horn, car horn, honking=0.35|0.0012|siren:0.8,shout:0.5
+99|4441|Shout=0.36;Fire engine, fire truck (siren)=0.36;Engine=0.35;Shatter=0.5;Siren=0.5|0.0012|siren:0.8,shout:0.5,glass_break:0.95
+99|4921|Shout=0.36;Fire engine, fire truck (siren)=0.95;Engine=0.95;Vehicle horn, car horn, honking=0.34;Shout=0.0|0.0012|siren:0.95,shout:0.5
+99|5401|Shout=0.79;Fire engine, fire truck (siren)=0.79;Engine=0.0;Car alarm=0.2;Fire engine, fire truck (siren)=0.2|0.0024|siren:0.95,shout:0.79
+99|5881|Shout=0.8;Fire engine, fire truck (siren)=0.34;Engine=0.79;Engine=0.8;Motor vehicle (road)=0.5|0.0024|shout:0.8,engine_intensifying:0.95
+99|6361|Shout=0.5;Fire engine, fire truck (siren)=0.5;Engine=0.36;Engine=0.5;Vehicle horn, car horn, honking=0.0|0.00288|siren:0.79,shout:0.8,engine_intensifying:0.8
+99|6841|Shout=0.95;Fire engine, fire truck (siren)=0.79;Engine=0.5;Engine=0.79;Screaming=0.36|0.003456|siren:0.79,shout:0.95,engine_intensifying:0.8
+99|7321|Shout=0.34;Fire engine, fire truck (siren)=0.5;Engine=0.95;Siren=0.36;Heavy engine (low frequency)=0.95|0.003456|siren:0.79
+99|8322|Shout=0.0;Fire engine, fire truck (siren)=0.35;Engine=0.2;Car alarm=0.0;Engine=0.5|0.005184|
+99|8802|Shout=0.34;Fire engine, fire truck (siren)=0.2;Engine=0.5;Vehicle horn, car horn, honking=0.35;Motor vehicle (road)=0.79|0.010368|
+99|9282|Shout=0.34;Fire engine, fire truck (siren)=0.79;Engine=0.0;Buzzer=0.0;Speech=0.5|0.0062208|siren:0.79
+99|9762|Shout=0.35;Fire engine, fire truck (siren)=0.0;Engine=0.36;Fire engine, fire truck (siren)=0.36;Glass=0.95|0.0062208|siren:0.79
+100|2480|Siren=0.79;Buzzer=0.36;Screaming=0.2;Fire engine, fire truck (siren)=0.5;Motor vehicle (road)=0.35|0.01|
+100|2960|Siren=0.35;Buzzer=0.0;Screaming=0.79;Buzzer=0.0;Screaming=0.0|0.02|siren:0.79
+100|3960|Siren=0.0;Buzzer=0.0;Screaming=0.0;Car alarm=0.35;Motor vehicle (road)=0.36|0.04|
+100|4440|Siren=0.34;Buzzer=0.2;Screaming=0.5;Glass=0.5;Vehicle horn, car horn, honking=0.0|0.024|shout:0.79
+100|4920|Siren=0.95;Buzzer=0.8;Screaming=0.8;Buzzer=0.36;Glass=0.79|0.048|shout:0.8,glass_break:0.79
+100|5400|Siren=0.8;Buzzer=0.95;Screaming=0.8;Car alarm=0.0;Screaming=0.34|0.048|siren:0.95,alarm:0.95,shout:0.8
+100|5880|Siren=0.2;Buzzer=0.35;Screaming=0.79;Siren=0.2;Screaming=0.35|0.096|alarm:0.95,shout:0.8
+100|6360|Siren=0.5;Buzzer=0.2;Screaming=0.95;Engine=0.79;Glass=0.79|0.1152|siren:0.8,shout:0.95
+100|6840|Siren=0.0;Buzzer=0.5;Screaming=0.2;Siren=0.95;Car alarm=0.79|0.2304|siren:0.95,alarm:0.5
+100|7800|Siren=0.8;Buzzer=0.5;Screaming=0.35;Glass=0.95;Smoke detector, smoke alarm=0.34|0.13824|siren:0.95,alarm:0.5,shout:0.95,glass_break:0.95
+100|8801|Siren=0.36;Buzzer=0.2;Screaming=0.8;Vehicle horn, car horn, honking=0.35;Motor vehicle (road)=0.79|0.082944|
+100|9281|Siren=0.79;Buzzer=0.5;Screaming=0.2;Smoke detector, smoke alarm=0.34;Car alarm=0.79|0.0995328|horn:0.79,siren:0.79
+100|9761|Siren=0.8;Buzzer=0.79;Screaming=0.95;Shout=0.8;Heavy engine (low frequency)=0.2|0.0995328|siren:0.8,alarm:0.79,shout:0.95
+100|10241|Siren=0.8;Buzzer=0.34;Screaming=0.5;Siren=0.2;Vehicle horn, car horn, honking=0.0|0.1990656|siren:0.8,shout:0.95
+101|2480|Heavy engine (low frequency)=0.36;Shout=0.34;Smoke detector, smoke alarm=0.2;Speech=0.95;Glass=0.79|0.0015|
+101|2960|Heavy engine (low frequency)=0.79;Shout=0.8;Smoke detector, smoke alarm=0.34;Vehicle horn, car horn, honking=0.0;Smoke detector, smoke alarm=0.34|0.0018|
+101|3960|Heavy engine (low frequency)=0.79;Shout=0.34;Smoke detector, smoke alarm=0.34;Smoke detector, smoke alarm=0.35;Car alarm=0.79|0.0036|
+101|4440|Heavy engine (low frequency)=0.79;Shout=0.0;Smoke detector, smoke alarm=0.5;Fire engine, fire truck (siren)=0.0;Engine=0.95|0.0036|alarm:0.5,engine_intensifying:0.95
+101|4920|Heavy engine (low frequency)=0.2;Shout=0.2;Smoke detector, smoke alarm=0.8;Vehicle horn, car horn, honking=0.0;Buzzer=0.35|0.00432|alarm:0.8
+101|5400|Heavy engine (low frequency)=0.2;Shout=0.5;Smoke detector, smoke alarm=0.34;Shout=0.8;Motor vehicle (road)=0.79|0.00864|engine_intensifying:0.95
+101|6360|Heavy engine (low frequency)=0.8;Shout=0.2;Smoke detector, smoke alarm=0.8;Speech=0.2;Motor vehicle (road)=0.2|0.005184|alarm:0.8
+101|reset|||
+101|6840|Heavy engine (low frequency)=0.8;Shout=0.36;Smoke detector, smoke alarm=0.95;Siren=0.79;Engine=0.0|0.010368|
+101|7320|Heavy engine (low frequency)=0.35;Shout=0.36;Smoke detector, smoke alarm=0.0;Car alarm=0.36;Engine=0.79|0.010368|shout:0.36
+101|8321|Heavy engine (low frequency)=0.36;Shout=0.5;Smoke detector, smoke alarm=0.35;Fire engine, fire truck (siren)=0.8;Vehicle horn, car horn, honking=0.5|0.010368|
+101|8801|Heavy engine (low frequency)=0.8;Shout=0.95;Smoke detector, smoke alarm=0.2;Smoke detector, smoke alarm=0.35;Heavy engine (low frequency)=0.34|0.0124416|alarm:0.35,shout:0.95
+101|9802|Heavy engine (low frequency)=0.36;Shout=0.2;Smoke detector, smoke alarm=0.34;Fire engine, fire truck (siren)=0.8;Shout=0.35|0.0248832|
+101|10282|Heavy engine (low frequency)=0.34;Shout=0.34;Smoke detector, smoke alarm=0.34;Engine=0.95;Smoke detector, smoke alarm=0.36|0.0497664|
+101|reset|||
+101|11283|Heavy engine (low frequency)=0.34;Shout=0.0;Smoke detector, smoke alarm=0.34;Motor vehicle (road)=0.8;Siren=0.0|0.0497664|
+102|2480|Screaming=0.2;Glass=0.34;Buzzer=0.2;Motor vehicle (road)=0.34;Car alarm=0.79|0.002|
+102|3440|Screaming=0.5;Glass=0.95;Buzzer=0.8;Screaming=0.2;Motor vehicle (road)=0.5|0.002|
+102|3920|Screaming=0.34;Glass=0.36;Buzzer=0.2;Siren=0.5;Screaming=0.8|0.004|shout:0.8,glass_break:0.95
+102|reset|||
+102|4400|Screaming=0.8;Glass=0.95;Buzzer=0.95;Buzzer=0.34;Siren=0.0|0.0024|
+102|4880|Screaming=0.5;Glass=0.0;Buzzer=0.2;Speech=0.8;Motor vehicle (road)=0.0|0.0048|shout:0.8
+102|5360|Screaming=0.8;Glass=0.2;Buzzer=0.34;Vehicle horn, car horn, honking=0.79;Car alarm=0.79|0.0048|shout:0.8
+102|6320|Screaming=0.5;Glass=0.95;Buzzer=0.35;Engine=0.35;Motor vehicle (road)=0.36|0.00576|shout:0.8
+102|7321|Screaming=0.2;Glass=0.0;Buzzer=0.36;Engine=0.0;Shatter=0.2|0.003456|
+102|7801|Screaming=0.36;Glass=0.0;Buzzer=0.5;Buzzer=0.36;Car alarm=0.0|0.003456|alarm:0.5
+102|8761|Screaming=0.79;Glass=0.2;Buzzer=0.8;Shatter=0.34;Screaming=0.79|0.0041472|alarm:0.8,shout:0.79
+102|9241|Screaming=0.0;Glass=0.8;Buzzer=0.79;Shatter=0.36;Engine=0.2|0.0062208|alarm:0.8
+102|9721|Screaming=0.79;Glass=0.35;Buzzer=0.35;Vehicle horn, car horn, honking=0.35;Screaming=0.34|0.00373248|alarm:0.8,shout:0.79,glass_break:0.8
+102|reset|||
+102|10201|Screaming=0.2;Glass=0.35;Buzzer=0.36;Smoke detector, smoke alarm=0.2;Buzzer=0.34|0.00373248|
+102|10681|Screaming=0.0;Glass=0.35;Buzzer=0.0;Speech=0.36;Screaming=0.95|0.00373248|glass_break:0.35
+103|2480|Screaming=0.36;Fire engine, fire truck (siren)=0.2;Shout=0.0;Vehicle horn, car horn, honking=0.8;Truck=0.36|0.0006|horn:0.8
+103|2960|Screaming=0.2;Fire engine, fire truck (siren)=0.2;Shout=0.36;Buzzer=0.36;Glass=0.36|0.0009|shout:0.36
+103|3960|Screaming=0.34;Fire engine, fire truck (siren)=0.34;Shout=0.35;Fire engine, fire truck (siren)=0.35;Screaming=0.95|0.00135|shout:0.95
+103|4920|Screaming=0.36;Fire engine, fire truck (siren)=0.79;Shout=0.8;Siren=0.34;Car alarm=0.34|0.00135|siren:0.79,shout:0.95
+103|5400|Screaming=0.2;Fire engine, fire truck (siren)=0.35;Shout=0.2;Shout=0.35;Speech=0.5|0.00135|siren:0.79,shout:0.95
+103|5880|Screaming=0.8;Fire engine, fire truck (siren)=0.2;Shout=0.5;Buzzer=0.34;Shout=0.35|0.00162|shout:0.8
+103|6360|Screaming=0.95;Fire engine, fire truck (siren)=0.35;Shout=0.0;Heavy engine (low frequency)=0.79;Truck=0.36|0.00243|siren:0.35,shout:0.95
+103|6840|Screaming=0.34;Fire engine, fire truck (siren)=0.79;Shout=0.2;Shout=0.5;Car alarm=0.5|0.00486|siren:0.79,shout:0.95
+103|7320|Screaming=0.2;Fire engine, fire truck (siren)=0.0;Shout=0.2;Screaming=0.0;Car alarm=0.0|0.002916|
+103|8280|Screaming=0.8;Fire engine, fire truck (siren)=0.95;Shout=0.8;Engine=0.36;Screaming=0.95|0.005832|siren:0.95,shout:0.95
+103|8760|Screaming=0.8;Fire engine, fire truck (siren)=0.0;Shout=0.8;Screaming=0.36;Shatter=0.79|0.0069984|shout:0.95
+103|9240|Screaming=0.95;Fire engine, fire truck (siren)=0.34;Shout=0.79;Car alarm=0.2;Shatter=0.36|0.0069984|shout:0.95,glass_break:0.79
+103|9720|Screaming=0.95;Fire engine, fire truck (siren)=0.2;Shout=0.95;Glass=0.0;Truck=0.79|0.0069984|shout:0.95
+103|10680|Screaming=0.36;Fire engine, fire truck (siren)=0.95;Shout=0.8;Siren=0.8;Motor vehicle (road)=0.79|0.0069984|shout:0.95
+104|2480|Car alarm=0.0;Truck=0.0;Siren=0.0;Shatter=0.2;Truck=0.34|0.001|
+104|2960|Car alarm=0.36;Truck=0.0;Siren=0.35;Heavy engine (low frequency)=0.2;Engine=0.2|0.0006|
+104|3440|Car alarm=0.79;Truck=0.95;Siren=0.79;Glass=0.95;Engine=0.5|0.0006|horn:0.79,siren:0.79
+104|4400|Car alarm=0.35;Truck=0.2;Siren=0.95;Truck=0.8;Speech=0.79|0.0006|horn:0.79,siren:0.95
+104|4880|Car alarm=0.95;Truck=0.34;Siren=0.8;Motor vehicle (road)=0.8;Car alarm=0.5|0.0006|horn:0.95,siren:0.95
+104|5881|Car alarm=0.0;Truck=0.79;Siren=0.2;Truck=0.79;Vehicle horn, car horn, honking=0.95|0.00036|horn:0.95
+104|6361|Car alarm=0.35;Truck=0.79;Siren=0.0;Shout=0.34;Shatter=0.2|0.00036|horn:0.95
+104|6841|Car alarm=0.35;Truck=0.79;Siren=0.95;Truck=0.79;Car alarm=0.79|0.00036|horn:0.95
+104|7321|Car alarm=0.79;Truck=0.2;Siren=0.2;Shatter=0.79;Motor vehicle (road)=0.36|0.000216|horn:0.79
+104|7801|Car alarm=0.95;Truck=0.34;Siren=0.34;Smoke detector, smoke alarm=0.95;Vehicle horn, car horn, honking=0.34|0.000216|horn:0.95
+104|8801|Car alarm=0.2;Truck=0.34;Siren=0.0;Shout=0.95;Speech=0.35|0.000216|
+104|9281|Car alarm=0.34;Truck=0.8;Siren=0.35;Buzzer=0.95;Fire engine, fire truck (siren)=0.8|0.0002592|alarm:0.95
+104|10282|Car alarm=0.2;Truck=0.0;Siren=0.5;Fire engine, fire truck (siren)=0.79;Vehicle horn, car horn, honking=0.5|0.0005184|
+104|10762|Car alarm=0.35;Truck=0.0;Siren=0.79;Speech=0.79;Heavy engine (low frequency)=0.8|0.0005184|horn:0.5,siren:0.79

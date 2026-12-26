@@ -220,6 +220,38 @@ class LiveSessionTest {
             assertEquals(0, s.snapshot().audioRestarts)
         }
     }
+    /** Pictures and sound together, 100 ms apart. Alerts are collected only when [pop] is set. */
+    private fun both(s: LiveSession, steps: Int, pop: Boolean = true): List<LiveAlert> {
+        val alerts = mutableListOf<LiveAlert>()
+        repeat(steps) {
+            now.addAndGet(100_000_000)
+            val start = frames; frames += 1600
+            s.audio(5, ShortArray(1600) { level }, 1600, start, frames, now.get())
+            s.frame(1, now.get(), 0, 640, 480, noise)
+            eventually("step processed") { s.idle() && s.snapshot().visionAgeMs == 0L }
+            if (pop) s.nextAlert(null)?.let(alerts::add)
+        }
+        return alerts
+    }
+    private fun List<LiveAlert>.seen() = filter { it.key != "horn:unknown" }.map { Triple(it.text, it.severity, it.key) }
+    @Test fun soundNeverChangesCameraAlerts() {
+        val alone = session().use { s -> s.cameraStart(1, 70.0, 55.0); both(s, 40) }
+        hornScore = 0.9f
+        val heard = session().use { s -> s.cameraStart(1, 70.0, 55.0); s.audioStart(5); both(s, 40) }
+        assertTrue(alone.isNotEmpty()); assertTrue(heard.any { it.key == "horn:unknown" })
+        assertEquals(alone.seen(), heard.seen())
+    }
+    @Test fun losingOneSenseKeepsTheWarningsOfTheOther() {
+        hornScore = 0.9f
+        for (lostSound in listOf(true, false)) session().use { s ->
+            s.cameraStart(1, 70.0, 55.0); s.audioStart(5)
+            both(s, 25, pop = false)
+            if (lostSound) s.audioStop() else s.cameraStop()
+            val kept = generateSequence { s.nextAlert(null) }.map { it.key }.toList()
+            assertEquals("sound lost: $lostSound, kept $kept", !lostSound, "horn:unknown" in kept)
+            assertEquals("sound lost: $lostSound, kept $kept", lostSound, kept.any { it != "horn:unknown" })
+        }
+    }
     @Test fun aHornIsHeardInTheGapBetweenTwoParts() {
         session().use { s ->
             s.audioStart(5); hornScore = 0.9f
