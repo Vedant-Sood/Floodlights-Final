@@ -268,6 +268,59 @@ class LiveSessionTest {
         }
     }
 
+    @Test fun framesAndAlertsAreCountedAndTimed() {
+        session().use { s ->
+            s.cameraStart(1, 70.0, 55.0)
+            val alert = show(s, 1, 8).single()
+            val stats = s.stats
+            assertEquals(8L, stats.offered.get()); assertEquals(8L, stats.processed.get())
+            assertEquals(0L, stats.skipped.get()); assertEquals(0L, stats.objectsRejected.get())
+            assertEquals(8, stats.objectWork.count()); assertEquals(20L, stats.objectAge.percentile(95))
+            assertTrue(stats.depthWork.count() > 0); assertEquals(stats.depthWork.count(), stats.depthAge.count())
+            assertEquals(1, stats.alertChosen.count()); assertEquals(20L, stats.alertChosen.max())
+            now.addAndGet(5_000_000)
+            s.started(alert, false); s.started(alert, true)
+            assertEquals(now.get() / 1_000_000 - alert.captureMs, stats.toneCall.max()); assertEquals(1, stats.speechCall.count())
+            s.announce(LiveAlert("Answer.", AlertSeverity.INFO, AlertVoice.ANSWER + ":1", now.get() / 1_000_000, Long.MAX_VALUE))
+            val answer = s.nextAlert(null)!!
+            s.started(answer, false); s.started(LiveAlert("Example.", AlertSeverity.WARNING, "example", 0, Long.MAX_VALUE), false)
+            assertEquals("only hazard alerts are timed", 1, stats.alertChosen.count()); assertEquals(1, stats.toneCall.count())
+        }
+    }
+    @Test fun busyStaleAndFailedFramesAreCounted() {
+        session().use { s ->
+            s.depthEnabled = false
+            assertTrue(s.wantsFrame())
+            s.cameraStart(1, 70.0, 55.0)
+            s.frame(1, -1, 0, 640, 480, noise)
+            val stuck = CountDownLatch(1); stall = stuck
+            s.frame(1, now.get() - 1, 0, 640, 480, noise)
+            eventually("model running") { waiting.get() == 1L }
+            assertFalse(s.wantsFrame())
+            s.frame(1, now.get() - 1, 0, 640, 480, noise)
+            now.addAndGet(2_000_000_000)
+            stall = null; stuck.countDown()
+            eventually("idle") { s.idle() }
+            val stats = s.stats
+            assertEquals("stale", 2L, stats.objectsRejected.get())
+            fail.set(true)
+            s.frame(1, now.get() - 1, 0, 640, 480, noise)
+            eventually("idle") { s.idle() }
+            assertEquals("failed", 3L, stats.objectsRejected.get())
+            assertEquals(2L, stats.skipped.get()); assertEquals(0L, stats.processed.get())
+            assertEquals(stats.offered.get(), stats.processed.get() + stats.skipped.get() + stats.objectsRejected.get())
+        }
+    }
+    @Test fun soundWindowsAreCountedAndANewSessionStartsEmpty() {
+        session().use { s ->
+            s.audioStart(5); hear(s, 5, 20)
+            assertTrue(s.stats.soundAccepted.get() > 0)
+            assertEquals(s.stats.soundAccepted.get().toInt(), s.stats.soundWork.count())
+            assertEquals(s.stats.soundWork.count(), s.stats.soundAge.count())
+        }
+        session().use { s -> assertEquals(0, s.stats.soundWork.count()) }
+    }
+
     private fun alert(key: String, severity: AlertSeverity, expires: Long = 9000, distance: Double? = null) =
         LiveAlert(key, severity, key, 0, expires, distance)
     @Test fun arbiterOrdersExpiresCoolsDownAndPreempts() {

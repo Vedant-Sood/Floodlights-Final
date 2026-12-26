@@ -41,6 +41,8 @@ class AlertVoice(
     private var settled = false
     private var held: LiveAlert? = null
     private val listener = AudioManager.OnAudioFocusChangeListener { change -> if (change < 0) stop() }
+    /** Told when a tone or speech was started, for timing only. */
+    var onStart: ((alert: LiveAlert, speech: Boolean) -> Unit)? = null
     /** Severity now playing, or null. */
     var playing: AlertSeverity? = null
         private set
@@ -98,25 +100,26 @@ class AlertVoice(
         val sound = if (quiet) null else try { tone.create(alert.earcon) } catch (_: RuntimeException) { null }
         current = sound
         val started = try { sound?.start() == true } catch (_: RuntimeException) { false }
+        if (started) onStart?.invoke(alert, false)
         if (!started && !quiet) onStatus("alert tones unavailable. Check the audio output.")
         val pause = if (started) alert.earcon.pcm16().size * 1000L / Earcon.RATE + 60 else 0
         handler.postDelayed({
             if (mine != token) return@postDelayed
             // The tone takes time; what it announces may be over by now.
             if (!quiet && SystemClock.elapsedRealtime() >= alert.expiresMs) { onStatus("alert was too old to speak after its tone."); stop() }
-            else speak(alert.text, mine)
+            else speak(alert, mine)
         }, pause)
         // A silent engine must not block later alerts.
         handler.postDelayed({ if (mine == token) stop() }, pause + 5000 + 90L * alert.text.length)
         return true
     }
 
-    private fun speak(text: String, mine: Long) {
+    private fun speak(alert: LiveAlert, mine: Long) {
         val speech = engine
         if (!voiceReady || speech == null) { handler.postDelayed({ finish(mine.toString()) }, 200); return }
-        if (speech.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), mine.toString()) != TextToSpeech.SUCCESS) {
+        if (speech.speak(alert.text, TextToSpeech.QUEUE_FLUSH, Bundle(), mine.toString()) != TextToSpeech.SUCCESS) {
             onStatus("speech output unavailable. Alert tones only."); finish(mine.toString())
-        }
+        } else onStart?.invoke(alert, true)
     }
 
     private fun finish(id: String?) { if (id == token.toString()) stop() }

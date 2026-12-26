@@ -84,6 +84,9 @@ class LivePanel(
     private val floorText: TextView
     private val soundsText: TextView
     private val results: TextView
+    private val measured: TextView
+    private var startMs = -1L
+    private var lastMeasured = 0L
     private val check: Button
     private val checkStatus: TextView
 
@@ -128,6 +131,7 @@ class LivePanel(
         ui.heading(settings, "Technical details", top = 24)
         val technical = ui.card(settings, 12)
         results = ui.text(technical, "No live results.", 16f, Ui.SOFT)
+        measured = ui.text(technical, "No measurements.", 16f, Ui.SOFT)
         check = ui.button(technical, "Run AI model check (generated picture and tone)").apply { setOnClickListener { runCheck() } }
         checkStatus = ui.status(technical, "AI model check not started.")
 
@@ -171,6 +175,8 @@ class LivePanel(
     private fun start() {
         val mine = ++run
         state = State.LOADING; failure = null
+        startMs = SystemClock.elapsedRealtime(); lastMeasured = 0
+        measured.text = "No measurements."
         paintToggle()
         say("Starting", "Loading the AI models.")
         loader.execute {
@@ -207,6 +213,7 @@ class LivePanel(
     private fun begin(opened: LiveSession, weights: LiveModelSet) {
         session = opened; active = weights; state = State.ON
         sensing.reset(); nextNoticeMs = 0
+        opened.stats.startMs = startMs; opened.stats.loadedMs = SystemClock.elapsedRealtime()
         opened.lookForSmall(wantSmall)
         updateRanger()
         if (cameraGeneration >= 0) opened.cameraStart(cameraGeneration, fov.first, fov.second)
@@ -235,6 +242,7 @@ class LivePanel(
         posture.stop()
         capture.setSink(null)
         voice?.stop(); long = null
+        measurements()?.let { put(measured, it) } // Kept on screen until the next start.
         session?.let { ended -> val weights = active; ended.close { weights?.close() } }
         // A spoken command may have started the microphone before the models loaded.
         host.stopSensors()
@@ -265,6 +273,7 @@ class LivePanel(
     private fun openVoice() {
         if (voice == null) voice = AlertVoice(context, handler, toneFactory, { session?.outputActive(it) },
             { if (speak.isChecked && allowed) speechStatus.text = "Spoken alerts: $it" })
+            .also { it.onStart = { alert, speech -> session?.started(alert, speech) } }
         if (speak.isChecked) speechStatus.text = if (allowed) "Spoken alerts: starting the speech engine." else "Spoken alerts: waiting for your permission."
     }
     private fun closeVoice() { voice?.close(); voice = null; speechStatus.text = "Spoken alerts: off." }
@@ -406,7 +415,10 @@ class LivePanel(
         put(results, render(shown, heat))
         renderRows(shown, heat)
         checkSensing(shown, heat, now)
+        if (now - lastMeasured >= 2000) { lastMeasured = now; measurements()?.let { put(measured, it) } }
     }
+    /** Numbers for this run, or null when Assist is not on. */
+    fun measurements(): String? = session?.stats?.summary(SystemClock.elapsedRealtime())
 
     private val sensing = SensingWatch()
     private var nextNoticeMs = 0L

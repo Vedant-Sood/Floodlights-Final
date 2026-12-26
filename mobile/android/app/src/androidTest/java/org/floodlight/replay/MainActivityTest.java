@@ -856,22 +856,60 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         shell("pm grant org.floodlight.replay android.permission.CAMERA");
         shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
         View root = activity.getWindow().getDecorView();
+        String before = device(activity);
+        long wall = SystemClock.elapsedRealtime(), cpu = android.os.Process.getElapsedCpuTime();
+        long startWall = wall, startCpu = cpu, lowest = Long.MAX_VALUE, highest = 0;
         click(root, "Start");
         waitForText(root, "Watching and listening");
         int samples = Math.min(60, Integer.parseInt(minutes)) * 4;
+        String[] measured = {null};
         for (int i = 1; i <= samples; i++) {
             SystemClock.sleep(15000);
             String shown = waitForStart(root, "Objects: ");
+            runTestOnUiThread(() -> measured[0] = activity.livePanel.measurements());
+            long wallNow = SystemClock.elapsedRealtime(), cpuNow = android.os.Process.getElapsedCpuTime();
+            long pss = android.os.Debug.getPss() / 1024;
+            lowest = Math.min(lowest, pss); highest = Math.max(highest, pss);
             Bundle report = new Bundle();
-            report.putString("endurance", i * 15 + " s, " + android.os.Debug.getPss() / 1024 + " MiB, " + batteryCelsius(activity) + " C, " +
-                    shown.substring(shown.indexOf("Timing: ")));
+            report.putString("endurance", i * 15 + " s, " + pss + " MiB, " + cores(cpuNow - cpu, wallNow - wall) + ", " +
+                    device(activity) + ", " + shown.substring(shown.indexOf("Timing: ")) + "\n" + measured[0]);
             getInstrumentation().sendStatus(0, report);
+            wall = wallNow; cpu = cpuNow;
             assertNotNull(findText(root, "Watching and listening"));
             assertFalse(shown, shown.contains("failed"));
         }
+        report("endurance_summary", "PSS " + lowest + " to " + highest + " MiB, " +
+                cores(android.os.Process.getElapsedCpuTime() - startCpu, SystemClock.elapsedRealtime() - startWall) +
+                "\nBefore: " + before + "\nAfter: " + device(activity) + "\n" + measured[0]);
         click(root, "Stop");
         waitForText(root, "Stopped");
         waitForText(root, "Microphone: stopped. Restart the check when ready.");
+    }
+
+    /** Includes the test's own work, which runs in the same process. */
+    private static String cores(long cpuMs, long wallMs) {
+        return String.format(java.util.Locale.US, "process CPU %.2f times wall time", (double) cpuMs / Math.max(1, wallMs));
+    }
+
+    private static String device(android.content.Context context) {
+        android.os.BatteryManager battery = (android.os.BatteryManager) context.getSystemService(android.content.Context.BATTERY_SERVICE);
+        Intent now = context.registerReceiver(null, new android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        int plugged = now == null ? -1 : now.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, -1);
+        float celsius = batteryCelsius(context);
+        String heat = Build.VERSION.SDK_INT < 29 ? "unavailable" : String.valueOf(
+                ((android.os.PowerManager) context.getSystemService(android.content.Context.POWER_SERVICE)).getCurrentThermalStatus());
+        return "battery " + reading(battery, android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY, " %") +
+                ", " + (plugged < 0 ? "power source unavailable" : plugged == 0 ? "on battery" : "plugged in") +
+                ", temperature " + (Float.isNaN(celsius) || celsius == 0 ? "unavailable" : celsius + " C") +
+                ", charge counter " + reading(battery, android.os.BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER, " uAh") +
+                ", current " + reading(battery, android.os.BatteryManager.BATTERY_PROPERTY_CURRENT_NOW, " uA") +
+                ", thermal status " + heat;
+    }
+
+    /** Phones give the lowest number, or zero, for readings they do not have. */
+    private static String reading(android.os.BatteryManager battery, int property, String unit) {
+        int value = battery == null ? Integer.MIN_VALUE : battery.getIntProperty(property);
+        return value == Integer.MIN_VALUE || value == 0 ? "unavailable" : value + unit;
     }
 
     private void command(MainActivity activity, String text) throws Throwable {
