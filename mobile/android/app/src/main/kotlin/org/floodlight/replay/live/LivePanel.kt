@@ -70,6 +70,7 @@ class LivePanel(
 
     private val settingsStore = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val toggle: Button
+    private val soundNote: TextView
     private val speak: Switch
     private val quiet: Switch
     /** True when Assist must not listen for sounds. Spoken commands still use the microphone. */
@@ -91,6 +92,7 @@ class LivePanel(
         val state = ui.card(assist)
         status = ui.status(state, OFF, 26f, 0).apply { setTextColor(Ui.TEXT); setTypeface(typeface, Typeface.BOLD) }
         note = ui.text(state, "Point the back camera ahead and start.", 17f, Ui.SOFT, top = 4)
+        soundNote = ui.text(state, "", 18f, bold = true, top = 8).apply { visibility = View.GONE }
         toggle = ui.button(assist, START, true, 16).apply {
             minimumHeight = ui.dp(104)
             setOnClickListener {
@@ -206,7 +208,7 @@ class LivePanel(
 
     private fun begin(opened: LiveSession, weights: LiveModelSet) {
         session = opened; active = weights; state = State.ON
-        sensing.reset(); nextNoticeMs = 0
+        sensing.reset(); nextNoticeMs = 0; outputs.reset(); voice?.refusals = 0; missed.clear()
         opened.lookForSmall(wantSmall)
         updateRanger()
         if (cameraGeneration >= 0) opened.cameraStart(cameraGeneration, fov.first, fov.second)
@@ -245,6 +247,7 @@ class LivePanel(
         say(title, detail)
         results.text = "No live results."
         idleRows()
+        outputs.reset(); showSound()
         showAlert(null)
     }
 
@@ -264,7 +267,7 @@ class LivePanel(
 
     private fun openVoice() {
         if (voice == null) voice = AlertVoice(context, handler, toneFactory, { session?.outputActive(it) },
-            { if (speak.isChecked && allowed) speechStatus.text = "Spoken alerts: $it" })
+            { if (speak.isChecked && allowed) put(speechStatus, "Spoken alerts: $it") }).also { it.onCut = ::cutOff }
         if (speak.isChecked) speechStatus.text = if (allowed) "Spoken alerts: starting the speech engine." else "Spoken alerts: waiting for your permission."
     }
     private fun closeVoice() { voice?.close(); voice = null; speechStatus.text = "Spoken alerts: off." }
@@ -360,8 +363,8 @@ class LivePanel(
     private var answers = 0L
     private var waiting: LiveAlert? = null
 
-    private var missed: String? = null
-    private var missedMs = 0L
+    /** When each alert that was not heard last vibrated. */
+    private val missed = mutableMapOf<String, Long>()
 
     /** Called several times a second while the screen is visible. */
     fun tick() {
@@ -380,14 +383,14 @@ class LivePanel(
                 showAlert(alert)
                 // A repeat only because the last one was not played does not vibrate again so soon.
                 val id = "${alert.key} ${alert.severity}"; val at = SystemClock.elapsedRealtime()
-                if (id != missed || at - missedMs >= alert.severity.cooldownMs) {
-                    missed = null; if (alert.severity == AlertSeverity.CRITICAL) buzz.stop() else buzz.warn()
+                if (at - (missed[id] ?: -alert.severity.cooldownMs) >= alert.severity.cooldownMs) {
+                    missed.remove(id); if (alert.severity == AlertSeverity.CRITICAL) buzz.stop() else buzz.warn()
                 }
                 val output = voice
                 if (speak.isChecked && allowed && output != null) {
                     if (before?.startsWith("${AlertVoice.ANSWER}$LONG:") == true) long?.interrupted()
-                    if (output.play(alert)) missed = null
-                    else { current.missed(alert); if (missed == null) { missed = id; missedMs = at } }
+                    if (output.play(alert)) missed.remove(id)
+                    else { current.missed(alert); missed.putIfAbsent(id, at) }
                 }
             } else if (!listening && voice?.play(alert) == false) long = null
         }
@@ -405,8 +408,45 @@ class LivePanel(
         val shown = current.snapshot()
         put(results, render(shown, heat))
         renderRows(shown, heat)
+        checkOutput(now)
         checkSensing(shown, heat, now)
     }
+
+    /** Lets a cut-off warning be offered again while it is fresh, without vibrating again. */
+    private fun cutOff(alert: LiveAlert) {
+        if (alert.key.startsWith("${AlertVoice.ANSWER}$LONG:")) { long?.interrupted(); return }
+        session?.missed(alert)
+        if (alert.severity != AlertSeverity.INFO) missed["${alert.key} ${alert.severity}"] = SystemClock.elapsedRealtime()
+    }
+
+    private val outputs = OutputWatch()
+    /** Tells the user when spoken warnings cannot be heard, by vibration because sound does not work then. */
+    private fun checkOutput(now: Long) {
+        val output = voice
+        val spoken = speak.isChecked && allowed && output != null
+        val notice = outputs.observe(now, OutputWatch.Output(spoken, output?.muted == true, output?.speaks,
+            output?.refusals ?: 0, output?.inCall == true, buzz.works))
+        showSound()
+        if (notice == null || listening || buzz.busy || (notice.aloud && (voice?.key != null || waiting != null))) return
+        // A tool that turned Assist on has its own words to say.
+        if (!spoken && borrowed) return
+        val reader = screenReader()
+        val heard = if (spoken) notice.aloud && output!!.play(LiveAlert(notice.text, AlertSeverity.INFO, SOUND, now, now + 10_000,
+                earcon = if (notice.fixed) Earcon.ACK else Earcon.DEGRADED))
+            else if (allowed && !reader) { if (voice == null) openVoice(); send(notice.text, 8000, SOUND); true } else false
+        if (notice.fixed && !heard) { outputs.failed(now); return }
+        lastSoundNotice = notice.text
+        if (!notice.fixed) buzz.unheard(notice.force)
+        if (!heard && reader) @Suppress("DEPRECATION") status.announceForAccessibility(notice.text)
+        outputs.said(notice, now)
+    }
+    private fun showSound() {
+        put(soundNote, outputs.showing.orEmpty())
+        soundNote.visibility = if (outputs.showing == null) View.GONE else View.VISIBLE
+    }
+    /** The latest message about whether warnings can be heard; for tests. */
+    var lastSoundNotice: String? = null
+        private set
 
     private val sensing = SensingWatch()
     private var nextNoticeMs = 0L
@@ -414,7 +454,7 @@ class LivePanel(
     /** Says when the camera, floor checks or microphone stop being useful. Hazard warnings go first. */
     private fun checkSensing(s: LiveSnapshot, heat: Int, now: Long) {
         val notice = sensing.observe(now, SensingWatch.sources(s, heat, cameraOnly)) ?: return
-        if (listening || voice?.key != null || waiting != null || now < nextNoticeMs) return
+        if (listening || buzz.busy || voice?.key != null || waiting != null || now < nextNoticeMs) return
         lastNotice = notice.text
         if (notice.limited) buzz.limited()
         val output = voice
@@ -473,10 +513,10 @@ class LivePanel(
         alertCard.background = ui.shape(color)
         alertLabel.setTextColor(if (alert == null) Ui.SOFT else Ui.INK)
         alertText.setTextColor(if (alert == null) Ui.TEXT else Ui.INK)
-        alertText.text = alert?.text ?: NO_ALERT
-        // With speech off, let a screen reader announce alerts instead.
+        // Without speech, let a screen reader announce alerts instead.
         alertText.accessibilityLiveRegion =
-            if (!speak.isChecked) View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE else View.ACCESSIBILITY_LIVE_REGION_NONE
+            if (!speak.isChecked || outputs.silent) View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE else View.ACCESSIBILITY_LIVE_REGION_NONE
+        alertText.text = alert?.text ?: NO_ALERT
     }
 
     private fun renderRows(s: LiveSnapshot, heat: Int) {
@@ -529,6 +569,7 @@ class LivePanel(
         const val SPEECH_OK = "speech-ok"
         const val LONG = "long"
         const val SENSING = "sensing"
+        const val SOUND = "sound"
         const val QUESTION = "To speak, Floodlight sends words to this phone's speech app, which is made by another company. " +
             "They include text it reads from pages and signs, and what it heard you say. Floodlight has no internet access, but it cannot check what the speech app does. " +
             "Choose Allow or Do not allow. You can change this later with the Speak alerts switch."

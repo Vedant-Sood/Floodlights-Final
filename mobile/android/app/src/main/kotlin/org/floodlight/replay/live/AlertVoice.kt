@@ -1,7 +1,12 @@
 package org.floodlight.replay.live
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioAttributes
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
@@ -29,6 +34,7 @@ class AlertVoice(
     interface Tone { fun start(): Boolean; fun stop(); fun release() }
     fun interface ToneFactory { fun create(earcon: Earcon): Tone }
 
+    private val app = context.applicationContext
     private val manager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
@@ -40,7 +46,24 @@ class AlertVoice(
     private var closed = false
     private var settled = false
     private var held: LiveAlert? = null
-    private val listener = AudioManager.OnAudioFocusChangeListener { change -> if (change < 0) stop() }
+    private var alert: LiveAlert? = null
+    private var routes: Routes? = null
+    private val listener = AudioManager.OnAudioFocusChangeListener { change -> if (OutputWatch.loses(change)) cut() }
+    /** Headphones were removed, so the rest would come from another output. */
+    private val noisy = object : BroadcastReceiver() { override fun onReceive(context: Context?, intent: Intent?) = cut() }
+    private val devices = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) { if (routes?.added(sinks(added)) == true) cut() }
+        override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) { if (routes?.removed(sinks(removed)) == true) cut() }
+    }
+    /** Called with an alert that another app or a change of output cut off. It may be too old to repeat. */
+    var onCut: ((LiveAlert) -> Unit)? = null
+    /** Times in a row that another app or a call kept the sound. */
+    var refusals = 0
+    private var failures = 0
+    val muted: Boolean get() = manager.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 || manager.isStreamMute(AudioManager.STREAM_MUSIC)
+    val inCall: Boolean get() = manager.mode == AudioManager.MODE_IN_CALL
+    /** Whether phrases can be spoken, or null while the engine starts. */
+    val speaks: Boolean? get() = if (!settled) null else voiceReady && failures < 2
     /** Severity now playing, or null. */
     var playing: AlertSeverity? = null
         private set
@@ -68,10 +91,10 @@ class AlertVoice(
             speech.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(id: String?) = Unit
                 override fun onDone(id: String?) { handler.post {
-                    if (id == token.toString()) onStatus("last alert finished; hearing it is not verified.")
+                    if (id == token.toString()) { failures = 0; onStatus("last alert finished; hearing it is not verified.") }
                     finish(id)
                 } }
-                @Deprecated("Deprecated in Java") override fun onError(id: String?) { handler.post { finish(id) } }
+                @Deprecated("Deprecated in Java") override fun onError(id: String?) { handler.post { if (id == token.toString()) failures++; finish(id) } }
                 override fun onStop(id: String?, interrupted: Boolean) { handler.post { finish(id) } }
             })
         }
@@ -88,17 +111,17 @@ class AlertVoice(
         // Answers the user asked for wait for the engine and need no tone.
         val quiet = alert.key.startsWith(ANSWER)
         if (quiet && !settled) { held = alert; key = alert.key; return true }
-        if (manager.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 || manager.isStreamMute(AudioManager.STREAM_MUSIC)) {
-            onStatus("media volume is muted. Alert not played."); return false
-        }
-        if (!takeFocus()) { onStatus("audio is in use by another app. Alert not played."); return false }
+        if (muted) { onStatus("media volume is muted. Alert not played."); return false }
+        if (!takeFocus()) { focus = null; refusals++; onStatus("audio is in use by another app. Alert not played."); return false }
+        refusals = 0
         val mine = ++token
-        playing = alert.severity; key = alert.key
+        playing = alert.severity; key = alert.key; this.alert = alert
         onActive(true)
         val sound = if (quiet) null else try { tone.create(alert.earcon) } catch (_: RuntimeException) { null }
         current = sound
         val started = try { sound?.start() == true } catch (_: RuntimeException) { false }
         if (!started && !quiet) onStatus("alert tones unavailable. Check the audio output.")
+        watchRoute()
         val pause = if (started) alert.earcon.pcm16().size * 1000L / Earcon.RATE + 60 else 0
         handler.postDelayed({
             if (mine != token) return@postDelayed
@@ -107,7 +130,7 @@ class AlertVoice(
             else speak(alert.text, mine)
         }, pause)
         // A silent engine must not block later alerts.
-        handler.postDelayed({ if (mine == token) stop() }, pause + 5000 + 90L * alert.text.length)
+        handler.postDelayed({ if (mine == token) { failures++; stop() } }, pause + 5000 + 90L * alert.text.length)
         return true
     }
 
@@ -115,15 +138,33 @@ class AlertVoice(
         val speech = engine
         if (!voiceReady || speech == null) { handler.postDelayed({ finish(mine.toString()) }, 200); return }
         if (speech.speak(text, TextToSpeech.QUEUE_FLUSH, Bundle(), mine.toString()) != TextToSpeech.SUCCESS) {
-            onStatus("speech output unavailable. Alert tones only."); finish(mine.toString())
+            failures++; onStatus("speech output unavailable. Alert tones only."); finish(mine.toString())
         }
     }
 
     private fun finish(id: String?) { if (id == token.toString()) stop() }
 
+    private fun cut() { val lost = alert ?: return; stop(); onCut?.invoke(lost) }
+
+    private fun sinks(found: Array<out AudioDeviceInfo>) = found.filter { it.isSink }.map { it.id }
+    /** Listens only while something plays; [stop] ends it. */
+    private fun watchRoute() {
+        try {
+            routes = Routes(sinks(manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)))
+            app.registerReceiver(noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+            manager.registerAudioDeviceCallback(devices, handler)
+        } catch (_: RuntimeException) { }
+    }
+    private fun leaveRoute() {
+        routes = null
+        try { app.unregisterReceiver(noisy) } catch (_: RuntimeException) { }
+        try { manager.unregisterAudioDeviceCallback(devices) } catch (_: RuntimeException) { }
+    }
+
     fun stop() {
-        held = null; key = null
+        held = null; key = null; alert = null
         if (playing == null) return
+        leaveRoute()
         token++; playing = null
         try { engine?.stop() } catch (_: RuntimeException) { }
         current?.let { try { it.stop() } catch (_: RuntimeException) { }; try { it.release() } catch (_: RuntimeException) { } }
