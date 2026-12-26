@@ -67,7 +67,15 @@ stationary and supervised.
   one long pulse. It reminds you every minute and says when it works again. It also says when
   Assist could not start or stopped because the phone was too hot. These checks can miss
   problems: a smeared lens or a covered microphone may still look usable.
-- Leaving the app stops everything. Nothing restarts by itself.
+- During Assist, a camera, floor check or microphone that stops giving results is restarted
+  up to three times. If that does not help, the app says so and asks you to stop Assist and
+  start it again. The other checks go on, except that floor warnings need object detection.
+- If spoken warnings cannot be heard because the media volume is off, another app or a call
+  is using the sound, or no voice works, the phone gives five quick vibrations and shows why.
+  It never changes the volume. A very low volume is not noticed.
+- Leaving the app stops everything. Assist does not start again by itself.
+- **Measurements** on the Assist page lists times and counts for the present run. They are
+  software times, not times to a sound you can hear.
 - **Run AI model check** compares the phone with stored desktop results for one
   generated picture and tone. It is not an accuracy test.
 
@@ -94,7 +102,8 @@ longer run, set `adb shell setprop debug.floodlight.minutes 6` before running
   Recognition happens inside the app and takes about a second and a half.
   Two recognizers listen to each command. Starting or stopping Assist, guidance or spoken
   alerts needs both to agree. Otherwise the app asks "Did you say: stop guidance?" and waits
-  up to 30 seconds for a spoken yes or no. "Stop" always works at once.
+  up to 30 seconds for a spoken yes or no. It also asks when only the second recognizer heard
+  a command, or when the name of a thing only sounded like one it knows. "Stop" always works at once.
 - **Tools** reads printed English, describes recognized things, helps find a thing or a kind
   of room, and names a color or the light level. It knows bathrooms, bedrooms, kitchens,
   living and dining rooms, hallways, stairs, elevators, offices, classrooms, lobbies,
@@ -102,7 +111,8 @@ longer run, set `adb shell setprop debug.floodlight.minutes 6` before running
   road signs. Reading, spoken commands and rooms need more model files; see MODELS.md. In the dark a picture can
   take several seconds because of the flash.
 - Alerts also vibrate: two short pulses for a warning, three long ones for stop and one long
-  one when sensing is limited.
+  one when sensing is limited, and five quick ones when spoken warnings cannot be heard.
+- **Open-source notices** in Settings lists the libraries and models in the app.
 - Another camera can be added by implementing `capture/VideoSource.kt` and setting
   `DiagnosticApplication.videoSource`. The source supplies JPEG pictures and how old each
   one is. `JpegStream` splits pictures out of a Bluetooth, USB or network stream. No such

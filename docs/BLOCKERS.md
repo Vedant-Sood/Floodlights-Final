@@ -86,8 +86,11 @@ and signing review before wider distribution. See HUMAN_TODO.md.
 - B-008 [closed 2026-12-26] Full Nox passes locally on Linux Python 3.12, and CI passed on
   the pushed head `828bb60`.
 - B-009 [open] Android replay source includes an overflow guard after the
-  earlier review; comprehensive malformed-input and desktop parity evidence
-  remains open. Live sensing runs on one phone (PERFORMANCE.md). Accuracy,
+  earlier review. Random comparisons with the desktop rules and seeded damage tests of
+  the map, route, picture-stream, label and vocabulary readers pass on the JVM. Android's
+  own XML reader with damaged files, the voice archive reader and typed place search are
+  not covered. Android keeps an alert for 1.5 s (critical) or 3 s after capture where the
+  desktop keeps 0.6 to 0.75 s; which is better needs measured delays. Live sensing runs on one phone (PERFORMANCE.md). Accuracy,
   warning delivery and other phones are not established. See FINAL_INTEGRATION_REVIEW.md.
 
 ## Android follow-up

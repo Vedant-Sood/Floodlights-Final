@@ -93,7 +93,13 @@ failure paths, not just an API call.
   delivery, missed warnings and tactile perception on each target route. API
   success alone is not evidence of delivery. A diagnostic tone and the seven
   desktop earcons, as user-started practice sounds, are present with focus, mute
-  and backgrounding handling. No hazard alert output exists yet.
+  and backgrounding handling. While Assist runs, the app now tells the user when
+  spoken warnings cannot be heard (media volume off, another app or a call using
+  the sound, or no working voice) by five quick vibrations, on the screen and
+  through a screen reader. It never changes the volume. A warning cut off by
+  another app is offered again only while fresh. This does not show that a
+  warning was heard. Headsets, Bluetooth, calls and the feel of the vibration
+  are untested, and a very low volume is not reported.
 - [ ] **M3 — model runtime.** Before adding a native runtime, resolve the
   unattributed telemetry concern without repeating denied operations. Verify
   offline behavior at the OS boundary, runtime build/provenance/licenses,
@@ -103,8 +109,8 @@ failure paths, not just an API call.
   desktop on generated/licensed fixtures using the real runtime. Record hashes,
   provider placement, memory and failures. Do not use the existing INT8
   candidate as a replacement without representative calibration and held-out
-  evidence. A model-neutral fixture-only artifact/session contract is present;
-  no real Android model adapter or runtime is present.
+  evidence. ONNX Runtime and the models run on one phone; the runtime questions
+  in BLOCKERS.md remain open.
 - [ ] **M3.5 — integrated entry point.** From the installed launcher, run
   generated replay through the *same* capture normalization, actual model,
   health, arbitration and output paths used by live mode. Assert expected
@@ -119,24 +125,35 @@ failure paths, not just an API call.
   recall, false, duplicate and late alerts on held-out representative labeled
   material before any accuracy claim. Calibrate each lens, crop and mount.
   The uncalibrated vision hazard rules and their wording are ported and match
-  the desktop on 900 generated tracks; real detections remain absent.
+  the desktop on 900 generated tracks. Tracker and alert-choice rules match the
+  desktop on random generated cases. This is not evidence of accuracy.
 - [ ] **M5 — terrain.** Port relative depth and persistence/overlap rules;
   compare generated positive and negative fixtures to desktop. Characterize
   curbs, stairs, overhangs and failures on separately authorized labeled data.
   Relative depth is not metric distance and unknown terrain is not clear ground.
+  Terrain and floor-object rules match the desktop on random generated planes,
+  using its 32-bit medians and its 1,000 ms limit between results.
 - [ ] **M6 — audio/fusion.** Port YAMNet preprocessing and window/timestamp
   logic and verify real-model fixtures, 2-of-3 event history, overflow resets,
   mono direction unknown, sound loss and association guards. Compare fusion
   and dispatch to desktop; missing audio must never de-escalate vision. Measure
   independent event-to-delivered-output latency and missed/false alerts.
+  The desktop fusion rule is ported and matches on 2,000 generated cases. One
+  microphone gives no direction, so camera warnings are never raised, lowered or
+  removed by sound. Losing the microphone keeps waiting camera warnings.
 - [ ] **M11 — robustness.** Independently supervise capture and inference,
   report unavailable/degraded/stale states, bound restart attempts and queues,
   discard pre-restart results, preserve critical work under load, and recover
   only after fresh data. Inject blocked, dark, stalled, revoked, disconnected,
   crashing, slow and overloaded sources, audio-focus loss and process restart.
   Test repeated stop/start and lifecycle transitions through the installed app.
-  Current 500 ms *receipt* watchdog reports diagnostics only; it does not
-  supervise inference, demonstrate capture timestamps or produce warnings.
+  The 500 ms receipt watchdog of the sensor checks reports diagnostics only.
+  During Assist, a camera, floor check or microphone that stops giving results is
+  restarted up to three times with growing delays, without stopping the others.
+  If that does not help it stays off and the app says so. A model that never
+  returns cannot be stopped safely; the app says so and the other checks go on,
+  except that floor warnings need object detection. A slow model or a covered lens
+  is reported, not restarted. Injected with fakes; see PROGRESS.md for the phone.
 - [ ] **M11.5 — integrated review.** Review all production paths, safety and
   privacy assumptions and independent failure injection. Confirm snapshots,
   location, signal colors and optional work cannot gate or suppress hazard
@@ -153,6 +170,11 @@ failure paths, not just an API call.
   supported Android versions; offline permissions/privacy, backups, licensing,
   accessible instructions, model provenance, signing and exact-head CI. Record
   all device and human gates, and perform no release without separate review.
+  Unit tests check the merged manifest, the backup and transfer exclusions,
+  palette contrast and that the packaged notices list every release library.
+  Phone tests check labels, target size and large-text layout. TalkBack review
+  with users, gaps in the library licenses, signing and installs on other Android
+  versions remain open.
 
 ## Later extensions
 
@@ -757,7 +779,7 @@ exact-rational fixtures check the formula subset, including odd dimensions and
 occlusion; normalization and overlap boundaries receive independent JVM tests.
 Those fixtures are derived from the desktop equations without running the
 NumPy desktop implementation; float32 threshold-edge and complete production
-parity remain unverified. No phone, camera, model, physical terrain, route or
+parity were not covered by that fixture; the later random comparison covers the medians and thresholds. No phone, camera, model, physical terrain, route or
 real hazard evidence was used.
 
 
@@ -903,7 +925,8 @@ candidate rules now mirror the desktop's corridor edge detection, three regular
 stairs edges, stairs-up/down selection, lower-frame drop-off condition,
 head-height and localized-band predicates, competing-candidate suppression and
 stable candidate ordering. Per-candidate persistence requires three consecutive
-observations and clears on gaps greater than 750 ms. No thresholds were tuned on
+observations and clears on gaps greater than 750 ms by default; Assist uses 1,000 ms like the
+desktop app. No thresholds were tuned on
 these fixtures. Results have no severity, alert dispatch or route connection and
 are always explicitly uncertain; no candidate means indeterminate, not clear.
 
@@ -913,8 +936,8 @@ An independently executed script extracts only the desktop terrain and corridor
 AST definitions, supplies minimal synthetic types, denies network syscalls before
 importing preinstalled NumPy 2.3.5, and checks the same 15 three-frame cases.
 The Kotlin fixture matched those cases. This is not a pinned-runtime, exhaustive
-numeric or model-output comparison, and threshold-edge/float32 behavior remains
-unverified. The generator runs no Floodlight package, model, sensor or ONNX.
+numeric or model-output comparison, and did not cover
+threshold edges; the later random comparison does. The generator runs no Floodlight package, model, sensor or ONNX.
 
 The bounded fixture intentionally differs from desktop: it rejects flat and
 malformed planes as unusable, latches invalid chronology, resets on stale or

@@ -7,7 +7,12 @@ enum class Action {
     READ, DESCRIBE, ROOM, FIND, CANNOT_FIND, COLOR, LIGHT, AGAIN, STOP, HELP, STATUS, START_ASSIST, STOP_ASSIST, SPEECH_ON, SPEECH_OFF,
     GO_TO, START_GUIDANCE, STOP_GUIDANCE, NEXT, PACE, TEN_PACES, DISTANCE, OPEN, YES, NO, UNKNOWN,
 }
-data class Command(val action: Action, val text: String = "")
+/** [guessed] when the name only sounded like something the app knows. It does not count in comparisons. */
+data class Command(val action: Action, val text: String = "") {
+    var guessed = false
+        private set
+    fun asGuess() = Command(action, text).also { it.guessed = true }
+}
 
 /** Turns heard words into one of a fixed set of commands. Anything else is unknown, never guessed at. */
 class Spoken(private val objects: List<String>, private val rooms: List<String>) {
@@ -21,7 +26,8 @@ class Spoken(private val objects: List<String>, private val rooms: List<String>)
         Regex("^(?:take me|navigate|directions|guide me|route|go) to (?:the )?(.+)$").matchEntire(said)?.let { return Command(Action.GO_TO, it.groupValues[1]) }
         Regex("^(?:find|look for|search for|locate|where is|where are|wheres|show me)(?: me)?(?: (?:my|the|a|an|some))? (.+)$").matchEntire(said)?.let { match ->
             val name = match.groupValues[1].removeSuffix(" room").let { if (it == "living" || it == "dining") "$it room" else it }
-            return thing(name)?.let { Command(Action.FIND, it) } ?: Command(Action.CANNOT_FIND, name)
+            known(name)?.let { return Command(Action.FIND, it) }
+            return thing(name)?.let { Command(Action.FIND, it).asGuess() } ?: Command(Action.CANNOT_FIND, name)
         }
         val near = PHRASES.keys.filter { PHRASES.getValue(it).action !in EXACT }.map { it to likeness(it, said) }.maxByOrNull { it.second }
         return if (near != null && near.second >= 0.8) PHRASES.getValue(near.first) else Command(Action.UNKNOWN, heard.trim())
@@ -30,10 +36,15 @@ class Spoken(private val objects: List<String>, private val rooms: List<String>)
     /** The detector label or room that a word means, allowing for small mishearings. */
     fun thing(name: String): String? {
         val all = objects + rooms
-        SAME[name]?.let { if (it in all) return it }
-        for (word in listOf(name, name.removeSuffix("s"), name.removeSuffix("es"), name.replace(" ", ""))) if (word in all) return word
-        return (all + SAME.keys).map { it to likeness(it, name) }.maxByOrNull { it.second }
+        return known(name) ?: (all + SAME.keys).map { it to likeness(it, name) }.maxByOrNull { it.second }
             ?.takeIf { it.second >= 0.6 && name.length >= 4 && it.first.first() == name.first() }?.let { SAME[it.first] ?: it.first }?.takeIf { it in all }
+    }
+
+    /** The label or room for a word heard exactly. */
+    private fun known(name: String): String? {
+        val all = objects + rooms
+        SAME[name]?.let { if (it in all) return it }
+        return listOf(name, name.removeSuffix("s"), name.removeSuffix("es"), name.replace(" ", "")).firstOrNull { it in all }
     }
 
     /** Everything the list recognizer may hear. "[unk]" stands for any other words. */
@@ -53,6 +64,7 @@ class Spoken(private val objects: List<String>, private val rooms: List<String>)
             in RISKY -> first == second
             Action.UNKNOWN, Action.CANNOT_FIND, Action.GO_TO, Action.DISTANCE, Action.STOP, Action.NO -> true
             Action.YES -> second == null || second.action != Action.NO
+            Action.FIND -> second == first || !first.guessed && (second == null || second.action == Action.UNKNOWN || second.action == Action.CANNOT_FIND)
             else -> second == null || second == first || second.action == Action.UNKNOWN || second.action == Action.CANNOT_FIND
         }
         /** A command to ask about when only the list recognizer heard one. It never runs without a yes. */

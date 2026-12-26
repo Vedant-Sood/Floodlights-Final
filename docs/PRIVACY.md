@@ -71,6 +71,7 @@ each only after its corresponding control is selected. A permission grant does
 not itself start capture. The foreground camera and microphone checks discard
 frames and sample buffers and do not write raw recordings or biometric data.
 The app manifest requests no network permission and app backup is disabled.
+Settings, files and databases are also left out of transfers to a new phone.
 Location is requested only when **Start guidance** is selected on the Route page or a
 long walk is started on the pace page. It is used only while that runs with the app
 open. Map files, route files, destinations and positions stay in memory and are not

@@ -67,6 +67,8 @@ class LiveSessionTest {
         repeat(frames) {
             val capture = now.addAndGet(100_000_000)
             now.addAndGet(20_000_000)
+            // Like a real camera, no two pictures are exact copies.
+            noise[0] = (noise[0] + 1).toByte()
             s.frame(generation, capture, 0, 640, 480, noise)
             eventually("frame processed") { s.idle() && s.snapshot().visionAgeMs == 20L }
             s.nextAlert(null)?.let(alerts::add)
@@ -227,6 +229,7 @@ class LiveSessionTest {
             now.addAndGet(100_000_000)
             val start = frames; frames += 1600
             s.audio(5, ShortArray(1600) { level }, 1600, start, frames, now.get())
+            noise[0] = (noise[0] + 1).toByte()
             s.frame(1, now.get(), 0, 640, 480, noise)
             eventually("step processed") { s.idle() && s.snapshot().visionAgeMs == 0L }
             if (pop) s.nextAlert(null)?.let(alerts::add)

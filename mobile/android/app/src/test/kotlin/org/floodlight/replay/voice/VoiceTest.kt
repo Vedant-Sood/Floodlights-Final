@@ -64,6 +64,8 @@ class VoiceTest {
         assertTrue("stopping speech is always quick", sure("Stop.", "start"))
         assertTrue(sure("Find my cup", "find my cup")); assertTrue(sure("Find my cup", "")); assertTrue(sure("Find my cup", null))
         assertFalse("they heard different things", sure("Find my book", "find a bottle"))
+        assertFalse("a name that only sounds alike", sure("Find my botle.", "[unk]")); assertFalse(sure("Find my botle.", null))
+        assertTrue(sure("Find my bottles.", "")); assertTrue("both heard it", sure("Find my botle.", "find my bottle"))
         assertTrue("place names are not on the list", sure("Take me to the library", "find the bathroom"))
         assertFalse(sure("Yes.", "no")); assertTrue(sure("Yes.", "yes"))
         assertEquals("stop guidance", Spoken.wording(spoken.parse("stop route"))); assertEquals("find the cup", Spoken.wording(spoken.parse("Find my cup")))
