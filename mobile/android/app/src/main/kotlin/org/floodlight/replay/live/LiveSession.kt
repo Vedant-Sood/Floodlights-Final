@@ -61,9 +61,11 @@ class LiveSession(
 ) : AutoCloseable {
     private val lock = Any()
     private val clockMs = { clockNs() / 1_000_000 }
-    private val visionThread = Lane("floodlight-detector", 1) { synchronized(lock) { vision = Status.FAILED } }
-    private val depthThread = Lane("floodlight-depth", 1) { synchronized(lock) { depthStatus = Status.FAILED } }
-    private val audioThread = Lane("floodlight-sound", 6) { synchronized(lock) { audioStatus = Status.FAILED } }
+    val stats = Stats()
+    private var chosen: LiveAlert? = null // Guarded by lock.
+    private val visionThread = Lane("floodlight-detector", 1) { stats.objectsRejected.incrementAndGet(); synchronized(lock) { vision = Status.FAILED } }
+    private val depthThread = Lane("floodlight-depth", 1) { stats.depthRejected.incrementAndGet(); synchronized(lock) { depthStatus = Status.FAILED } }
+    private val audioThread = Lane("floodlight-sound", 6) { stats.soundRejected.incrementAndGet(); synchronized(lock) { audioStatus = Status.FAILED } }
     private val detector = LiveBackends.detector(clockMs, VISION_AGE_MS, inference::detect)
     private val depth = LiveBackends.depth(clockMs, DEPTH_AGE_MS, inference::depth)
     private var windowDb = -120.0
@@ -150,26 +152,32 @@ class LiveSession(
         synchronized(lock) { audioStatus = null; audioAt = -1; sounds = emptyList(); silent = false; arbiter.clear() }
     }
 
-    fun wantsFrame() = visionThread.idle()
+    /** A refusal is counted here because the refused frame is never copied or passed on. */
+    fun wantsFrame(): Boolean = visionThread.idle().also {
+        if (!it && cameraGeneration >= 0) { stats.offered.incrementAndGet(); stats.skipped.incrementAndGet() }
+    }
 
     /** [captureNs] must be in the elapsed-realtime clock; the caller passes -1 when that is unknown. */
     fun frame(generation: Long, captureNs: Long, rotation: Int, width: Int, height: Int, bgr: ByteArray) {
         if (closed.get() || generation != cameraGeneration) return
+        stats.offered.incrementAndGet()
         if (captureNs <= 0 || captureNs > clockNs()) {
+            stats.objectsRejected.incrementAndGet()
             synchronized(lock) { vision = Status.UNAVAILABLE; depthStatus = Status.UNAVAILABLE }
             return
         }
         val captureMs = captureNs / 1_000_000
-        visionThread.offer({ bgr.clone() }) { copy ->
+        val taken = visionThread.offer({ bgr.clone() }) { copy ->
             try { look(generation, captureMs, rotation, width, height, copy) } finally { copy.fill(0) }
         }
+        if (!taken) stats.skipped.incrementAndGet()
         if (depthEnabled && clockMs() >= nextDepthMs) depthThread.offer({ bgr.clone() }) { copy ->
             try { measure(generation, captureMs, width, height, copy) } finally { copy.fill(0) }
         }
     }
 
     private fun look(source: Long, captureMs: Long, rotation: Int, width: Int, height: Int, bgr: ByteArray) {
-        if (source != cameraGeneration) return
+        if (source != cameraGeneration) { stats.objectsRejected.incrementAndGet(); return }
         if (source != visionSource) {
             detector.restart(detector.generation()); tracker.restart(); histories.clear(); stability.reset(); visionSource = source
         }
@@ -178,6 +186,7 @@ class LiveSession(
         val problem = frameIssue(thumb)
         val result = detector.camera(detector.generation(), captureMs, width, height, bgr)
         val now = clockMs()
+        stats.objectWork.add(now - started); stats.objectAge.add(now - captureMs)
         val found = result.evidence?.detections?.map { inference.label(it.classId) to it }
         val hazards = mutableListOf<LiveAlert>()
         var stable = false
@@ -199,10 +208,11 @@ class LiveSession(
             (found.mapIndexed { i, (label, _) -> label to current[i] } + inference.small.map { it.label to Box(it.left, it.top, it.right, it.bottom) })
                 .map { (label, box) -> Seen(label, box, angle((box.left + box.right) / 2), distance(captureMs, label, box, width, height)) }
         synchronized(lock) {
-            if (source != cameraGeneration) return
+            if (source != cameraGeneration) { stats.objectsRejected.incrementAndGet(); return }
             vision = result.status
             visionTook = now - started
-            if (found == null) return
+            if (found == null) { stats.objectsRejected.incrementAndGet(); return }
+            stats.objectResult(now)
             visionAt = captureMs; steady = stable
             boxes = current; boxesMs = captureMs
             seen = around; if (firstMs < 0) firstMs = now
@@ -274,6 +284,7 @@ class LiveSession(
         val started = clockMs()
         val result = depth.camera(depth.generation(), captureMs, width, height, bgr)
         val now = clockMs()
+        stats.depthWork.add(now - started); stats.depthAge.add(now - captureMs)
         // Leave the processor free for the detector between depth frames. Three pictures in a row
         // are needed for a warning, and a gap of 750 ms starts the count again.
         nextDepthMs = now + (now - started).coerceIn(50, 250)
@@ -287,8 +298,10 @@ class LiveSession(
         synchronized(lock) {
             if (source != cameraGeneration) return
             depthStatus = result.status; depthTook = now - started
-            if (plane == null) { terrainText = emptyList(); return }
+            if (plane == null) { stats.depthRejected.incrementAndGet(); terrainText = emptyList(); return }
             depthAt = captureMs
+            // Before the first object result nothing is stale yet; there is just nothing to pair with.
+            if (near != null) stats.depthAccepted.incrementAndGet() else if (boxesMs >= 0) stats.depthRejected.incrementAndGet()
             if (near == null) { depthStatus = if (boxesMs < 0) Status.PENDING else Status.STALE; terrainText = emptyList(); return }
             terrainText = seen.persistent.map(::terrainPhrase) +
                 listOfNotNull(thing?.let { "Something on the floor, ${side(it.center)}" })
@@ -348,10 +361,12 @@ class LiveSession(
         if (block == null) { restartSound(); return }
         val started = clockMs()
         val result = block.use { sound.audio(it, MappingState.CALLER_ASSERTED_EXACT, MappingState.CALLER_ASSERTED_EXACT) }
+        val took = clockMs() - started
+        if (result.status != Status.PENDING) stats.soundWork.add(took)
         when (result.status) {
             Status.PENDING -> return
-            Status.READY -> interpret(source, result.evidence!!, clockMs() - started)
-            else -> { synchronized(lock) { audioStatus = result.status }; restartSound() }
+            Status.READY -> interpret(source, result.evidence!!, took)
+            else -> { stats.soundRejected.incrementAndGet(); synchronized(lock) { audioStatus = result.status }; restartSound() }
         }
     }
 
@@ -364,6 +379,7 @@ class LiveSession(
         val scores = evidence.copyScores()
         val now = clockMs()
         val end = evidence.windowEndNs / 1_000_000
+        stats.soundAccepted.incrementAndGet(); stats.soundAge.add(now - end)
         val own = synchronized(lock) { evidence.windowStartNs < outputUntilNs }
         if (own) persistence.resetEvidence(persistence.generation, now, true)
         val labels = soundLabels.map { (index, name) -> FixtureLabelScore(name, scores[index].toDouble().coerceIn(0.0, 1.0)) }
@@ -394,7 +410,15 @@ class LiveSession(
     fun announce(alert: LiveAlert) = synchronized(lock) { arbiter.submit(alert, clockMs()) }
     fun cancel(prefix: String) = synchronized(lock) { arbiter.cancel(prefix) }
     fun missed(alert: LiveAlert) = synchronized(lock) { arbiter.missed(alert, clockMs()) }
-    fun nextAlert(playing: AlertSeverity?): LiveAlert? = synchronized(lock) { arbiter.pop(clockMs(), playing) }
+    fun nextAlert(playing: AlertSeverity?): LiveAlert? = synchronized(lock) {
+        arbiter.pop(clockMs(), playing)?.also {
+            if (!it.key.startsWith(AlertVoice.ANSWER)) { chosen = it; stats.alertChosen.add(clockMs() - it.captureMs) }
+        }
+    }
+    /** The app asked for the tone or the speech of [alert]. Only hazard alerts are timed. */
+    fun started(alert: LiveAlert, speech: Boolean) = synchronized(lock) {
+        if (alert === chosen) (if (speech) stats.speechCall else stats.toneCall).add(clockMs() - alert.captureMs)
+    }
 
     /** Microphone windows that overlap the app's own sounds are ignored. */
     fun outputActive(active: Boolean) = synchronized(lock) { outputUntilNs = if (active) Long.MAX_VALUE else clockNs() + 300_000_000 }
