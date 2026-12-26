@@ -897,6 +897,26 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         waitForText(root, "Stopped");
     }
 
+    /** Android gives this app only silence, as it does when the microphone is switched off for all apps. */
+    public void testABlockedMicrophoneIsReported() throws Throwable {
+        if (Build.VERSION.SDK_INT < 29) return;
+        shell("pm grant org.floodlight.replay android.permission.CAMERA");
+        shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        if (!modelsPackaged(activity)) return;
+        click(root, "Start");
+        waitForText(root, "Watching and listening");
+        waitForResults(root, true, "Sounds: ");
+        try {
+            shell("appops set --uid org.floodlight.replay RECORD_AUDIO ignore");
+            assertNotNull("a blocked microphone was not reported", waitForNotice(activity, "The microphone is turned off or another app"));
+        } finally { shell("appops set --uid org.floodlight.replay RECORD_AUDIO foreground"); }
+        assertNotNull("its return was not said", waitForNotice(activity, "The microphone is working again."));
+        click(root, "Stop");
+        waitForText(root, "Stopped");
+    }
+
     /** The camera is unbound and the microphone cut off behind the app's back. Each must come back by itself. */
     public void testStoppedSensorsComeBackDuringAssist() throws Throwable {
         shell("pm grant org.floodlight.replay android.permission.CAMERA");
@@ -914,9 +934,12 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         waitForResults(root, false, "Objects: ");
         String heard = waitForResults(root, true, "Objects: ");
         assertFalse("the microphone was disturbed: " + heard, heard.contains("Sounds: unavailable") || heard.contains("Sounds: waiting"));
-        // In a dark room or against a surface the picture itself is the next problem.
-        if (!heard.contains("Too dark") && !heard.contains("blurry"))
-            assertNotNull("the return of the camera was not said", waitForNotice(activity, "The camera is working again."));
+        if (waitForNotice(activity, "The camera is working again.") == null) {
+            // In a dark room or against a surface the picture itself is the next problem, so it must not be called working.
+            String now = startsWith(root, "Objects: ").getText().toString();
+            assertTrue("the return of the camera was not said: " + now, now.contains("Too dark") || now.contains("blurry"));
+            report("camera_returned_to", now.split("\n")[1]);
+        }
         runTestOnUiThread(() -> activity.livePanel.audioStopped());
         waitForResults(root, false, "Sounds: ");
         String seen = waitForResults(root, true, "Sounds: ");
