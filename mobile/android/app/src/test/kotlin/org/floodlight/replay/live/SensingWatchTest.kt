@@ -53,6 +53,17 @@ class SensingWatchTest {
         val back = next(null)!!; assertEquals("back", back.text); watch.said(back, now)
         watch.unsaid(back); assertEquals("back", next(null)?.text)
     }
+    @Test fun remindersAreShortUnlessSomethingIsNew() {
+        fun hear(ms: Long, problem: String?, last: Boolean = false): List<String> {
+            val out = mutableListOf<String>()
+            repeat((ms / 500).toInt()) { now += 500; watch.observe(now, listOf(SensingWatch.Source(problem, "back", last, "still")))?.let { out += it.text; watch.said(it, now) } }
+            return out
+        }
+        assertEquals(listOf("dark", "still", "still"), hear(130_000, "dark"))
+        assertEquals("another problem is named in full", listOf("blurry", "still"), hear(118_000, "blurry"))
+        assertEquals("advice is repeated in full", listOf("gave up", "gave up"), hear(70_000, "gave up", last = true))
+        assertEquals(listOf("back"), hear(10_000, null)); assertEquals(listOf("dark"), hear(10_000, "dark"))
+    }
     @Test fun theLastWordIsNotHeldBackUntilTheReminder() {
         fun next(last: Boolean): String? { now += 500; return watch.observe(now, listOf(SensingWatch.Source(if (last) "gave up" else "dark", "back", last)))?.also { watch.said(it, now) }?.text }
         repeat(9) { next(false) }
