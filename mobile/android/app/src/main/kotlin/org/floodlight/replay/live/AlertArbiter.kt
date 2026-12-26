@@ -15,7 +15,7 @@ data class LiveAlert(
 
 /** Port of the desktop AlertArbiter: severity order, expiry, cooldown and preemption. Single caller. */
 class AlertArbiter {
-    private class Item(val alert: LiveAlert, val atMs: Long, val order: Long)
+    private class Item(val alert: LiveAlert, val atMs: Long, val order: Long, val fromMs: Long = 0)
     private val queue = mutableListOf<Item>()
     private val played = mutableMapOf<String, Item>()
     private var sequence = 0L
@@ -25,10 +25,12 @@ class AlertArbiter {
     /** Forgets waiting alerts whose key starts with [prefix]. */
     fun cancel(prefix: String) { queue.removeAll { it.alert.key.startsWith(prefix) } }
 
-    /** The alert could not be played, so a repeat may be tried after [RETRY_MS] instead of the full cooldown. */
+    /** The alert was not played or was cut off. It is offered again after [RETRY_MS] at most, unless it expires first. */
     fun missed(alert: LiveAlert, nowMs: Long) {
         val item = played[alert.key]?.takeIf { it.alert === alert } ?: return
-        played[alert.key] = Item(alert, minOf(item.atMs, nowMs - alert.severity.cooldownMs + RETRY_MS), item.order)
+        val atMs = minOf(item.atMs, nowMs - alert.severity.cooldownMs + RETRY_MS)
+        played[alert.key] = Item(alert, atMs, item.order)
+        queue.add(Item(alert, nowMs, sequence++, atMs + alert.severity.cooldownMs))
     }
 
     fun submit(alert: LiveAlert, nowMs: Long) {
@@ -40,7 +42,7 @@ class AlertArbiter {
         queue.removeAll { it.alert.expiresMs <= nowMs }
         played.values.removeAll { nowMs - it.atMs >= 15_000 }
         while (true) {
-            val item = queue.minWithOrNull(ORDER) ?: return null
+            val item = queue.filter { it.fromMs <= nowMs }.minWithOrNull(ORDER) ?: return null
             val alert = item.alert
             // Only critical alerts interrupt, and only something less severe.
             if (playing != null && (playing >= alert.severity ||
@@ -50,7 +52,12 @@ class AlertArbiter {
             if (before != null) {
                 val old = before.alert.distanceM
                 val nearer = alert.distanceM != null && old != null && old > 0 && alert.distanceM <= old / 2
-                if (nowMs - before.atMs < alert.severity.cooldownMs && !nearer && alert.severity <= before.alert.severity) continue
+                if (nowMs - before.atMs < alert.severity.cooldownMs && !nearer && alert.severity <= before.alert.severity) {
+                    // The newest words are used if an earlier report waits to be offered again.
+                    val waiting = queue.indexOfFirst { it.fromMs > nowMs && it.alert.key == alert.key }
+                    if (waiting >= 0) queue[waiting] = Item(alert, item.atMs, item.order, queue[waiting].fromMs)
+                    continue
+                }
             }
             played[alert.key] = Item(alert, nowMs, item.order)
             return alert

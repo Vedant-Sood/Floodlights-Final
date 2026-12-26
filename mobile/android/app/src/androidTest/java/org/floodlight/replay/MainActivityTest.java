@@ -755,6 +755,81 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
                 SystemClock.elapsedRealtime() + 20, null, org.floodlight.replay.live.AlertSeverity.WARNING.getEarcon());
     }
 
+    /** Another listener takes the sound, as another app would. The tone is a silent stand-in. */
+    public void testAWarningCutOffByAnotherAppIsHandedBack() throws Throwable {
+        android.content.Context context = getActivity();
+        android.media.AudioManager audio = (android.media.AudioManager) context.getSystemService(android.content.Context.AUDIO_SERVICE);
+        int volume = audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
+        java.util.concurrent.atomic.AtomicReference<org.floodlight.replay.live.LiveAlert> cut = new java.util.concurrent.atomic.AtomicReference<>();
+        java.util.concurrent.atomic.AtomicReference<org.floodlight.replay.live.AlertVoice> made = new java.util.concurrent.atomic.AtomicReference<>();
+        java.util.concurrent.atomic.AtomicBoolean played = new java.util.concurrent.atomic.AtomicBoolean();
+        android.media.AudioManager.OnAudioFocusChangeListener other = change -> { };
+        org.floodlight.replay.live.LiveAlert alert = new org.floodlight.replay.live.LiveAlert("Test only.", org.floodlight.replay.live.AlertSeverity.WARNING,
+                "test", 0, Long.MAX_VALUE, null, org.floodlight.replay.live.AlertSeverity.WARNING.getEarcon());
+        try {
+            if (volume == 0) audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, 1, 0);
+            runTestOnUiThread(() -> {
+                made.set(new org.floodlight.replay.live.AlertVoice(context, new android.os.Handler(android.os.Looper.getMainLooper()),
+                    earcon -> new org.floodlight.replay.live.AlertVoice.Tone() {
+                        @Override public boolean start() { return true; }
+                        @Override public void stop() { }
+                        @Override public void release() { }
+                    }, active -> kotlin.Unit.INSTANCE, status -> kotlin.Unit.INSTANCE));
+                made.get().setOnCut(lost -> { cut.set(lost); return kotlin.Unit.INSTANCE; });
+                played.set(made.get().play(alert));
+                audio.requestAudioFocus(other, android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
+            });
+            assertTrue("the alert did not start", played.get());
+            long until = SystemClock.uptimeMillis() + 5000;
+            while (cut.get() == null && SystemClock.uptimeMillis() < until) SystemClock.sleep(20);
+            assertSame("the alert was lost", alert, cut.get());
+            runTestOnUiThread(() -> assertNull(made.get().getPlaying()));
+        } finally {
+            audio.abandonAudioFocus(other);
+            audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, volume, 0);
+            runTestOnUiThread(() -> { if (made.get() != null) made.get().close(); });
+        }
+    }
+
+    public void testMutedVolumeIsToldAtStartAndWhenFixed() throws Throwable {
+        shell("pm grant org.floodlight.replay android.permission.CAMERA");
+        shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        if (!modelsPackaged(activity)) return;
+        android.media.AudioManager audio = (android.media.AudioManager) activity.getSystemService(android.content.Context.AUDIO_SERVICE);
+        int volume = audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC);
+        try {
+            click(root, "Speak alerts");
+            String engine = waitForStart(root, "Spoken alerts: ready", "Spoken alerts: unavailable");
+            audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, 0, 0);
+            click(root, "Start");
+            waitForText(root, "Watching and listening");
+            String said = waitForSoundNotice(activity, "Media volume is off");
+            assertNotNull("nothing was said about the volume", said);
+            assertTrue("not on the screen", findText(root, said).isShown());
+            assertEquals("the app changed the volume", 0, audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC));
+            audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, 1, 0);
+            String after = waitForSoundNotice(activity, engine.startsWith("Spoken alerts: ready") ? "Media volume is on again" : "This phone has no working");
+            assertNotNull("nothing was said when the volume came back", after);
+            report("muted_volume", said + " / " + after);
+            click(root, "Stop");
+            waitForText(root, "Stopped");
+        } finally {
+            audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, volume, 0);
+        }
+    }
+    private String waitForSoundNotice(MainActivity activity, String start) throws Throwable {
+        long until = SystemClock.uptimeMillis() + 25_000;
+        String[] shown = {null};
+        while (SystemClock.uptimeMillis() < until) {
+            runTestOnUiThread(() -> shown[0] = activity.livePanel.getLastSoundNotice());
+            if (shown[0] != null && shown[0].startsWith(start)) return shown[0];
+            SystemClock.sleep(200);
+        }
+        return null;
+    }
+
     public void testCameraOnlyModeLeavesTheMicrophoneOff() throws Throwable {
         shell("pm grant org.floodlight.replay android.permission.CAMERA");
         shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
