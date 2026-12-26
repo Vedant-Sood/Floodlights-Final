@@ -71,10 +71,18 @@ jobs:
         shell: bash
         if: steps.wheel.outcome == 'success' && runner.os == 'Windows'
         run: |
-          uv run --offline --locked --no-dev --group packaging python scripts/build_desktop.py
-          uv run --offline --locked --no-dev --group packaging python scripts/check_install.py dist/floodlight.exe --frozen
-          uv run --offline --locked --no-dev --group packaging python examples/check_replay.py --executable dist/floodlight.exe
-          uv run --offline --locked --no-dev --group packaging python scripts/check_soak_install.py dist/floodlight.exe
+          # An annotation can be read without signing in; the full log cannot.
+          check() {
+            uv run --offline --locked --no-dev --group packaging python "$@" 2>&1 | tee "$RUNNER_TEMP/step.log" && return
+            said=$(tail -n 25 "$RUNNER_TEMP/step.log" | cut -c1-300)
+            said=${said//'%'/'%25'}; said=${said//$'\r'/}; said=${said//$'\n'/'%0A'}
+            echo "::error title=$1::$said"
+            return 1
+          }
+          check scripts/build_desktop.py
+          check scripts/check_install.py dist/floodlight.exe --frozen
+          check examples/check_replay.py --executable dist/floodlight.exe
+          check scripts/check_soak_install.py dist/floodlight.exe
       - name: Retain checked Windows build for project testing
         if: steps.wheel.outcome == 'success' && runner.os == 'Windows'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
