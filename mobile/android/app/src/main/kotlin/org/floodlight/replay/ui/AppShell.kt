@@ -2,7 +2,6 @@ package org.floodlight.replay.ui
 
 import android.content.res.ColorStateList
 import android.graphics.drawable.RippleDrawable
-import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -21,7 +20,7 @@ class AppShell(private val ui: Ui) {
         orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.BACKGROUND); tag = "app-shell"
     }
     private val frame = FrameLayout(ui.context)
-    private val bar = LinearLayout(ui.context).apply { setBackgroundColor(Ui.SURFACE); setPadding(ui.dp(6), ui.dp(6), ui.dp(6), ui.dp(6)) }
+    private val bar = TabBar(ui.context).apply { setBackgroundColor(Ui.SURFACE); setPadding(ui.dp(6), ui.dp(6), ui.dp(6), ui.dp(6)) }
     /** Above the tabs on every page. */
     val dock = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.SURFACE); setPadding(ui.dp(12), ui.dp(4), ui.dp(12), 0) }
     private val pages = mutableListOf<Page>()
@@ -47,7 +46,7 @@ class AppShell(private val ui: Ui) {
             orientation = LinearLayout.VERTICAL; setPadding(ui.dp(20), ui.dp(16), ui.dp(20), ui.dp(28))
         }
         val scroll = ScrollView(ui.context).apply { isFillViewport = true; visibility = View.GONE; addView(content) }
-        if (Build.VERSION.SDK_INT >= 28) scroll.accessibilityPaneTitle = name
+        ViewCompat.setAccessibilityPaneTitle(scroll, name)
         frame.addView(scroll)
         val tab = if (icon == 0) null else Button(ui.context).apply {
             text = name; isAllCaps = false; textSize = 14f; gravity = Gravity.CENTER
@@ -56,7 +55,7 @@ class AppShell(private val ui: Ui) {
             setCompoundDrawablesWithIntrinsicBounds(null, ui.context.getDrawable(icon), null, null)
             compoundDrawablePadding = ui.dp(2)
             setOnClickListener { show(name) }
-            bar.addView(this, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            bar.addView(this)
         }
         pages += Page(name, scroll, tab)
         return content
@@ -72,7 +71,7 @@ class AppShell(private val ui: Ui) {
                 isSelected = chosen
                 val ink = if (chosen) Ui.INK else Ui.SOFT
                 setTextColor(ink)
-                compoundDrawables[1]?.mutate()?.setTint(ink)
+                compoundDrawables.firstOrNull { it != null }?.mutate()?.setTint(ink)
                 background = RippleDrawable(ColorStateList.valueOf(0x40FFFFFF),
                     ui.shape(if (chosen) Ui.ACCENT else Ui.SURFACE, 16), ui.shape(Ui.TEXT, 16))
             }

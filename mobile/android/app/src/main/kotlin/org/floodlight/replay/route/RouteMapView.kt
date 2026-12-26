@@ -19,7 +19,7 @@ class RouteMapView(context: Context, private val ui: Ui) : View(context) {
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    init { background = ui.shape(Ui.SURFACE); visibility = GONE }
+    init { background = ui.shape(Ui.SURFACE); visibility = GONE; isFocusable = true; importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES }
 
     fun show(value: Route?, map: OsmMap?) {
         route = value; walked.clear(); headingDeg = null
@@ -30,7 +30,7 @@ class RouteMapView(context: Context, private val ui: Ui) : View(context) {
         }
         visibility = if (value == null) GONE else VISIBLE
         contentDescription = if (value == null) null
-            else "Route map, north up. About ${value.totalM.toInt()} meters with ${value.steps.size - 1} marked points."
+            else describeRoute(value)
         invalidate()
     }
     fun move(at: Point, heading: Double?) {
@@ -66,4 +66,13 @@ class RouteMapView(context: Context, private val ui: Ui) : View(context) {
             canvas.restore()
         }
     }
+}
+
+/** The map in words. The directions themselves are read from the Next card. */
+fun describeRoute(route: Route): String {
+    val points = route.steps.size - 1
+    val crossings = route.steps.count { it.crossing }
+    return "Route map, north up. About ${route.totalM.toInt()} meters with $points marked ${if (points == 1) "point" else "points"}" +
+        (if (crossings > 0) ", $crossings of them possible ${if (crossings == 1) "crossing" else "crossings"}" else "") +
+        ". Directions are given in words under Next."
 }

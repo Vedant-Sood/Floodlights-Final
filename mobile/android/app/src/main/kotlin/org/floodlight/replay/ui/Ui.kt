@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
-import android.os.Build
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
@@ -18,6 +17,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 
 /** One dark, high-contrast look with large text and touch targets. Sizes follow the phone's font setting. */
 class Ui(val context: Context) {
@@ -36,7 +36,7 @@ class Ui(val context: Context) {
         }.also { parent.addView(it, box(top)) }
 
     fun heading(parent: LinearLayout, value: String, size: Float = 22f, top: Int = 0): TextView =
-        text(parent, value, size, bold = true, top = top).apply { if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true }
+        text(parent, value, size, bold = true, top = top).also { ViewCompat.setAccessibilityHeading(it, true) }
 
     /** Read aloud by a screen reader when it changes. */
     fun status(parent: LinearLayout, value: String, size: Float = 18f, top: Int = 8): TextView =
@@ -59,7 +59,7 @@ class Ui(val context: Context) {
         button.isAllCaps = false
         button.textSize = size
         button.typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-        button.setTextColor(ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()), intArrayOf(SOFT, ink)))
+        button.setTextColor(ColorStateList(arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()), intArrayOf(if (color == RAISED) SOFT else INK, ink)))
         button.background = RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), shape(color, radius), shape(Color.WHITE, radius))
         button.stateListAnimator = null
         button.setPadding(dp(16), dp(12), dp(16), dp(12))

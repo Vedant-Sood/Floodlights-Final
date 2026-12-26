@@ -308,8 +308,8 @@ The tab icons are Material icons by Google, Apache License 2.0.
 `text-characters.txt` is the character list of PaddlePaddle's English PP-OCRv5 mobile
 model, Apache License 2.0. The model files are not in Git; see [the model inventory](MODELS.md).
 
-`rooms.csv` refers to category numbers from Places365 by CSAILVision, MIT License. The
-Whisper files are the ones the desktop app uses.
+`rooms.csv` refers to category numbers from Places365 by CSAILVision, MIT License. Android
+speech recognition uses Whisper base.en and a Vosk model; see [the model inventory](MODELS.md).
 
 No map data is included. Map files that users export are by OpenStreetMap contributors
 under the Open Database License, which the Route page credits.
@@ -336,3 +336,16 @@ The synthetic decision replay adds the Kotlin Android Gradle plugin 1.9.22
 and Kotlin runtime dependencies. The runtime's upstream Maven metadata declares
 Apache-2.0. The full transitive artifact inventory, dependency verification and
 license/notice review remain open before any distribution.
+
+## Android release runtime libraries
+
+Every library resolved for the release app, with the licence its POM states, is listed in
+[the packaged notices](mobile/android/app/src/main/assets/open-source-notices.txt), which the
+app shows under Settings, Open-source notices. A unit test fails when the list and the
+resolved libraries differ. Still open before any distribution:
+
+- ONNX Runtime's package carries neither its licence text nor notices for code built into it.
+- Vosk's package carries no licence file; licences of code in `libvosk.so` are not stated.
+- `auto-value-annotations` states no licence in its POM.
+- The `camera-core` POM also lists a BSD licence for libyuv, whose text is not packaged.
+- The full MIT text is not in the notices file.

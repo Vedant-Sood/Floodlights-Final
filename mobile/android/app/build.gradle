@@ -25,7 +25,14 @@ android {
     // Locally provisioned, digest-verified weights. Git ignores them; without them live AI reports unavailable.
     sourceSets { main { assets.srcDirs += file('../live-models') } }
     androidResources { noCompress 'onnx', 'zip' }
-    testOptions { unitTests.all { systemProperty "fixtureDir", file("src/main/assets").absolutePath } }
+    testOptions { unitTests.all {
+        systemProperty "fixtureDir", file("src/main/assets").absolutePath
+        // The packaging tests read the notices, backup rules and the list of shipped libraries.
+        inputs.dir('src/main/assets'); inputs.dir('src/main/res/xml')
+        systemProperty 'backupRules', file('src/main/res/xml/data_extraction_rules.xml').absolutePath
+        doFirst { test -> test.systemProperty 'releaseArtifacts', configurations.releaseRuntimeClasspath.incoming.resolutionResult.allComponents
+            .findAll { it.id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier }.collect { it.id.displayName }.join(' ') }
+    } }
     kotlinOptions { jvmTarget = '17' }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -44,6 +51,17 @@ dependencies {
     // Second recognizer for spoken commands. Brings JNA. No network code was found in either (MODELS.md).
     implementation 'com.alphacephei:vosk-android:0.3.75'
     testImplementation 'junit:junit:4.13.2'
+}
+
+// Each variant's tests inspect that variant's merged manifest.
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    def manifest = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST.INSTANCE)
+    def tests = "test${variant.name.capitalize()}UnitTest".toString()
+    tasks.configureEach { task ->
+        if (task.name != tests) return
+        task.inputs.file(manifest)
+        task.doFirst { task.systemProperty 'mergedManifest', manifest.get().asFile.absolutePath }
+    }
 }
 
 // Refuse any native library archive other than the inspected ones.

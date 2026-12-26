@@ -3,6 +3,7 @@ package org.floodlight.replay.voice
 import android.content.Context
 import android.os.Handler
 import android.os.SystemClock
+import android.text.method.ScrollingMovementMethod
 import android.view.View
 import android.view.accessibility.AccessibilityManager
 import android.widget.Button
@@ -48,6 +49,8 @@ class VoicePanel(private val context: Context, private val ui: Ui, dock: LinearL
 
     init {
         said = ui.text(dock, "", 17f, Ui.SOFT).apply { visibility = View.GONE; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE; setPadding(ui.dp(8), ui.dp(4), ui.dp(8), 0) }
+        // Long answers such as help scroll here, so large text never pushes the tabs off the screen.
+        said.maxLines = 4; said.movementMethod = ScrollingMovementMethod(); said.isClickable = false; said.isLongClickable = false
         button = ui.button(dock, SPEAK, top = 4).apply { minimumHeight = ui.dp(68); setOnClickListener { press() } }
     }
 
@@ -160,7 +163,7 @@ class VoicePanel(private val context: Context, private val ui: Ui, dock: LinearL
         }
     }
 
-    private fun note(text: String) { said.text = text; said.visibility = View.VISIBLE }
+    private fun note(text: String) { said.text = text; said.scrollTo(0, 0); said.visibility = View.VISIBLE }
     private fun reply(text: String) { note(text); live.tell(text) }
     private fun paint() {
         button.text = when (state) { State.IDLE -> SPEAK; State.LISTENING -> "Listening"; State.THINKING -> "Working it out" }
