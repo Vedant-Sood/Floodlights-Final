@@ -188,6 +188,12 @@ and ignored sounds for about four to five seconds each time; the horns happened 
 it. A warning sound during the app's own speech is missed. One generated horn says nothing
 about real vehicles.
 
+The rules for warning sounds were then changed (see MODELS.md) and the repeated reminder was
+shortened to a few words. In a two-minute run the full-volume horn was played four times: one fell into the
+app's own speech and was missed, and the other three gave a warning after roughly 1, 1 and 3.5 s. One
+"Glass breaking" warning had no known cause. Sound model work was 20 ms at p50 and 82 ms at p95, now
+twice as often, with 6.9 object results per second.
+
 Tools on the same phone: reading a generated sign took 1.1 to 1.3 s; a spoken command 1.3
 to 1.5 s after the last word was heard; one room picture 0.14 s; planning across a made-up map of 40,000
 corners 0.2 s. A picture taken in the dark needs about 4 s for the flash, or longer with

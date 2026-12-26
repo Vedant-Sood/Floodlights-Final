@@ -58,7 +58,10 @@ stationary and supervised.
 - The app cannot listen for warning sounds while it speaks. With the microphone on, long
   answers are split into short parts with 2.5 seconds of quiet between them. A sound that
   happens only during a part is still missed. Camera warnings can interrupt an answer.
-  The reminder about limited sensing also stops listening, for about five seconds a minute.
+  Messages about limited sensing also stop listening. The first is said in full; the
+  reminder each minute is only a few words.
+- Warning sounds are missed too often to rely on. In a test on clear recordings the present
+  rules caught 34 of 40 car horns, and 28 of 40 when quieter. See MODELS.md.
 - **Camera only, no sounds** runs Assist without the microphone, for example to compare it
   with camera and sound together. Spoken commands still use the microphone when pressed.
 - Floor and obstacle warnings need an object result from about the same moment. If object

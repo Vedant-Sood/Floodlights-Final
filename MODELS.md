@@ -140,3 +140,31 @@ weights, datasets and upstream implementations may have separate terms.
 | [smol_embed](https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/onnx/embed_tokens_int8.onnx) | Apache-2.0 | 28385824 | `4b919b829fe2bf225e42431230c56891116f0149e5170e36c99bcc0cfae0d2ef` |
 | [smol_decoder](https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/onnx/decoder_model_merged_q4.onnx) | Apache-2.0 | 86562901 | `e3fd81130e30715580cf148398e48e2925b6219bff75e17d2a77add35a363f65` |
 | [smol_tokenizer](https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/resolve/d039ab0d4b9311b617e8ffec1d06c8464364aeb3/tokenizer.json) | Apache-2.0 | 3548256 | `5ece781dc8d2b2f3e2f289ca0ae50b17cfc27dd27bfe7971bb8241e0b964331a` |
+
+## Android warning-sound rules
+
+The desktop app checks a sound window every 480 ms and warns when two of the last three reach
+0.35, or one horn score reaches 0.8. The Android app checks every 240 ms and has its own rules:
+horns need two of three at 0.25 or one at 0.8, sirens three of four at 0.35 or one at 0.8,
+and the others three of four at 0.35. They were compared on 26 December 2026 on
+[ESC-50](https://github.com/karolpiczak/ESC-50) (K. J. Piczak, 2015, CC BY-NC 3.0): 2,000
+five-second recordings with faint noise added, at full level and ten times quieter. The
+recordings are not part of this repository or the app.
+
+| Recordings (40 each) | Caught, desktop rule | Caught, Android rule | Middle delay, ms |
+| --- | ---: | ---: | ---: |
+| Car horn | 61% | 85% | 500 → 600 |
+| Car horn, quieter | 49% | 70% | 1,180 → 840 |
+| Siren | 95% | 95% | 1,200 → 960 |
+| Siren, quieter | 88% | 90% | 1,440 → 960 |
+| Clock alarm | 60% | 55% | 960 → 720 |
+| Clock alarm, quieter | 39% | 42% | 1,120 → 800 |
+| Breaking glass | 62% | 62% | 960 → 820 |
+| Breaking glass, quieter | 46% | 48% | 960 → 720 |
+
+Delay runs from the start of the sound to the end of the window that decided. Of 1,840 other
+recordings, about 26 caused some warning with the desktop rule and 34 with the new one; 11 and 12
+when quieter. The horn and siren rules were chosen on three of the five folds, and the other two agreed.
+The table covers all five, so it flatters the new rules a little. These are mostly clear
+recordings, without traffic, wind or a phone in a pocket. They do not show how many real
+horns are heard in a street. Shouts and engines getting louder were not tested.

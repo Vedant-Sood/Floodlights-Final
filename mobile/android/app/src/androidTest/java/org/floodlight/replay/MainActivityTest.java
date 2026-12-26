@@ -508,8 +508,7 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         selectPermissionChoice(Build.VERSION.SDK_INT >= 31 ? "Don't allow" : "Deny");
         waitForText(root, "Camera: permission denied; check unavailable.");
         click(root, "Check camera");
-        selectPermissionChoice(Build.VERSION.SDK_INT >= 30 ? "While using the app"
-                : Build.VERSION.SDK_INT == 29 ? "Allow only while using the app" : "Allow");
+        selectPermissionChoice(Build.VERSION.SDK_INT >= 30 ? "While using the app" : "Allow");
         waitForText(root, "Camera: permission granted. Select Check camera to start.");
         shell("pm grant " + pkg + " android.permission.RECORD_AUDIO");
         click(root, "Check camera");

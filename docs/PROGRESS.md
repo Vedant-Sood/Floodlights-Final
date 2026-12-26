@@ -284,5 +284,6 @@ job is not yet exercised on Windows and its hard-crash gap remains open.
   checked. An independent review found eight problems, all fixed. A quiet room is no longer
   reported as a blocked microphone. On one phone a really blocked microphone, a camera taken
   away and the volume at 0 were reported. Generated voices were played to the phone's
-  microphone; see MODELS.md. Milestones that need users, labelled footage, audible timing or
+  microphone; see MODELS.md. Horn and siren rules were chosen on public recordings and
+  reminders were shortened, because the app cannot listen while it speaks. Milestones that need users, labelled footage, audible timing or
   other phones stay open.

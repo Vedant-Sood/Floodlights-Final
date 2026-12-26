@@ -54,6 +54,7 @@ object LiveBackends {
         override fun reset() { pending.fill(0f); count = 0; windowStart = 0 }
     }
     const val WINDOW = 15_360
-    const val HOP = 7_680
+    /** Twice as often as on the desktop, so that a warning sound is noticed sooner. */
+    const val HOP = 3_840
     private const val BLOCK = 1_600
 }

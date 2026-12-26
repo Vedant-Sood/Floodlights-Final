@@ -61,8 +61,21 @@ class PersistenceSnapshot internal constructor(val status: PersistenceStatus, va
 }
 data class PersistenceResult(val outcome: PersistenceOutcome, val snapshot: PersistenceSnapshot)
 
-/** Single-caller synthetic score replay; timestamps use a caller-supplied monotonic clock. */
-class SyntheticAudioPersistence(private val threshold: Double, private val maxAgeMs: Long, private val indoors: Boolean = false) {
+/** [needed] of the last [windows] scores must reach [threshold], or the newest one [alone]. */
+data class SoundRule(val windows: Int, val needed: Int, val threshold: Double, val alone: Double? = null) {
+    init { require(needed in 1..windows && threshold in 0.0..1.0 && (alone == null || alone in threshold..1.0)) }
+}
+
+/**
+ * Single-caller synthetic score replay; timestamps use a caller-supplied monotonic clock. Without
+ * [rules] it decides like the desktop app, which has one threshold and a window every 480 ms.
+ */
+class SyntheticAudioPersistence(private val threshold: Double, private val maxAgeMs: Long, private val indoors: Boolean = false,
+                                rules: Map<FixtureAudioCategory, SoundRule> = emptyMap(), private val kept: Int = 8) {
+    private val rules = FixtureAudioCategory.entries.associateWith {
+        rules[it] ?: SoundRule(3, 2, threshold, if (it == FixtureAudioCategory.HORN) maxOf(0.8, threshold) else null)
+    }
+    init { require(kept >= this.rules.values.maxOf { it.windows }) }
     init { require(threshold.isFinite() && threshold in 0.0..1.0 && maxAgeMs in 1..60_000) }
     var generation = 0L
         private set
@@ -120,13 +133,14 @@ class SyntheticAudioPersistence(private val threshold: Double, private val maxAg
         if (history.isNotEmpty() && window.endMs - history.last().endMs > 1000) history.clear()
         val grouped = scores.associate { it.category to it.score }
         history.addLast(Sample(window.endMs, grouped, loudnessDb))
-        if (history.size > 8) history.removeFirst()
+        if (history.size > kept) history.removeFirst()
         val events = mutableListOf<FixtureAudioEvent>()
         for (category in FixtureAudioCategory.entries) {
             val current = grouped[category] ?: continue
-            if (current <= 0.0 || current < threshold) continue
-            val qualifying = history.takeLast(3).mapNotNull { it.scores[category] }.filter { it > 0.0 && it >= threshold }
-            if (qualifying.size < 2 && !(category == FixtureAudioCategory.HORN && current >= 0.8)) continue
+            val rule = rules.getValue(category)
+            if (current <= 0.0 || current < rule.threshold) continue
+            val qualifying = history.takeLast(rule.windows).mapNotNull { it.scores[category] }.filter { it > 0.0 && it >= rule.threshold }
+            if (qualifying.size < rule.needed && !(rule.alone != null && current >= rule.alone)) continue
             if (category == FixtureAudioCategory.ENGINE_INTENSIFYING) {
                 val currentDb = loudnessDb ?: continue
                 var pastDb: Double? = null

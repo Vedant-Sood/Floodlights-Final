@@ -142,7 +142,8 @@ failure paths, not just an API call.
   microphone gives no direction, so camera warnings are never raised, lowered or
   removed by sound. Losing the microphone keeps waiting camera warnings.
   A generated horn played near one phone was missed when quiet or during the app's
-  own speech, and took about 2 to 4 seconds otherwise; see PERFORMANCE.md.
+  own speech, and took about 2 to 4 seconds otherwise; see PERFORMANCE.md. The rules
+  now differ from the desktop on purpose, after a test on real recordings; see MODELS.md.
 - [ ] **M11 — robustness.** Independently supervise capture and inference,
   report unavailable/degraded/stale states, bound restart attempts and queues,
   discard pre-restart results, preserve critical work under load, and recover

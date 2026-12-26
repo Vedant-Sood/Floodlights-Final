@@ -2,6 +2,7 @@ package org.floodlight.replay.audio.events
 
 import org.floodlight.replay.audio.AudioWindow
 import org.floodlight.replay.audio.Direction
+import org.floodlight.replay.live.LiveSession
 import org.floodlight.replay.vision.ClockOutcome
 import org.floodlight.replay.vision.VisionCapture
 import org.floodlight.replay.vision.VisionResult
@@ -35,6 +36,22 @@ class SyntheticAudioEventsTest {
         val back=submit(p,3,2400,score(siren,.55)).snapshot.events.single()
         assertEquals(.6,back.score,0.0); assertEquals(2400L,back.endMs)
         assertTrue(submit(p,4,2880,score(siren,0.0)).snapshot.events.isEmpty())
+    }
+    @Test fun liveRulesUseTheirOwnWindowsAndThresholds() {
+        fun run(kind: FixtureAudioCategory, vararg values: Double, db: (Int) -> Double = { -40.0 }): List<Boolean> {
+            val p=SyntheticAudioPersistence(.35,1000,rules=LiveSession.SOUND_RULES,kept=12)
+            return values.mapIndexed { i, v -> val end=960+240L*i
+                p.submit(window(i.toLong(),end),end,end,listOf(score(kind,v)),db(i)).snapshot.events.isNotEmpty() }
+        }
+        val horn=FixtureAudioCategory.HORN; val siren=FixtureAudioCategory.SIREN; val alarm=FixtureAudioCategory.ALARM
+        assertEquals(listOf(false,false,true),run(horn,.25,.1,.25)); assertEquals(listOf(true),run(horn,.8))
+        assertEquals("too far apart",listOf(false,false,false,false),run(horn,.3,.1,.1,.3))
+        assertEquals(listOf(false,false,false,true),run(siren,.4,.1,.4,.4)); assertEquals(listOf(true),run(siren,.8))
+        assertEquals("one strong alarm is not enough",listOf(false,false,true),run(alarm,.9,.9,.9))
+        val engine=FixtureAudioCategory.ENGINE_INTENSIFYING; val steady=DoubleArray(10) { .6 }
+        assertFalse(run(engine,*steady).any { it })
+        assertEquals("louder than about two seconds ago",8,run(engine,*steady) { -40.0+it }.indexOf(true))
+        assertThrows(IllegalArgumentException::class.java) { SyntheticAudioPersistence(.35,1000,rules=LiveSession.SOUND_RULES,kept=3) }
     }
     @Test fun hornThresholdAndNoSyntheticSeverity() {
         val p=SyntheticAudioPersistence(.5,1000); val horn=FixtureAudioCategory.HORN

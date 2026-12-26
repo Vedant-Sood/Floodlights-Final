@@ -16,6 +16,7 @@ import org.floodlight.replay.audio.AudioWindow
 import org.floodlight.replay.audio.events.FixtureAudioCategory
 import org.floodlight.replay.audio.events.FixtureLabelScore
 import org.floodlight.replay.audio.events.PersistenceOutcome
+import org.floodlight.replay.audio.events.SoundRule
 import org.floodlight.replay.audio.events.SyntheticAudioPersistence
 import org.floodlight.replay.hazards.HazardSeverity
 import org.floodlight.replay.hazards.ObservedTrack
@@ -121,7 +122,7 @@ class LiveSession(
     private var baseFrame = -1L
     private var baseNs = -1L
     private var nextFrame = -1L
-    private val persistence = SyntheticAudioPersistence(0.35, AUDIO_AGE_MS)
+    private val persistence = SyntheticAudioPersistence(0.35, AUDIO_AGE_MS, rules = SOUND_RULES, kept = 12)
     private var windowNumber = 0L
 
     // Guarded by lock.
@@ -557,6 +558,14 @@ class LiveSession(
         const val DEPTH_GAP_MS = 1000L
         const val AUDIO_AGE_MS = 600L
         const val SILENT_MS = 60_000L
+        /** Chosen on real recordings for one window every 240 ms; see MODELS.md. */
+        val SOUND_RULES = FixtureAudioCategory.entries.associateWith {
+            when (it) {
+                FixtureAudioCategory.HORN -> SoundRule(3, 2, 0.25, 0.8)
+                FixtureAudioCategory.SIREN -> SoundRule(4, 3, 0.35, 0.8)
+                else -> SoundRule(4, 3, 0.35)
+            }
+        }
         internal fun terrainRules() = SyntheticTerrainClassification(DEPTH_AGE_MS, DEPTH_GAP_MS)
         private fun soundKey(category: FixtureAudioCategory) = "${category.name.lowercase()}:unknown"
         private val SOUND_KEYS = FixtureAudioCategory.entries.map(::soundKey).toSet()
