@@ -96,7 +96,7 @@ class LiveSession(
     @Volatile private var rulesFov = 70.0
     // Depth thread only.
     private var depthSource = -1L
-    private val terrain = SyntheticTerrainClassification(DEPTH_AGE_MS)
+    private val terrain = terrainRules()
     private val standing = GroundObjectTracker()
     @Volatile private var nextDepthMs = 0L
     // Sound thread only.
@@ -110,6 +110,7 @@ class LiveSession(
 
     // Guarded by lock.
     private val arbiter = AlertArbiter()
+    private val fusion = SoundFusion(AUDIO_AGE_MS)
     private var boxes: List<Box> = emptyList()
     private var boxesMs = -1L
     private var vision: Status? = null
@@ -144,12 +145,13 @@ class LiveSession(
         synchronized(lock) {
             vision = null; visionAt = -1; objects = emptyList(); seen = emptyList(); firstMs = -1; completions.clear(); issue = null; issueSince = -1; steady = false
             depthStatus = null; depthAt = -1; terrainText = emptyList(); boxes = emptyList(); boxesMs = -1
-            arbiter.clear()
+            // Losing one sense must not drop what the other one already noticed.
+            arbiter.forget { it !in SOUND_KEYS }
         }
     }
     fun audioStop() {
         audioGeneration = -1
-        synchronized(lock) { audioStatus = null; audioAt = -1; sounds = emptyList(); silent = false; arbiter.clear() }
+        synchronized(lock) { fusion.clear(); audioStatus = null; audioAt = -1; sounds = emptyList(); silent = false; arbiter.forget { it in SOUND_KEYS } }
     }
 
     /** A refusal is counted here because the refused frame is never copied or passed on. */
@@ -197,7 +199,8 @@ class LiveSession(
             if (fov != rulesFov) { rulesFov = fov; rules = VisionHazards(VisionRules(hfovDeg = fov)) }
             viewV = (if (rotation == 90 || rotation == 270) hfov.first else hfov.second).takeIf { it > 20 && it < 150 } ?: 55.0
             val tracks = observe(captureMs, found.mapIndexed { i, (label, _) -> Detection(label, current[i]) })
-            for (hazard in rules.evaluate(width, height, captureMs, tracks, stable)) {
+            for (raw in rules.evaluate(width, height, captureMs, tracks, stable)) {
+                val hazard = fusion.apply(raw, now)
                 val severity = if (hazard.severity == HazardSeverity.CRITICAL) AlertSeverity.CRITICAL else AlertSeverity.WARNING
                 val box = tracks.first { it.id == hazard.trackId }.history.last().box
                 val label = tracks.first { it.id == hazard.trackId }.label
@@ -227,7 +230,7 @@ class LiveSession(
                 if (issueSince < 0) issueSince = captureMs
                 if (captureMs - issueSince >= 1000) issue = problem
             }
-            hazards.forEach { arbiter.submit(it, now) }
+            hazards.forEach { arbiter.submit(it, it.captureMs) }
         }
     }
 
@@ -286,7 +289,7 @@ class LiveSession(
         val now = clockMs()
         stats.depthWork.add(now - started); stats.depthAge.add(now - captureMs)
         // Leave the processor free for the detector between depth frames. Three pictures in a row
-        // are needed for a warning, and a gap of 750 ms starts the count again.
+        // are needed for a warning, and a gap of over 1000 ms (900 ms for unnamed objects) starts the count again.
         nextDepthMs = now + (now - started).coerceIn(50, 250)
         val plane = result.evidence?.copyRelativeDepth()
         // Without boxes from about the same moment, a person cannot be told from an obstacle.
@@ -307,11 +310,11 @@ class LiveSession(
                 listOfNotNull(thing?.let { "Something on the floor, ${side(it.center)}" })
             if (vision != Status.READY || issue != null) return
             for (kind in seen.persistent) arbiter.submit(LiveAlert("${terrainPhrase(kind)}, ${clockHour(0.0)} o'clock.",
-                AlertSeverity.WARNING, "${kind.name.lowercase()}:12", captureMs, captureMs + 3000), now)
+                AlertSeverity.WARNING, "${kind.name.lowercase()}:12", captureMs, captureMs + 3000), captureMs)
             if (thing != null) {
                 val away = ranger?.takeIf { thing.base.isFinite() }?.words(captureMs, Box(thing.left, 0.0, thing.right, thing.base.coerceIn(0.01, 1.0)), true, null, rulesFov, viewV)
                 arbiter.submit(LiveAlert(withDistance("Obstacle, ${clockHour(angle(thing.center))} o'clock.", away),
-                    AlertSeverity.WARNING, "obstacle:floor", captureMs, captureMs + 3000), now)
+                    AlertSeverity.WARNING, "obstacle:floor", captureMs, captureMs + 3000), captureMs)
             }
         }
     }
@@ -393,8 +396,10 @@ class LiveSession(
             silent = !own && windowDb <= -120
             sounds = if (own) emptyList() else labels.filter { it.score >= 0.2 }.sortedByDescending { it.score }.take(3)
                 .map { "${it.label} ${(it.score * 100).roundToInt()} percent" }
-            for (event in seen?.snapshot?.events.orEmpty()) arbiter.submit(LiveAlert(soundPhrase(event.category),
-                AlertSeverity.WARNING, "${event.category.name.lowercase()}:unknown", end, end + 3000), now)
+            val events = seen?.snapshot?.events.orEmpty()
+            fusion.heard(events.map { SoundCue(it.category, end) })
+            for (event in events) arbiter.submit(LiveAlert(soundPhrase(event.category),
+                AlertSeverity.WARNING, soundKey(event.category), end, end + 3000), end)
         }
     }
 
@@ -472,7 +477,12 @@ class LiveSession(
     companion object {
         const val VISION_AGE_MS = 600L
         const val DEPTH_AGE_MS = 750L
+        /** As in the desktop app, which allows for one dropped depth result. */
+        const val DEPTH_GAP_MS = 1000L
         const val AUDIO_AGE_MS = 600L
+        internal fun terrainRules() = SyntheticTerrainClassification(DEPTH_AGE_MS, DEPTH_GAP_MS)
+        private fun soundKey(category: FixtureAudioCategory) = "${category.name.lowercase()}:unknown"
+        private val SOUND_KEYS = FixtureAudioCategory.entries.map(::soundKey).toSet()
         private const val SAMPLE_NS = 62_500L
         private const val DRIFT_NS = 40_000_000L
     }

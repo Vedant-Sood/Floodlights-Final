@@ -17,6 +17,7 @@ class Rooms(private val model: LiveModel, private val groups: Map<String, List<I
 
     companion object {
         const val SIDE = 224
+        private const val CATEGORIES = 365
         private val MEAN = floatArrayOf(0.485f, 0.456f, 0.406f)
         private val SPREAD = floatArrayOf(0.229f, 0.224f, 0.225f)
         /** Things that suggest a room when they are recognized. */
@@ -24,10 +25,13 @@ class Rooms(private val model: LiveModel, private val groups: Map<String, List<I
             "living room" to listOf("couch"), "dining room" to listOf("dining table"))
 
         fun parse(text: String): Map<String, List<Int>> = text.lines().filter { it.isNotBlank() && !it.startsWith("#") }
-            .associate { line -> line.split("|").let { it[0] to it[1].split(",").map(String::toInt) } }
+            .associate { line ->
+                val parts = line.split("|"); require(parts.size == 2 && parts[0].isNotBlank()) { "unexpected room row" }
+                parts[0] to parts[1].split(",").map(String::toInt).onEach { require(it in 0 until CATEGORIES) { "unexpected room number" } }
+            }.also { require(it.size >= 2) { "too few rooms" } }
 
         fun scores(raw: FloatArray, groups: Map<String, List<Int>>): Map<String, Double> {
-            check(raw.size == 365) { "unexpected room output" }
+            check(raw.size == CATEGORIES) { "unexpected room output" }
             val top = raw.max(); val all = DoubleArray(raw.size) { exp((raw[it] - top).toDouble()) }; val sum = all.sum()
             return groups.mapValues { (_, numbers) -> numbers.sumOf { all[it] } / sum }
         }

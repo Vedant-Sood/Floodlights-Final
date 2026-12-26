@@ -22,7 +22,7 @@ object Pace {
 
     /** Reads "7.2", "7,2 m", "24 ft" or "24 feet" as meters. */
     fun meters(text: String): Double? {
-        val match = Regex("""\s*(\d{1,4}(?:[.,]\d{1,3})?)\s*(m|meters?|metres?|ft|feet|foot|cm)?\s*""", RegexOption.IGNORE_CASE).matchEntire(text) ?: return null
+        val match = Regex("""\s*([0-9]{1,4}(?:[.,][0-9]{1,3})?)\s*(m|meters?|metres?|ft|feet|foot|cm)?\s*""", RegexOption.IGNORE_CASE).matchEntire(text) ?: return null
         val value = match.groupValues[1].replace(',', '.').toDouble()
         return when (match.groupValues[2].lowercase()) { "ft", "feet", "foot" -> value * 0.3048; "cm" -> value / 100; else -> value }
     }

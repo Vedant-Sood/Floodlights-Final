@@ -13,8 +13,8 @@ class SyntheticTerrainResult internal constructor(val outcome: SyntheticTerrainO
 }
 
 /** Independent generated-fixture state only: no sensor, model, motion, route or output connection. */
-class SyntheticTerrainClassification(private val maxAgeMs: Long) {
-    init { require(maxAgeMs in 1..60_000) }
+class SyntheticTerrainClassification(private val maxAgeMs: Long, private val maxGapMs: Long = 750) {
+    init { require(maxAgeMs in 1..60_000 && maxGapMs in 1..60_000) }
     var generation = 0L
         private set
     private var lastCapture: Long? = null
@@ -52,7 +52,7 @@ class SyntheticTerrainClassification(private val maxAgeMs: Long) {
         val normalized = normalizeRelativeFixture(RelativeDepth(rows, columns, values))
         if (normalized is RelativeNormalization.Flat) return clear(SyntheticTerrainOutcome.UNUSABLE, SyntheticTerrainState.UNUSABLE)
         val candidates = fixtureTerrainCandidates((normalized as RelativeNormalization.Ready).depth, boxes)
-        if (previousMs != null && captureMs - previousMs!! > 750) streaks.clear()
+        if (previousMs != null && captureMs - previousMs!! > maxGapMs) streaks.clear()
         previousMs = captureMs; acceptedMs = captureMs
         streaks.keys.retainAll(candidates.toSet())
         for (kind in candidates) streaks[kind] = ((streaks[kind] ?: 0) + 1).coerceAtMost(3)

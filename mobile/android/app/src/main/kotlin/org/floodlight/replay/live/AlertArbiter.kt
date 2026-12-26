@@ -20,7 +20,8 @@ class AlertArbiter {
     private val played = mutableMapOf<String, Item>()
     private var sequence = 0L
 
-    fun clear() { queue.clear(); played.clear() }
+    /** Drops waiting alerts and cooldowns whose key matches. */
+    fun forget(match: (String) -> Boolean) { queue.removeAll { match(it.alert.key) }; played.keys.removeAll(match) }
 
     /** Forgets waiting alerts whose key starts with [prefix]. */
     fun cancel(prefix: String) { queue.removeAll { it.alert.key.startsWith(prefix) } }
@@ -33,8 +34,9 @@ class AlertArbiter {
         queue.add(Item(alert, nowMs, sequence++, atMs + alert.severity.cooldownMs))
     }
 
-    fun submit(alert: LiveAlert, nowMs: Long) {
-        queue.add(Item(alert, nowMs, sequence++))
+    /** Among equals the smallest [atMs] goes first; like desktop, hazards pass their capture time. */
+    fun submit(alert: LiveAlert, atMs: Long) {
+        queue.add(Item(alert, atMs, sequence++))
         if (queue.size > 64) queue.remove(queue.maxWith(ORDER))
     }
 

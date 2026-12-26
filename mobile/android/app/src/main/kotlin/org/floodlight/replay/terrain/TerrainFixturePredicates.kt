@@ -18,9 +18,10 @@ internal fun fixtureTerrainBands(depth: RelativeDepth, boxes: List<Box>): Fixtur
         for (row in rowStart until rowEnd) for (range in starts) for (col in range) result.add(depth[row, col])
         return result.toFloatArray()
     }
-    fun median(a: FloatArray): Double {
+    // In 32-bit arithmetic, as on desktop; otherwise exact limits can fall on the other side.
+    fun median(a: FloatArray): Float {
         a.sort(); val m = a.size / 2
-        return if (a.size % 2 == 1) a[m].toDouble() else (a[m - 1].toDouble() + a[m].toDouble()) / 2
+        return if (a.size % 2 == 1) a[m] else (a[m - 1] + a[m]) / 2
     }
     val center = listOf(centerStart until centerEnd)
     val sides = listOf(0 until sideLeftEnd, sideRightStart until columns)
@@ -30,13 +31,13 @@ internal fun fixtureTerrainBands(depth: RelativeDepth, boxes: List<Box>): Fixtur
         val side = region(start, end, sides)
         val share = middle.count { it >= 0.82f }.toDouble() / middle.size
         val centerMedian = median(middle)
-        return share >= 0.3 && centerMedian >= floor + 0.2 && centerMedian >= median(side) + 0.2
+        return share >= 0.3 && centerMedian >= floor + 0.2f && centerMedian >= median(side) + 0.2f
     }
     return FixtureTerrainBands(isLocalized(rows / 2, rows * 3 / 4), centralOccupied(boxes, 0.62),
         isLocalized(maxOf(1, rows / 9), rows / 3), centralOccupied(boxes, 0.25))
 }
 
-/** Candidate ordering only. Numerical parity near float32 thresholds remains unverified. */
+/** Candidate ordering only. */
 internal fun fixtureTerrainCandidates(depth: RelativeDepth, boxes: List<Box>): List<SyntheticTerrainKind> {
     val rows = depth.rows; val cols = depth.columns
     val up = mutableListOf<Int>(); val down = mutableListOf<Int>(); var drop = false
