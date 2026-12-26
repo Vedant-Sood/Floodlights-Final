@@ -43,6 +43,14 @@ class SensingWatchTest {
         assertNull("a new start forgets", watch.observe(now + 500, listOf(SensingWatch.Source("dark", "back"))))
     }
 
+    @Test fun theLastWordIsNotHeldBackUntilTheReminder() {
+        fun next(last: Boolean): String? { now += 500; return watch.observe(now, listOf(SensingWatch.Source(if (last) "gave up" else "dark", "back", last)))?.also { watch.said(it, now) }?.text }
+        repeat(9) { next(false) }
+        assertEquals(listOf("dark"), watch.problems)
+        assertEquals("gave up", next(true))
+        repeat(20) { assertNull("said once, then only as a reminder", next(true)) }
+    }
+
     private fun shot(vision: Status? = Status.READY, issue: FrameIssue? = null, depth: Status? = Status.READY,
                      audio: Status? = Status.READY, silent: Boolean = false) =
         LiveSnapshot(vision, 0, emptyList(), 0, 0.0, issue, true, depth, 0, 0, emptyList(), audio, 0, 0, emptyList(), 0, silent)

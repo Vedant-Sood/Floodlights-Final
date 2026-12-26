@@ -875,6 +875,50 @@ public class MainActivityTest extends ActivityInstrumentationTestCase2<MainActiv
         click(root, "Stop");
         waitForText(root, "Stopped");
     }
+
+    /** The camera is unbound and the microphone cut off behind the app's back. Each must come back by itself. */
+    public void testStoppedSensorsComeBackDuringAssist() throws Throwable {
+        shell("pm grant org.floodlight.replay android.permission.CAMERA");
+        shell("pm grant org.floodlight.replay android.permission.RECORD_AUDIO");
+        MainActivity activity = getActivity();
+        View root = activity.getWindow().getDecorView();
+        if (!modelsPackaged(activity)) return;
+        click(root, "Start");
+        waitForText(root, "Watching and listening");
+        waitForResults(root, true, "Objects: "); waitForResults(root, true, "Sounds: ");
+        runTestOnUiThread(() -> {
+            try { androidx.camera.lifecycle.ProcessCameraProvider.getInstance(activity).get().unbindAll(); }
+            catch (Exception failure) { throw new RuntimeException(failure); }
+        });
+        waitForResults(root, false, "Objects: ");
+        String heard = waitForResults(root, true, "Objects: ");
+        assertFalse("the microphone was disturbed: " + heard, heard.contains("Sounds: unavailable") || heard.contains("Sounds: waiting"));
+        assertNotNull("the return of the camera was not said", waitForNotice(activity, "The camera is working again."));
+        runTestOnUiThread(() -> activity.livePanel.audioStopped());
+        waitForResults(root, false, "Sounds: ");
+        String seen = waitForResults(root, true, "Sounds: ");
+        assertFalse("the camera was disturbed: " + seen, seen.contains("Objects: unavailable") || seen.contains("Objects: waiting"));
+        report("recovered", seen);
+        click(root, "Stop");
+        waitForText(root, "Stopped");
+        waitForText(root, "Microphone: stopped. Restart the check when ready.");
+        SystemClock.sleep(6000);
+        assertNotNull("restarted after Stop", findText(root, "Microphone: stopped. Restart the check when ready."));
+        assertNotNull("restarted after Stop", findText(root, "Camera: stopped. Restart the check when ready."));
+    }
+    /** Waits until one line of the results is or is not available, and returns all lines. */
+    private String waitForResults(View root, boolean working, String line) {
+        long until = SystemClock.uptimeMillis() + 40_000;
+        String shown = "";
+        while (SystemClock.uptimeMillis() < until) {
+            TextView view = startsWith(root, "Objects: ");
+            shown = view == null ? "" : view.getText().toString();
+            if (view != null && working != (shown.contains(line + "unavailable") || shown.contains(line + "waiting"))) return shown;
+            SystemClock.sleep(100);
+        }
+        fail(line + (working ? "did not come back: " : "never stopped: ") + shown);
+        return shown;
+    }
     private String waitForNotice(MainActivity activity, String start) throws Throwable {
         long until = SystemClock.uptimeMillis() + 25_000;
         String[] shown = {null};

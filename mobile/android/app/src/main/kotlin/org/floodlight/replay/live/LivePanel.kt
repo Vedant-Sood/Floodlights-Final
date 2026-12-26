@@ -47,6 +47,9 @@ class LivePanel(
         /** Starts permitted sensors or asks for permission; the panel only consumes their data. */
         fun startSensors(sound: Boolean)
         fun stopSensors()
+        /** For restarting one source; see [Supervisor.Sources]. */
+        fun mayRestart(camera: Boolean): Boolean
+        fun switchSensor(camera: Boolean, on: Boolean)
         fun keepScreenOn(on: Boolean)
         fun paceM(): Double?
         fun phoneHeightM(): Double
@@ -161,7 +164,7 @@ class LivePanel(
     private fun say(title: String, detail: String) { status.text = title; note.text = detail }
 
     val isOn: Boolean get() = state != State.OFF
-    fun describe(): String = "Assist: ${status.text}. ${note.text}"
+    fun describe(): String = "Assist: ${status.text}. ${(if (session == null) emptyList() else sensing.problems + listOfNotNull(outputs.showing)).plus(note.text).joinToString(" ")}"
 
     private fun load(): LiveInference {
         val registry = context.assets.open("core-artifacts.csv").bufferedReader().use(ArtifactRegistry::parse)
@@ -187,6 +190,8 @@ class LivePanel(
             var opened: LiveSession? = null
             var set: LiveModelSet? = null
             try {
+                // A model that never returned keeps its memory, so only one such set is allowed.
+                if (LiveSession.unfreed.get() > 1) throw ModelsUnavailable("An earlier AI model is still running. Force stop Floodlight in app settings.")
                 val inference = load()
                 set = models
                 val sounds = LiveLabels.sounds(context.assets.open("yamnet-labels.txt").bufferedReader().use { it.readText() })
@@ -215,7 +220,7 @@ class LivePanel(
 
     private fun begin(opened: LiveSession, weights: LiveModelSet) {
         session = opened; active = weights; state = State.ON
-        sensing.reset(); nextNoticeMs = 0; outputs.reset(); voice?.refusals = 0; missed.clear()
+        sensing.reset(); nextNoticeMs = 0; outputs.reset(); voice?.refusals = 0; missed.clear(); supervisor = Supervisor(parts)
         opened.stats.startMs = startMs; opened.stats.loadedMs = SystemClock.elapsedRealtime()
         opened.lookForSmall(wantSmall)
         updateRanger()
@@ -421,6 +426,8 @@ class LivePanel(
         checkOutput(now)
         checkSensing(shown, heat, now)
         if (now - lastMeasured >= 2000) { lastMeasured = now; measurements()?.let { put(measured, it) } }
+        current.watchFrozen = phoneCamera
+        supervisor.observe(now, shown, cameraOnly || listening)
     }
     /** Numbers for this run, or null when Assist is not on. */
     fun measurements(): String? = session?.stats?.summary(SystemClock.elapsedRealtime())
@@ -461,12 +468,20 @@ class LivePanel(
     var lastSoundNotice: String? = null
         private set
 
+    private val parts = object : Supervisor.Sources {
+        override fun mayRestart(part: Supervisor.Part) = part == Supervisor.Part.FLOOR || host.mayRestart(part == Supervisor.Part.CAMERA)
+        override fun switch(part: Supervisor.Part, on: Boolean) {
+            if (part == Supervisor.Part.FLOOR) session?.floorChecks(on) else host.switchSensor(part == Supervisor.Part.CAMERA, on)
+        }
+    }
+    private var supervisor = Supervisor(parts)
+
     private val sensing = SensingWatch()
     private var nextNoticeMs = 0L
 
     /** Says when the camera, floor checks or microphone stop being useful. Hazard warnings go first. */
     private fun checkSensing(s: LiveSnapshot, heat: Int, now: Long) {
-        val notice = sensing.observe(now, SensingWatch.sources(s, heat, cameraOnly)) ?: return
+        val notice = sensing.observe(now, SensingWatch.sources(s, heat, cameraOnly, supervisor)) ?: return
         if (listening || buzz.busy || voice?.key != null || waiting != null || now < nextNoticeMs) return
         lastNotice = notice.text
         if (notice.limited) buzz.limited()

@@ -21,7 +21,7 @@ class AlertArbiter {
     private var sequence = 0L
 
     /** Drops waiting alerts and cooldowns whose key matches. */
-    fun forget(match: (String) -> Boolean) { queue.removeAll { match(it.alert.key) }; played.keys.removeAll(match) }
+    fun forget(match: (key: String) -> Boolean) { queue.removeAll { match(it.alert.key) }; played.keys.removeAll(match) }
 
     /** Forgets waiting alerts whose key starts with [prefix]. */
     fun cancel(prefix: String) { queue.removeAll { it.alert.key.startsWith(prefix) } }

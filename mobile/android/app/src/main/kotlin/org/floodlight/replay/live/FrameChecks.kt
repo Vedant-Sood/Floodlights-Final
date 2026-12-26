@@ -47,6 +47,25 @@ class GrayThumb private constructor(val width: Int, val height: Int, private val
     }
 }
 
+/**
+ * Notices a camera that keeps sending the same picture. A real sensor always has some noise, so a
+ * still scene gives slightly different bytes each time; only exact copies count. A covered or
+ * overexposed lens can give copies too, but [frameIssue] reports those. A restart does not reset
+ * it, because the same old picture may come again. Detector thread only.
+ */
+class FrozenPicture {
+    private var last = -1L
+    private var sinceMs = -1L
+    private var copies = 0
+
+    fun check(bgr: ByteArray, captureMs: Long): Boolean {
+        val sum = java.util.zip.CRC32().apply { update(bgr) }.value
+        if (sum != last || sinceMs < 0 || captureMs < sinceMs) { last = sum; sinceMs = captureMs; copies = 0 } else copies++
+        return copies >= COPIES && captureMs - sinceMs >= FROZEN_MS
+    }
+    companion object { const val FROZEN_MS = 3000L; const val COPIES = 6 }
+}
+
 enum class FrameIssue(val text: String) {
     DARK("Too dark to see. Hazard detection limited."),
     BLUR("Camera blocked or blurry. Hazard detection limited."),
